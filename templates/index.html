@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ดวงชะตา - Fortune Teller Assistant</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Cinzel:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f0d060;
+            --deep-purple: #1a0a2e;
+            --dark-bg: #0d0d1a;
+            --card-bg: rgba(26, 10, 46, 0.85);
+            --text-light: #e8dcc8;
+            --text-gold: #f0d060;
+            --accent-red: #c41e3a;
+            --accent-teal: #2dd4bf;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Stars background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 160px 30px, #ddd, transparent);
+            background-size: 200px 100px;
+            animation: twinkle 4s ease-in-out infinite alternate;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.6; }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(180deg, rgba(212,175,55,0.15) 0%, transparent 100%);
+            border-bottom: 1px solid rgba(212,175,55,0.2);
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(212,175,55,0.5);
+            letter-spacing: 3px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-gold);
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .header .mystic-symbol {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Main container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* Chat area */
+        .chat-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid rgba(212,175,55,0.2);
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .chat-messages {
+            height: 60vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            scroll-behavior: smooth;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.assistant {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .message.assistant .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--gold), var(--accent-red));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .message.assistant .bubble {
+            background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(26,10,46,0.9));
+            border: 1px solid rgba(212,175,55,0.25);
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            padding: 1rem 1.25rem;
+            max-width: 85%;
+            line-height: 1.7;
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .message.user .bubble {
+            background: linear-gradient(135deg, rgba(45,212,191,0.15), rgba(45,212,191,0.05));
+            border: 1px solid rgba(45,212,191,0.3);
+            border-radius: 16px;
+            border-top-right-radius: 4px;
+            padding: 1rem 1.25rem;
+            max-width: 85%;
+        }
+
+        /* Input area */
+        .input-area {
+            padding: 1rem 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(212,175,55,0.15);
+        }
+
+        .input-form {
+            display: none;
+        }
+
+        .input-form.active {
+            display: block;
+        }
+
+        /* Birth form */
+        .birth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--gold);
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(212,175,55,0.3);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 1rem;
+            font-family: 'Sarabun', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 12px rgba(212,175,55,0.2);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(232,220,200,0.4);
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--deep-purple);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212,175,55,0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-light);
+            border: 1px solid rgba(212,175,55,0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: var(--gold);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        /* Fortune Cards */
+        .fortune-section {
+            margin-top: 1rem;
+        }
+
+        .fortune-section h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(212,175,55,0.2);
+        }
+
+        .fortune-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .fortune-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(212,175,55,0.15);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .fortune-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(212,175,55,0.15);
+        }
+
+        .fortune-card .card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .fortune-card .card-label {
+            font-size: 0.8rem;
+            color: rgba(232,220,200,0.6);
+            margin-bottom: 0.25rem;
+        }
+
+        .fortune-card .card-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-gold);
+        }
+
+        .fortune-card .card-detail {
+            font-size: 0.85rem;
+            color: rgba(232,220,200,0.75);
+            margin-top: 0.25rem;
+        }
+
+        .color-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0.25rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .personality-text {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        .compatibility-list {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .compat-tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .compat-good {
+            background: rgba(45,212,191,0.15);
+            color: var(--accent-teal);
+            border: 1px solid rgba(45,212,191,0.3);
+        }
+
+        .compat-bad {
+            background: rgba(196,30,58,0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(196,30,58,0.3);
+        }
+
+        .advice-box {
+            background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(196,30,58,0.05));
+            border: 1px solid rgba(212,175,55,0.2);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-top: 0.75rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .advice-box .advice-icon {
+            font-size: 1.3rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Quick action buttons */
+        .quick-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(212,175,55,0.1);
+            background: rgba(0,0,0,0.15);
+        }
+
+        .quick-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(212,175,55,0.1);
+            border: 1px solid rgba(212,175,55,0.25);
+            border-radius: 20px;
+            color: var(--text-gold);
+            font-size: 0.85rem;
+            font-family: 'Sarabun', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: rgba(212,175,55,0.2);
+            border-color: var(--gold);
+        }
+
+        /* Loading animation */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 0.5rem 0;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .zodiac-big {
+            font-size: 4rem;
+            text-align: center;
+            margin: 0.5rem 0;
+            text-shadow: 0 0 20px rgba(212,175,55,0.5);
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px solid rgba(212,175,55,0.15);
+            margin: 1rem 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .chat-messages { height: 55vh; }
+            .fortune-grid { grid-template-columns: 1fr 1fr; }
+            .form-group { min-width: 140px; }
+        }
+
+        .daily-card {
+            background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(212,175,55,0.08));
+            border: 1px solid rgba(45,212,191,0.25);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-top: 0.75rem;
+        }
+
+        .daily-card h4 {
+            color: var(--accent-teal);
+            margin-bottom: 0.5rem;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="mystic-symbol">🔮</div>
+    <h1>FORTUNE TELLER</h1>
+    <div class="subtitle">ผู้ช่วยส่วนตัวด้านดวงชะตา | Chinese Zodiac & Thai Fortune</div>
+</div>
+
+<div class="container">
+    <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+            <!-- Welcome message -->
+            <div class="message assistant">
+                <div class="avatar">🔮</div>
+                <div class="bubble">
+                    <strong>สวัสดีค่ะ ยินดีต้อนรับสู่ Fortune Teller Assistant</strong><br><br>
+                    ดิฉันเป็นผู้ช่วยส่วนตัวด้านดวงชะตาของคุณ ผสมผสานศาสตร์แห่ง<strong>นักษัตรจีน (Chinese Zodiac)</strong>
+                    และ<strong>โหราศาสตร์ไทย</strong>เข้าด้วยกัน<br><br>
+                    กรุณาป้อน <strong>วันเดือนปีเกิด</strong> และ <strong>เวลาเกิด</strong> (ถ้าทราบ) เพื่อเริ่มต้นการดูดวงค่ะ ✨
+                </div>
+            </div>
+        </div>
+
+        <!-- Input forms -->
+        <div class="input-area">
+            <div class="input-form active" id="birthForm">
+                <div class="birth-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>📅 วันเดือนปีเกิด (Birth Date)</label>
+                            <input type="date" id="birthDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🕐 เวลาเกิด (Birth Time - Optional)</label>
+                            <input type="time" id="birthTime" placeholder="HH:MM">
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-primary" id="submitBtn" onclick="submitBirthInfo()">
+                            🔮 ดูดวงชะตา (Read My Fortune)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick actions (hidden initially) -->
+        <div class="quick-actions hidden" id="quickActions">
+            <button class="quick-btn" onclick="showDailyFortune()">📅 ดวงวันนี้ (Today's Fortune)</button>
+            <button class="quick-btn" onclick="showCompatibility()">💕 ความเข้ากัน (Compatibility)</button>
+            <button class="quick-btn" onclick="showAdvice()">🙏 คำแนะนำทำบุญ (Merit Advice)</button>
+            <button class="quick-btn" onclick="showNumerology()">🔢 เลขศาสตร์ (Numerology)</button>
+            <button class="quick-btn" onclick="resetApp()">🔄 เริ่มใหม่ (Start Over)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let fortuneData = null;
+    let birthDate = '';
+    let birthTime = '';
+
+    const chatMessages = document.getElementById('chatMessages');
+
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addMessage(content, type = 'assistant') {
+        const msg = document.createElement('div');
+        msg.className = `message ${type}`;
+
+        if (type === 'assistant') {
+            msg.innerHTML = `<div class="avatar">🔮</div><div class="bubble">${content}</div>`;
+        } else {
+            msg.innerHTML = `<div class="bubble">${content}</div>`;
+        }
+
+        chatMessages.appendChild(msg);
+        scrollToBottom();
+    }
+
+    function addTypingIndicator() {
+        const msg = document.createElement('div');
+        msg.className = 'message assistant';
+        msg.id = 'typingIndicator';
+        msg.innerHTML = `
+            <div class="avatar">🔮</div>
+            <div class="bubble">
+                <div class="typing-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(msg);
+        scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+        const el = document.getElementById('typingIndicator');
+        if (el) el.remove();
+    }
+
+    async function submitBirthInfo() {
+        birthDate = document.getElementById('birthDate').value;
+        birthTime = document.getElementById('birthTime').value;
+
+        if (!birthDate) {
+            alert('กรุณาเลือกวันเดือนปีเกิด (Please select your birth date)');
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+
+        // Show user message
+        const dateDisplay = new Date(birthDate).toLocaleDateString('th-TH', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        });
+        const timeDisplay = birthTime ? ` เวลา ${birthTime} น.` : '';
+        addMessage(`เกิดวันที่ ${dateDisplay}${timeDisplay}`, 'user');
+
+        addTypingIndicator();
+
+        try {
+            const response = await fetch('/api/fortune', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ birth_date: birthDate, birth_time: birthTime || null })
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                removeTypingIndicator();
+                addMessage(`ขออภัยค่ะ เกิดข้อผิดพลาด: ${data.error}`);
+                btn.disabled = false;
+                return;
+            }
+
+            fortuneData = data;
+            removeTypingIndicator();
+
+            // Show main fortune reading
+            showMainFortune(data);
+
+            // Show quick actions
+            document.getElementById('birthForm').classList.remove('active');
+            document.getElementById('quickActions').classList.remove('hidden');
+
+        } catch (error) {
+            removeTypingIndicator();
+            addMessage('ขออภัยค่ะ เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
+            btn.disabled = false;
+        }
+    }
+
+    function showMainFortune(data) {
+        // Zodiac Summary
+        let html = `
+            <div class="fortune-section">
+                <div class="zodiac-big">${data.zodiac_emoji}</div>
+                <h3>🐲 นักษัตรจีน | Chinese Zodiac</h3>
+                <div class="fortune-grid">
+                    <div class="fortune-card">
+                        <div class="card-icon">${data.zodiac_emoji}</div>
+                        <div class="card-label">ปีนักษัตร</div>
+                        <div class="card-value">${data.zodiac_animal_th}</div>
+                        <div class="card-detail">${data.zodiac_animal}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon">🌊</div>
+                        <div class="card-label">ธาตุจีน</div>
+                        <div class="card-value">${data.zodiac_element_th}</div>
+                        <div class="card-detail">${data.zodiac_element}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon">📅</div>
+                        <div class="card-label">วันเกิด</div>
+                        <div class="card-value">${data.weekday_th}</div>
+                        <div class="card-detail">${data.weekday}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon">🎂</div>
+                        <div class="card-label">อายุ</div>
+                        <div class="card-value">${data.age} ปี</div>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+
+                <h3>🎨 สีและโชคลาภ | Colors & Luck</h3>
+                <div class="fortune-grid">
+                    <div class="fortune-card">
+                        <div class="card-icon"><span class="color-swatch" style="background:${data.birth_color_hex}"></span></div>
+                        <div class="card-label">สีประจำวันเกิด</div>
+                        <div class="card-value">${data.birth_color}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon"><span class="color-swatch" style="background:${data.lucky_color_hex}"></span></div>
+                        <div class="card-label">สีมงคล</div>
+                        <div class="card-value">${data.lucky_color}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon">🔢</div>
+                        <div class="card-label">เลขมงคล</div>
+                        <div class="card-value">${data.lucky_numbers.join(', ')}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon">💎</div>
+                        <div class="card-label">อัญมณีมงคล</div>
+                        <div class="card-value">${data.lucky_gem}</div>
+                    </div>
+                </div>
+
+                <div class="fortune-grid">
+                    <div class="fortune-card">
+                        <div class="card-icon">🪐</div>
+                        <div class="card-label">ดาวประจำวัน</div>
+                        <div class="card-value">${data.planet}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon">🧭</div>
+                        <div class="card-label">ทิศมงคล</div>
+                        <div class="card-value">${data.guardian_direction}</div>
+                    </div>
+                    <div class="fortune-card">
+                        <div class="card-icon">🌿</div>
+                        <div class="card-label">ธาตุประจำวัน (ไทย)</div>
+                        <div class="card-value">${data.thai_element}</div>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+
+                <h3>✨ บุคลิกภาพจากนักษัตร | Zodiac Personality</h3>
+                <div class="personality-text">
+                    <strong>🇹🇭 ไทย:</strong> ${data.zodiac_personality.th}<br>
+                    <strong>🇬🇧 English:</strong> ${data.zodiac_personality.en}
+                </div>
+
+                <hr class="section-divider">
+
+                <h3>🌊 บุคลิกภาพจากธาตุ | Element Personality</h3>
+                <div class="personality-text">
+                    <strong>🇹🇭 ไทย:</strong> ${data.zodiac_element_traits.th}<br>
+                    <strong>🇬🇧 English:</strong> ${data.zodiac_element_traits.en}
+                </div>
+
+                <hr class="section-divider">
+
+                <h3>📅 บุคลิกภาพจากวันเกิด (ไทย) | Thai Birth Day Personality</h3>
+                <div class="personality-text">
+                    <strong>🇹🇭:</strong> ${data.day_personality_th}<br>
+                    <strong>🇬🇧:</strong> ${data.day_personality_en}
+                </div>
+        `;
+
+        // Birth hour fortune (if provided)
+        if (data.hour_fortune) {
+            html += `
+                <hr class="section-divider">
+                <h3>🕐 ดวงยามเกิด | Birth Hour Fortune</h3>
+                <div class="fortune-card" style="text-align:left;">
+                    <div class="card-value" style="margin-bottom:0.5rem">${data.hour_fortune.name}</div>
+                    <div class="personality-text">
+                        <strong>🇹🇭:</strong> ${data.hour_fortune.fortune_th}<br>
+                        <strong>🇬🇧:</strong> ${data.hour_fortune.fortune_en}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Thai Naksat Fortune
+        html += `
+                <hr class="section-divider">
+                <h3>🏮 ดวง${data.thai_naksat.th} | Year Fortune</h3>
+                <div class="advice-box">
+                    <span class="advice-icon">🏮</span>
+                    ${data.thai_naksat.fortune}
+                </div>
+            </div>
+        `;
+
+        addMessage(html);
+
+        // Follow-up message
+        setTimeout(() => {
+            addMessage(`
+                ดิฉันได้วิเคราะห์ดวงชะตาของคุณเรียบร้อยแล้วค่ะ ✨<br><br>
+                คุณสามารถใช้ปุ่มด้านล่างเพื่อดูข้อมูลเพิ่มเติม:<br>
+                • <strong>ดวงวันนี้</strong> - คำแนะนำประจำวันนี้<br>
+                • <strong>ความเข้ากัน</strong> - ดูนักษัตรที่เข้ากันได้<br>
+                • <strong>คำแนะนำทำบุญ</strong> - การทำบุญเสริมดวง<br>
+                • <strong>เลขศาสตร์</strong> - เลขเส้นทางชีวิต
+            `);
+        }, 800);
+    }
+
+    async function showDailyFortune() {
+        if (!fortuneData) return;
+
+        addMessage('ขอดูดวงวันนี้ค่ะ 📅', 'user');
+        addTypingIndicator();
+
+        try {
+            const response = await fetch('/api/daily', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ birth_date: birthDate, birth_time: birthTime || null })
+            });
+
+            const daily = await response.json();
+            removeTypingIndicator();
+
+            const html = `
+                <div class="fortune-section">
+                    <h3>📅 ดวงประจำวันนี้ | Today's Fortune</h3>
+                    <div class="daily-card">
+                        <h4>🇹🇭 ${daily.today_day_th} (${daily.today_date})</h4>
+                        <p style="margin-top:0.5rem;line-height:1.8">${daily.message_th}</p>
+                    </div>
+                    <div class="daily-card" style="margin-top:0.75rem;">
+                        <h4>🇬🇧 ${daily.today_day_en}</h4>
+                        <p style="margin-top:0.5rem;line-height:1.8">${daily.message_en}</p>
+                    </div>
+                    <div class="fortune-grid" style="margin-top:0.75rem;">
+                        <div class="fortune-card">
+                            <div class="card-icon"><span class="color-swatch" style="background:${daily.today_color_hex}"></span></div>
+                            <div class="card-label">สีประจำวัน</div>
+                            <div class="card-value">${daily.today_color}</div>
+                        </div>
+                        <div class="fortune-card">
+                            <div class="card-icon">🍀</div>
+                            <div class="card-label">สีเสริมดวง</div>
+                            <div class="card-value">${daily.today_lucky_color}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            addMessage(html);
+
+        } catch (error) {
+            removeTypingIndicator();
+            addMessage('ขออภัยค่ะ ไม่สามารถดึงข้อมูลดวงวันนี้ได้');
+        }
+    }
+
+    function showCompatibility() {
+        if (!fortuneData) return;
+
+        addMessage('ขอดูความเข้ากันของนักษัตรค่ะ 💕', 'user');
+
+        const compat = fortuneData.zodiac_compatibility;
+        let bestTags = compat.best.map(a => `<span class="compat-tag compat-good">${a}</span>`).join('');
+        let avoidTags = compat.avoid.map(a => `<span class="compat-tag compat-bad">${a}</span>`).join('');
+
+        const html = `
+            <div class="fortune-section">
+                <h3>💕 ความเข้ากันของนักษัตร | Zodiac Compatibility</h3>
+                <p style="margin-bottom:0.75rem">
+                    ${fortuneData.zodiac_emoji} <strong>${fortuneData.zodiac_animal}</strong>
+                    (${fortuneData.zodiac_animal_th})
+                </p>
+                <div>
+                    <strong style="color:var(--accent-teal)">✅ เข้ากันได้ดี (Best Match):</strong>
+                    <div class="compatibility-list">${bestTags}</div>
+                </div>
+                <div style="margin-top:0.75rem">
+                    <strong style="color:#ff6b6b">⚠️ ควรระวัง (Should Be Cautious):</strong>
+                    <div class="compatibility-list">${avoidTags}</div>
+                </div>
+            </div>
+        `;
+        addMessage(html);
+    }
+
+    function showAdvice() {
+        if (!fortuneData) return;
+
+        addMessage('ขอคำแนะนำการทำบุญเสริมดวงค่ะ 🙏', 'user');
+
+        const html = `
+            <div class="fortune-section">
+                <h3>🙏 คำแนะนำทำบุญเสริมดวง | Merit Making Advice</h3>
+                <div class="advice-box">
+                    <span class="advice-icon">🙏</span>
+                    <strong>สำหรับคนเกิด${fortuneData.weekday_th}:</strong><br><br>
+                    ${fortuneData.merit_advice}
+                </div>
+                <div class="advice-box" style="margin-top:0.75rem">
+                    <span class="advice-icon">🏮</span>
+                    <strong>ดวง${fortuneData.thai_naksat.th}:</strong><br><br>
+                    ${fortuneData.thai_naksat.fortune}
+                </div>
+            </div>
+        `;
+        addMessage(html);
+    }
+
+    function showNumerology() {
+        if (!fortuneData) return;
+
+        addMessage('ขอดูเลขศาสตร์ค่ะ 🔢', 'user');
+
+        const lp = fortuneData.life_path_meaning;
+        const html = `
+            <div class="fortune-section">
+                <h3>🔢 เลขศาสตร์ - เลขเส้นทางชีวิต | Life Path Number</h3>
+                <div class="fortune-card" style="text-align:center; padding:1.5rem;">
+                    <div style="font-size:3rem; color:var(--gold); font-weight:700; text-shadow:0 0 20px rgba(212,175,55,0.5);">
+                        ${fortuneData.life_path_number}
+                    </div>
+                    <div class="card-label" style="font-size:1rem; margin-top:0.5rem;">Life Path Number</div>
+                </div>
+                <div class="personality-text" style="margin-top:1rem">
+                    <strong>🇹🇭 ไทย:</strong> ${lp.th}<br><br>
+                    <strong>🇬🇧 English:</strong> ${lp.en}
+                </div>
+                <div class="advice-box" style="margin-top:0.75rem">
+                    <span class="advice-icon">💡</span>
+                    <strong>วิธีคำนวณ:</strong> นำตัวเลขวันเดือนปีเกิดทั้งหมดมาบวกรวมกัน แล้วลดทอนจนเหลือหลักเดียว
+                    (ยกเว้นเลขมาสเตอร์ 11, 22, 33)
+                </div>
+            </div>
+        `;
+        addMessage(html);
+    }
+
+    function resetApp() {
+        fortuneData = null;
+        birthDate = '';
+        birthTime = '';
+
+        // Clear messages except first
+        const messages = chatMessages.querySelectorAll('.message');
+        messages.forEach((msg, i) => { if (i > 0) msg.remove(); });
+
+        // Reset UI
+        document.getElementById('birthForm').classList.add('active');
+        document.getElementById('quickActions').classList.add('hidden');
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('birthDate').value = '';
+        document.getElementById('birthTime').value = '';
+    }
+
+    // Allow Enter key to submit
+    document.getElementById('birthDate').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') submitBirthInfo();
+    });
+    document.getElementById('birthTime').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') submitBirthInfo();
+    });
+</script>
+
+</body>
+</html>
