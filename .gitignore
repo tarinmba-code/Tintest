@@ -71,3 +71,7 @@ dmypy.json
 .pyre/
 .pytype/
 cython_debug/
+
+# Meetup scheduler local DB
+meetup/meetup.db
+*.db

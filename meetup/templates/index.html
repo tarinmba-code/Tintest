@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ก๊วนนัด — จัดนัดรวมก๊วนประจำเดือน</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--brand:#ff6b6b;--brand2:#ffa94d;--ink:#2b2b3a;--muted:#8a8a9a;--bg:#fff7f2;--card:#fff;--line:#ffe3d6}
+body{font-family:'Prompt',sans-serif;background:linear-gradient(160deg,#fff7f2,#ffeede);color:var(--ink);min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+.hero{text-align:center;margin-bottom:28px}
+.hero h1{font-size:2rem;font-weight:700;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 30px rgba(255,107,107,.08);margin-bottom:18px}
+.card h2{font-size:1.05rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.badge{background:var(--brand);color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 6px}
+input,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--brand)}
+.row{display:flex;gap:12px}.row>div{flex:1}
+.dates{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{padding:9px 13px;border:1.5px solid var(--line);border-radius:11px;cursor:pointer;font-size:.85rem;user-select:none;transition:.15s;background:#fff}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.adddate{display:flex;gap:8px;margin-top:10px}
+.adddate input{flex:1}
+.btn{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border:none;padding:14px;border-radius:13px;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;width:100%;margin-top:8px;transition:.15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,107,.35)}
+.btn.sm{width:auto;padding:11px 16px;font-size:.9rem;margin:0}
+.err{color:#d6336c;font-size:.85rem;margin-top:10px;min-height:1em}
+.result{display:none;text-align:center}
+.result.show{display:block}
+.linkbox{display:flex;gap:8px;margin-top:14px}
+.linkbox input{font-size:.85rem}
+.hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>🍜 ก๊วนนัด</h1>
+    <p>หาวันที่ทุกคนว่าง · เลือกร้านที่ใช่ · ลงปฏิทินอัตโนมัติ</p>
+  </div>
+
+  <div id="form">
+    <div class="card">
+      <h2><span class="badge">1</span> ตั้งชื่อกลุ่ม</h2>
+      <input id="name" placeholder="เช่น ก๊วนกินข้าวออฟฟิศ" value="ก๊วนนัดประจำเดือน">
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">2</span> วันที่เป็นไปได้</h2>
+      <p class="hint">เลือกวันที่อยากให้ทุกคนโหวต (แนะนำวันศุกร์–เสาร์ให้แล้ว)</p>
+      <div class="dates" id="dates"></div>
+      <div class="adddate">
+        <input type="date" id="customDate">
+        <button class="btn sm" type="button" onclick="addCustom()">+ เพิ่มวัน</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">3</span> ช่วงเวลา &amp; ความยาวนัด</h2>
+      <div class="row">
+        <div><label>เริ่มเร็วสุด</label>
+          <select id="start"></select></div>
+        <div><label>เลิกช้าสุด</label>
+          <select id="end"></select></div>
+        <div><label>ใช้เวลา (ชม.)</label>
+          <select id="dur"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">4</span> ความชอบเรื่องร้าน</h2>
+      <div class="row">
+        <div><label>ทำเล</label><select id="area">{% for k,v in areas.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></div>
+        <div><label>ประเภทอาหาร</label><select id="cuisine">{% for k,v in cuisines.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></div>
+      </div>
+      <label>งบต่อหัว (สูงสุด)</label>
+      <select id="price">{% for k,v in prices.items() %}<option value="{{k}}"{% if k==4 %} selected{% endif %}>{{v}}</option>{% endfor %}</select>
+    </div>
+
+    <button class="btn" onclick="createGroup()">สร้างกลุ่ม &amp; รับลิงก์แชร์ →</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card result" id="result">
+    <h2 style="justify-content:center">✅ สร้างกลุ่มแล้ว!</h2>
+    <p class="hint">ส่งลิงก์นี้ให้ทุกคนในก๊วนเข้าไปเลือกเวลาว่าง</p>
+    <div class="linkbox">
+      <input id="shareUrl" readonly>
+      <button class="btn sm" onclick="copyLink()">คัดลอก</button>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="goGroup()">เปิดหน้ากลุ่ม →</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_DATES = {{ default_dates|tojson }};
+const selected = new Set(DEFAULT_DATES.slice(0,4));
+const THAI_DAYS=["อา","จ","อ","พ","พฤ","ศ","ส"];
+const THAI_MONTHS=["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+function label(iso){const d=new Date(iso+"T00:00");return THAI_DAYS[d.getDay()]+" "+d.getDate()+" "+THAI_MONTHS[d.getMonth()+1];}
+
+function renderDates(){
+  const box=document.getElementById('dates');box.innerHTML='';
+  const all=[...new Set([...DEFAULT_DATES,...selected])].sort();
+  all.forEach(iso=>{
+    const c=document.createElement('div');
+    c.className='chip'+(selected.has(iso)?' on':'');
+    c.textContent=label(iso);
+    c.onclick=()=>{selected.has(iso)?selected.delete(iso):selected.add(iso);renderDates();};
+    box.appendChild(c);
+  });
+}
+function addCustom(){const v=document.getElementById('customDate').value;if(v){selected.add(v);renderDates();}}
+
+function fillHours(){
+  const s=document.getElementById('start'),e=document.getElementById('end');
+  for(let h=8;h<=23;h++){const t=String(h).padStart(2,'0')+":00";
+    s.add(new Option(t,h));e.add(new Option(t,h));}
+  s.value=17;e.value=23;
+}
+let createdUrl='';
+async function createGroup(){
+  document.getElementById('err').textContent='';
+  const body={
+    name:document.getElementById('name').value,
+    dates:[...selected],
+    start_hour:+document.getElementById('start').value,
+    end_hour:+document.getElementById('end').value,
+    duration:+document.getElementById('dur').value,
+    area:document.getElementById('area').value,
+    cuisine:document.getElementById('cuisine').value,
+    max_price:+document.getElementById('price').value,
+  };
+  const r=await fetch('/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){document.getElementById('err').textContent=d.error||'เกิดข้อผิดพลาด';return;}
+  createdUrl=d.url;
+  document.getElementById('shareUrl').value=d.url;
+  document.getElementById('form').style.display='none';
+  document.getElementById('result').classList.add('show');
+}
+function copyLink(){const i=document.getElementById('shareUrl');i.select();navigator.clipboard.writeText(i.value);}
+function goGroup(){location.href=createdUrl;}
+fillHours();renderDates();
+</script>
+</body>
+</html>

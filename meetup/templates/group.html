@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ g.name }} — ก๊วนนัด</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--brand:#ff6b6b;--brand2:#ffa94d;--ink:#2b2b3a;--muted:#8a8a9a;--line:#ffe3d6;--ok:#37b24d}
+body{font-family:'Prompt',sans-serif;background:linear-gradient(160deg,#fff7f2,#ffeede);color:var(--ink);min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+.top{text-align:center;margin-bottom:20px}
+.top h1{font-size:1.6rem;font-weight:700}
+.top p{color:var(--muted);font-size:.9rem;margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 30px rgba(255,107,107,.08);margin-bottom:18px}
+.card h2{font-size:1.05rem;font-weight:600;margin-bottom:6px}
+.sub{color:var(--muted);font-size:.85rem;margin-bottom:14px}
+input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-size:.95rem}
+input:focus{outline:none;border-color:var(--brand)}
+.btn{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;border:none;padding:13px;border-radius:13px;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;width:100%;margin-top:14px}
+.btn:hover{box-shadow:0 6px 20px rgba(255,107,107,.35)}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.sm{width:auto;padding:9px 15px;font-size:.85rem;margin:0}
+.gridscroll{overflow-x:auto;padding-bottom:6px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:center;font-size:.8rem;padding:0}
+th{color:var(--muted);font-weight:500;padding:6px 4px;white-space:nowrap}
+.tslot{width:100%;height:34px;border:1px solid #fff;border-radius:6px;background:#f1f3f5;cursor:pointer;transition:.08s;display:block}
+.timecol{color:var(--muted);white-space:nowrap;padding-right:8px;text-align:right;font-size:.78rem}
+.tslot.on{background:var(--brand)}
+.legend{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+.members{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mtag{background:#fff0e8;color:var(--brand);padding:4px 11px;border-radius:20px;font-size:.8rem}
+.rank{display:flex;align-items:center;gap:12px;padding:13px;border:1.5px solid var(--line);border-radius:13px;margin-bottom:10px;cursor:pointer;transition:.12s}
+.rank:hover{border-color:var(--brand)}
+.rank.sel{border-color:var(--brand);background:#fff6f2}
+.rank .when{flex:1}
+.rank .when b{font-size:1rem}
+.rank .when small{color:var(--muted);display:block;margin-top:2px}
+.cnt{font-weight:700;color:var(--ok);white-space:nowrap}
+.cnt.partial{color:var(--brand2)}
+.bar{height:6px;background:#f1f3f5;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.resto{display:flex;align-items:center;gap:12px;padding:13px;border:1.5px solid var(--line);border-radius:13px;margin-bottom:10px;cursor:pointer}
+.resto.sel{border-color:var(--brand);background:#fff6f2}
+.resto .info{flex:1}.resto .info b{font-size:.98rem}.resto .info small{color:var(--muted);display:block}
+.star{color:#ffa94d;font-weight:600;white-space:nowrap}
+.confirm-box{text-align:center}
+.plan{background:#fff6f2;border:1.5px dashed var(--brand);border-radius:14px;padding:18px;margin-top:6px}
+.plan h3{font-size:1.2rem;margin-bottom:6px}
+.plan .pl{color:var(--muted);margin:3px 0}
+.calbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.calbtns a{flex:1;text-decoration:none;text-align:center;padding:12px;border-radius:11px;font-weight:600;font-size:.9rem}
+.gcal{background:#1a73e8;color:#fff}.ical{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.tabs{display:flex;gap:8px;margin-bottom:16px;justify-content:center}
+.tab{padding:9px 18px;border-radius:20px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;font-size:.88rem}
+.tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hide{display:none}
+.empty{text-align:center;color:var(--muted);padding:20px;font-size:.9rem}
+.note{font-size:.8rem;color:var(--brand2);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🍜 {{ g.name }}</h1>
+    <p>นัดประจำเดือน · {{ '%02d:00'|format(g.start_hour) }}–{{ '%02d:00'|format(g.end_hour) }} · ใช้เวลา {{ g.duration }} ชม.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="tab-avail" onclick="show('avail')">① เลือกเวลาว่าง</button>
+    <button class="tab" id="tab-result" onclick="show('result');loadResults()">② ดูผล &amp; สรุปนัด</button>
+  </div>
+
+  <!-- AVAILABILITY -->
+  <div id="panel-avail">
+    <div class="card">
+      <h2>เลือกเวลาที่คุณว่าง</h2>
+      <p class="sub">ใส่ชื่อ แล้วลาก/กดเลือกช่องเวลาที่ว่าง</p>
+      <input id="myname" placeholder="ชื่อของคุณ">
+      <div class="gridscroll" style="margin-top:16px">
+        <table>
+          <thead><tr><th></th>
+            {% for d in grid_dates %}<th>{{ d.label }}</th>{% endfor %}
+          </tr></thead>
+          <tbody>
+            {% for h in hours %}
+            <tr>
+              <td class="timecol">{{ '%02d:00'|format(h) }}</td>
+              {% for d in grid_dates %}
+              <td><span class="tslot" data-slot="{{ d.iso }}|{{ '%02d'|format(h) }}"></span></td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span class="sw" style="background:#f1f3f5"></span> ไม่ว่าง
+        <span class="sw" style="background:var(--brand);margin-left:10px"></span> ว่าง
+      </div>
+      <button class="btn" onclick="saveAvail()">บันทึกเวลาว่างของฉัน</button>
+      <p class="sub" id="savemsg" style="text-align:center;margin:10px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>คนในก๊วน ({{ member_count }})</h2>
+      <div class="members" id="memberlist">
+        {% for n in member_names %}<span class="mtag">{{ n }}</span>{% endfor %}
+        {% if member_count==0 %}<span class="sub">ยังไม่มีใครกรอก — เป็นคนแรกเลย!</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="panel-result" class="hide">
+    <div class="card">
+      <h2>⏰ เวลาที่คนว่างตรงกันมากสุด</h2>
+      <p class="sub">เลือก 1 ช่วงเวลาเพื่อยืนยันนัด</p>
+      <div id="ranks"><div class="empty">กำลังโหลด…</div></div>
+    </div>
+    <div class="card">
+      <h2>🍽️ ร้านที่แนะนำ</h2>
+      <p class="sub" id="restosub">ตามทำเล/ประเภท/งบที่ตั้งไว้</p>
+      <div id="restos"><div class="empty">กำลังโหลด…</div></div>
+    </div>
+    <div class="card confirm-box">
+      <button class="btn" id="confirmBtn" onclick="doConfirm()" disabled>เลือกเวลา + ร้าน แล้วกดยืนยัน</button>
+      <div id="planView"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GID="{{ gid }}";
+let myId=localStorage.getItem('mid_'+GID)||null;
+
+/* ---- availability grid: click + drag ---- */
+let painting=false,paintVal=true;
+const slots=document.querySelectorAll('.tslot');
+slots.forEach(s=>{
+  s.addEventListener('mousedown',e=>{e.preventDefault();painting=true;paintVal=!s.classList.contains('on');s.classList.toggle('on',paintVal);});
+  s.addEventListener('mouseenter',()=>{if(painting)s.classList.toggle('on',paintVal);});
+  s.addEventListener('touchstart',e=>{e.preventDefault();s.classList.toggle('on');},{passive:false});
+});
+document.addEventListener('mouseup',()=>painting=false);
+
+function selectedSlots(){return [...slots].filter(s=>s.classList.contains('on')).map(s=>s.dataset.slot);}
+
+async function saveAvail(){
+  const name=document.getElementById('myname').value.trim();
+  const msg=document.getElementById('savemsg');
+  if(!name){msg.textContent='กรุณาใส่ชื่อก่อน';return;}
+  const r=await fetch(`/g/${GID}/availability`,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name,slots:selectedSlots(),member_id:myId})});
+  const d=await r.json();
+  if(!r.ok){msg.textContent=d.error;return;}
+  myId=d.member_id;localStorage.setItem('mid_'+GID,myId);
+  msg.style.color='#37b24d';msg.textContent='✓ บันทึกแล้ว! เปลี่ยนไปแท็บ "ดูผล" ได้เลย';
+}
+
+/* ---- tabs ---- */
+function show(which){
+  document.getElementById('panel-avail').classList.toggle('hide',which!=='avail');
+  document.getElementById('panel-result').classList.toggle('hide',which!=='result');
+  document.getElementById('tab-avail').classList.toggle('on',which==='avail');
+  document.getElementById('tab-result').classList.toggle('on',which==='result');
+}
+
+/* ---- results ---- */
+let chosenTime=null,chosenResto=null;
+async function loadResults(){
+  const r=await fetch(`/g/${GID}/results`);const d=await r.json();
+  renderRanks(d);renderRestos(d);
+  if(d.confirmed)renderPlan(d.confirmed);
+}
+function renderRanks(d){
+  const box=document.getElementById('ranks');
+  if(!d.top||!d.top.length||d.member_count===0){box.innerHTML='<div class="empty">ยังไม่มีข้อมูลเวลาว่าง — รอเพื่อนๆ กรอกก่อนนะ</div>';return;}
+  box.innerHTML='';
+  d.top.forEach((t,i)=>{
+    const pct=Math.round(t.count/t.total*100);
+    const full=t.count===t.total;
+    const el=document.createElement('div');el.className='rank';
+    el.innerHTML=`<div class="when"><b>${t.date_label}</b> · ${t.time_label}
+        <small>ว่าง: ${t.available.join(', ')||'-'}${t.unavailable.length?' · ติด: '+t.unavailable.join(', '):''}</small>
+        <div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="cnt ${full?'':'partial'}">${t.count}/${t.total}${full?' 🎉':''}</div>`;
+    el.onclick=()=>{chosenTime=t;document.querySelectorAll('#ranks .rank').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');updateConfirm();};
+    box.appendChild(el);
+  });
+}
+function renderRestos(d){
+  const box=document.getElementById('restos');
+  document.getElementById('restosub').textContent=d.restaurants_relaxed?'ไม่เจอร้านตรงเป๊ะ — เลยขยายเงื่อนไขให้ใกล้เคียงที่สุด':'ตามทำเล/ประเภท/งบที่ตั้งไว้';
+  if(!d.restaurants.length){box.innerHTML='<div class="empty">ไม่พบร้านที่ตรงเงื่อนไข</div>';return;}
+  box.innerHTML='';
+  d.restaurants.forEach(rs=>{
+    const el=document.createElement('div');el.className='resto';
+    el.innerHTML=`<div class="info"><b>${rs.name}</b>
+        <small>${rs.cuisine_label} · ${rs.area_label} · ${rs.price_label}</small></div>
+      <div class="star">★ ${rs.rating}</div>`;
+    el.onclick=()=>{chosenResto=rs;document.querySelectorAll('#restos .resto').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');updateConfirm();};
+    box.appendChild(el);
+  });
+}
+function updateConfirm(){
+  const b=document.getElementById('confirmBtn');
+  if(chosenTime&&chosenResto){b.disabled=false;b.textContent=`ยืนยัน: ${chosenTime.date_label} ${chosenTime.time_label} @ ${chosenResto.name}`;}
+}
+async function doConfirm(){
+  const r=await fetch(`/g/${GID}/confirm`,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({date:chosenTime.date,start_hour:chosenTime.start_hour,end_hour:chosenTime.end_hour,
+      restaurant:{name:chosenResto.name,maps:chosenResto.maps}})});
+  const d=await r.json();renderPlan(d);
+}
+function renderPlan(p){
+  const rname=p.restaurant&&p.restaurant.name?p.restaurant.name:'(ยังไม่เลือกร้าน)';
+  const maps=p.restaurant&&p.restaurant.maps?p.restaurant.maps:'#';
+  document.getElementById('confirmBtn').style.display='none';
+  document.getElementById('planView').innerHTML=`
+    <div class="plan">
+      <h3>🎉 นัดเรียบร้อย!</h3>
+      <div class="pl"><b>${p.date_label}</b> · ${p.time_label}</div>
+      <div class="pl">🍽️ <a href="${maps}" target="_blank">${rname}</a></div>
+      <div class="calbtns">
+        <a class="gcal" href="${p.gcal_url}" target="_blank">+ Google Calendar</a>
+        <a class="ical" href="${p.ics_url}">⬇ ดาวน์โหลด .ics</a>
+      </div>
+      <p class="sub" style="margin-top:12px">ส่งลิงก์เพิ่มลงปฏิทินนี้ให้ทุกคนในก๊วนได้เลย</p>
+    </div>`;
+}
+</script>
+</body>
+</html>
