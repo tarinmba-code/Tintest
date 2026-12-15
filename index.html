@@ -34,10 +34,25 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 @keyframes stamp{0%{scale:2.6;opacity:0;rotate:-14deg}14%{scale:1;opacity:1;rotate:-6deg}22%{scale:1.12}30%{scale:1}78%{opacity:1;translate:-50% -120%}100%{opacity:0;translate:-50% -190%}}
 #labels .num{position:absolute;translate:-50% -100%;font:400 18px 'Black Ops One',sans-serif;color:#fff;-webkit-text-stroke:2px #1d2219;paint-order:stroke;pointer-events:none;animation:numup .95s ease-out forwards}
 #labels .num.bad{color:#ff6b5b}
+
+.armory-btn{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:4px 12px 10px;padding:12px 16px;border:3px solid #1d2219;border-radius:16px;background:linear-gradient(#ffd75a,#f2a51e);box-shadow:0 4px 0 #1d2219;font:400 20px 'Black Ops One',sans-serif;color:#2b1d00;text-align:left}
+.armory-btn small{margin-left:auto;font:700 13px 'Chakra Petch',sans-serif}
+.arm .it img{width:46px;height:46px;border-radius:10px;background:#e8e2d0;object-fit:cover;flex:none}
+.arm h2{margin:0 0 2px}.arm .funds{display:flex;align-items:center;gap:8px;font:400 22px 'Black Ops One',sans-serif;color:#9a6a00;margin:4px 0 6px}
+.arm .sec{margin-top:10px;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.14em;color:#7a7768;text-transform:uppercase}
+.arm .it{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #cfc8b4}
+.arm .it .tx{flex:1;min-width:0}.arm .it b{font:400 15px 'Black Ops One',sans-serif;display:block}.arm .it span{font:600 12px 'Chakra Petch',sans-serif;color:#5d5a50}
+.arm .pips{display:flex;gap:3px;margin-top:3px}.arm .pips i{width:14px;height:6px;border-radius:3px;background:#d6d0bd}.arm .pips i.on{background:#47c23a}
+.arm .buy{flex:none;min-width:78px;padding:8px 10px;border:2px solid #1d2219;border-radius:12px;background:linear-gradient(#fff7d1,#ffe07a);box-shadow:0 3px 0 #1d2219;font:700 13px 'Chakra Petch',sans-serif;color:#1d2219}
+.arm .buy:disabled{opacity:.45;box-shadow:none;translate:0 3px}
+.arm .cnt{font:400 16px 'Black Ops One',sans-serif;color:#2f9a25;min-width:34px;text-align:center}
+.res .earn{display:flex;justify-content:center;align-items:center;gap:8px;font:400 18px 'Black Ops One',sans-serif;color:#9a6a00;margin:6px 0}
+.ab .n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ffd23f;color:#2b1d00;font:700 12px/20px 'Chakra Petch',sans-serif;border:2px solid #1d2219}
 #labels .num.gold{color:#ffd23f;font-size:20px}
 .lbl .bdg{font:700 10px/1 "Chakra Petch",sans-serif;color:#ffe28a;margin-left:3px;letter-spacing:.5px;font-style:normal;text-shadow:0 1px 1px #0008}
-#cash{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 58px);display:flex;align-items:center;gap:5px;padding:4px 11px 4px 5px;border-radius:999px;background:#1d2219e6;border:2px solid #ffd23f;color:#ffd23f;font:400 17px "Black Ops One",sans-serif;box-shadow:0 3px 0 #0006;pointer-events:none;z-index:5}
-#cash .coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:grid;place-items:center;color:#7a4b00;font:700 12px "Chakra Petch",sans-serif}
+#cash{pointer-events:auto;cursor:pointer;position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 58px);display:flex;align-items:center;gap:5px;padding:4px 11px 4px 5px;border-radius:999px;background:#1d2219e6;border:2px solid #ffd23f;color:#ffd23f;font:400 17px "Black Ops One",sans-serif;box-shadow:0 3px 0 #0006;pointer-events:none;z-index:5}
+#cash small{font:700 9px 'Chakra Petch',sans-serif;color:#fff;opacity:.8;margin-left:2px;letter-spacing:.06em}
+#cash .coin,.armory-btn .coin,.arm .coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:grid;place-items:center;color:#7a4b00;font:700 12px "Chakra Petch",sans-serif}
 #cash.bump{animation:cashb .35s ease-out}@keyframes cashb{40%{scale:1.18}}
 #upChip{pointer-events:auto;touch-action:manipulation;position:fixed;z-index:6;left:0;top:0;translate:-50% 0;padding:6px 12px;border-radius:999px;border:2px solid #fff;background:linear-gradient(#ffcf3a,#f29a12);color:#3a2300;font:400 13px "Black Ops One",sans-serif;box-shadow:0 3px 0 #7a4b00,0 6px 14px #0006;letter-spacing:.04em;white-space:nowrap}
 #upChip.dim{background:linear-gradient(#d8d6cf,#a9a69b);color:#4a483f;box-shadow:0 3px 0 #5f5c52}
@@ -172,6 +187,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 </style>
 <section id="scrCamp" class="scr hide">
   <div class="bar"><button class="ico" id="campBack" aria-label="Back">◀</button><h2>Operations</h2><div class="stars-total" id="starTotal"></div></div>
+  <button id="btnArmory" class="armory-btn"><span class="coin">$</span><b>ARMORY</b><small id="fundsTag">War funds</small></button>
   <div id="ops"></div>
 </section>
 
@@ -1360,6 +1376,16 @@ const ICON = {
 const BS = 1.45;
 // ---- economy: credits from every base you hold + a bounty per capture; spent on base upgrades ----
 const ECON = { start: 50, inc: .32, bounty: 16, steal: 1.6, lv: [0, 0, 60, 120], train: { inf: 30, tank: 70, air: 90 }, gun: [0, 70, 100], flak: 50, shield: 80 };
+const RESERVE = {   // special units bought in the Armory between missions
+  cmd: { name: 'Commandos', unit: 'inf', n: 20, mult: 1.6, spd: 1.4, cost: 90, say: 'Commandos moving out', desc: '20 elite rifles · 40% faster · hit 60% harder' },
+  siege: { name: 'Siege Column', unit: 'tank', n: 24, mult: 2, spd: 1, cost: 150, say: 'Siege column rolling', desc: '6 heavy tanks · double damage to bases' },
+  wing: { name: 'Gunship Wing', unit: 'air', n: 15, mult: 1.3, spd: 1.2, cost: 180, say: 'Gunship wing airborne', desc: '15 gunships · fly over towers and water' },
+};
+const PERKS = {
+  train: { name: 'Training', desc: '+10% troop production per level' }, fire: { name: 'Firepower', desc: '+10% damage to bases per level' },
+  move: { name: 'Logistics', desc: '+8% march speed per level' }, chest: { name: 'War Chest', desc: '+$40 starting credits per level' },
+};
+const PERK_COST = [120, 220, 360, 540, 800];
 const UPG = { lvProd: .35, lvCap: .25, lvDef: .12, shield: 1.3, gunRange: 1.75, gunRof: [0, 1.2, 2.1] };
 const DEMO = { name: 'Demo', seed: 777, n: 22, enemies: [2, 3, 4], pool: { barracks: 2, tower: 1, factory: 1, refinery: .6, airfield: 1, obelisk: .8 }, feature: null, garr: 10, ai: { think: 1.6, aggr: .5, prod: 1.15 } };
 class Game {
@@ -1384,7 +1410,7 @@ class Game {
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
     this.squads = []; this.party = []; this.flights = []; this.strikes = []; this.seenHero = {}; this.time = 0; this.over = false; this.sid = 0; this.heat = 0; this.checkT = 0;
-    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; this.cash = [0, ECON.start, ECON.start, ECON.start, ECON.start];
+    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); this.cash = [0, ECON.start + 40 * (pk.chest || 0), ECON.start, ECON.start, ECON.start]; this.res = demo ? {} : { ...(this.resSrc || {}) };
     const un = st.unlock || [];
     this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 } };
     this.ai = (demo ? this.facs : st.enemies).map(f => ({ f, t: 2.5 + Math.random() * 2.5, lance: 0, hero: 20 + Math.random() * 30 }));
@@ -1415,7 +1441,7 @@ class Game {
     b.lbl.style.background = f.css;
   }
   avail(b) { return b.count - b.queue.reduce((s, q) => s + q.left, 0); }
-  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)); }
+  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + .1 * (this.perk.train || 0) : 1); }
   capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)); }
   defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1); }
   unitOf(b) { return b.unitT || b.def.unit; }
@@ -1517,7 +1543,7 @@ class Game {
       s.charge = s.unit === 'inf' && d < 1.05;
       s.ux = dx / d; s.uz = dz / d; s.yaw = Math.atan2(s.ux, s.uz);
       const sp = s.U.speed * (s.U.air ? 1 : (T.heightAt(s.x, s.z) < 0 ? .8 : 1));
-      const ch = s.charge ? 1.3 : 1; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
+      const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.owner === 1 ? 1 + .08 * (this.perk.move || 0) : 1); s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
     }
     // head-on clashes
     for (let i = 0; i < S.length; i++) { const a = S[i]; if (a.n <= 0) continue;
@@ -1585,7 +1611,7 @@ class Game {
     const b = s.to; s.done = true;
     if (b.owner === s.owner) { b.count += s.n; this.fx.dust(b.x, b.y + .1, b.z); }
     else {
-      const eff = s.n * s.U.siege / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
+      const eff = s.n * s.U.siege * (s.mult || 1) * (s.owner === 1 ? 1 + .1 * (this.perk.fire || 0) : 1) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
       this.fx.sparks(b.x + (Math.random() - .5) * .3, b.y + .3, b.z + (Math.random() - .5) * .3, 0xffc070, 4); AUD.sfxPlay('hit', .5);
       if (b.owner === 1 && !this.demo && this.underT <= 0) { this.underT = 14; this.emit('msg', 'Our base is under attack', 'bad'); AUD.say('Our base is under attack', 'ua'); }
       if (b.count < 0) { b.count = -b.count * this.defOf(b) / s.U.siege; this.capture(b, s.owner); }
@@ -1682,7 +1708,17 @@ class Game {
   }
   // ---- player support powers ----
   canUse(k, b) { const a = this.ab[k]; if (!a.on || a.cd > 0) return false; if (k === 'lance' && !this.ups[1]) return false; return k === 'drop' || k === 'hero' ? true : b.owner !== 1; }
+  // reserves bought in the Armory: an elite squad rolls out from your base nearest the target
+  deployReserve(k, b) {
+    if (!(this.res[k] > 0) || !b) return false;
+    const mine = this.bases.filter(x => x.owner === 1); if (!mine.length) return false;
+    const src = mine.filter(x => x !== b).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0] || mine[0];
+    const R = RESERVE[k], sq = this.spawnSquad(src, b, R.n, R.unit); sq.mult = R.mult; sq.spd = R.spd; sq.elite = k;
+    this.res[k]--; this.emit('reserve', k); this.fx.ring(src.x, src.y + .2, src.z, 0xffd23f, .3, 1.6, .7); AUD.sfxPlay('ready'); AUD.say(R.say, 'res' + k);
+    return true;
+  }
   use(k, b) {
+    if (RESERVE[k]) return this.deployReserve(k, b);
     if (!this.canUse(k, b)) return false;
     const a = this.ab[k]; a.cd = a.max;
     if (k === 'hero') { if (!this.spawnHero(1, b)) { a.cd = 0; return false; } }
@@ -1986,6 +2022,7 @@ const STAR = on => `<svg viewBox="0 0 24 24"><path d="${ICON.hq}" fill="${on ? '
 class UI {
   constructor(V, G) {
     this.V = V; this.G = G; this.prog = store.get('progress', { unlocked: 1, stars: [] }); this.paused = false;
+    const P0 = this.prog; if (P0.funds == null) P0.funds = 300; P0.perk = P0.perk || {}; P0.res = P0.res || {};   // starter funds so the Armory can be tried at once
     const tap = (id, fn) => $(id).addEventListener('click', e => { AUD.init(); AUD.sfxPlay('click'); fn(e); });
     tap('#btnPlay', () => this.campaign()); tap('#btnManual', () => this.manual()); tap('#btnSettings', () => this.settings());
     tap('#campBack', () => this.title()); tap('#btnPause', () => this.pause());
@@ -2003,6 +2040,11 @@ class UI {
     G.on.stamp = (b, t, c) => this.fly(b, t, 'stamp ' + c, 1500);
     G.on.cash = (b, n) => { this.fly(b, `+${n} $`, 'num gold', 1100, 34); const c = $('#cash'); c.classList.remove('bump'); requestAnimationFrame(() => c.classList.add('bump')); };
     G.on.upgraded = () => this.renderUpg();
+    G.on.reserve = k => { this.prog.res[k] = Math.max(0, (this.prog.res[k] || 0) - 1); store.set('progress', this.prog); this.buildAbil(); };
+    tap('#btnArmory', () => this.armory());
+    $('#cash').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const g = this.G, V = this.V; if (!V.active || g.over) return; AUD.init(); AUD.sfxPlay('click');
+      const b = V.sel[0]?.owner === 1 ? V.sel[0] : g.bases.filter(x => x.owner === 1).sort((a, c) => c.def.value - a.def.value)[0]; if (!b) return;
+      V.sel = [b]; V.tapMode = true; this.upB = b; this.upSig = null; this.renderUpg(); this.hint('Spend credits here, or tap any of your bases → ▲ UPGRADE', 3000); });
     $('#upChip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AUD.init(); AUD.sfxPlay('click'); const b = this.V.sel[0]; if (b) { this.upB = b; this.upSig = null; this.renderUpg(); } });
     $('#upg').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; e.stopPropagation();
       if (t.classList.contains('x')) { this.closeUpg(); return; }
@@ -2029,6 +2071,7 @@ class UI {
     this.closeModal(); this.hide('#scrTitle', '#hud'); this.show('#scrCamp');
     const P = this.prog, total = P.stars.reduce((a, b) => a + (b || 0), 0);
     $('#starTotal').innerHTML = `${STAR(1)} ${total}/30`;
+    $('#fundsTag').textContent = `$${P.funds} war funds`;
     $('#ops').innerHTML = STAGES.map((s, i) => {
       const lock = i + 1 > P.unlocked, st = P.stars[i] || 0;
       return `<button class="card ${lock ? 'locked' : ''}" data-i="${i}" ${lock ? 'aria-disabled="true"' : ''}><div class="num">${lock ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>' : i + 1}</div>
@@ -2053,12 +2096,12 @@ class UI {
     this.closeUpg(); this.cashShown = null;
     this.closeModal(); this.hide('#scrCamp', '#scrTitle'); this.show('#hud', '#labels');
     this.paused = false; this.V.speed = 1; $('#btnSpeed').innerHTML = `1×<small>SPEED</small>`;
-    this.G.load(i); this.V.active = true; this.V.idle = false; this.V.sel = []; this.V.armed = null;
+    this.G.perkSrc = this.prog.perk; this.G.resSrc = this.prog.res; this.G.load(i); this.V.active = true; this.V.idle = false; this.V.sel = []; this.V.armed = null;
     $('#opName').textContent = `Op ${i + 1} · ${STAGES[i].name}`; $('#ticker').innerHTML = '';
     AUD.setMode('battle'); AUD.target = .15; AUD.say('Battle control online', 'bco');
     this.buildAbil(); this.tut = 0; this.hint('');
     if (STAGES[i].tutorial) { this.tut = 1; this.hint('Drag from your HQ to a grey outpost to capture it'); this.showHand(); }
-    else this.hint('Drag from your bases to attack. Tap a base, then a target, works too.', 3500);
+    else this.hint('Your bases earn $ credits: tap a base → ▲ UPGRADE, or tap the $ counter.', 4500);
   }
   showHand() {
     const g = this.G, hq = g.bases.find(b => b.owner === 1); if (!hq) return;
@@ -2068,17 +2111,20 @@ class UI {
   buildAbil() {
     const g = this.G, defs = [['hero', 'hero', 'Hero'], ['air', 'air', 'Airstrike'], ['drop', 'drop', 'Paradrop'], ['lance', 'lance', 'Lance']];
     $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, ic, t]) => `<button class="ab${k === 'hero' ? ' hero' : ''}" data-k="${k}" aria-label="${t}">${k === 'hero' ? codexImg('h_1', 'i') : ico(ic, 'i')}<div class="cd"></div><div class="t">${t}</div></button>`).join('');
+    const RES = [['cmd', 'u_inf'], ['siege', 'u_tank'], ['wing', 'u_air']].filter(([k]) => g.res[k] > 0);
+    $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
+      if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? 'Capture a Sat Uplink to charge the Lance' : 'Still recharging', ''); return; }
       this.V.armed = k; AUD.sfxPlay('select'); this.hint(k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? 'Tap a target: your hero rolls out from the nearest base' : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
-    this.V.onArm = () => this.updAbil();
+    this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); };
   }
   updAbil() {
     const g = this.G;
-    $('#abil').querySelectorAll('.ab').forEach(b => {
+    $('#abil').querySelectorAll('.ab:not(.res)').forEach(b => {
       const k = b.dataset.k, a = g.ab[k], lockd = k === 'lance' && !g.ups?.[1];
       b.querySelector('.cd').style.setProperty('--p', `${(lockd ? 1 : a.cd / a.max) * 100}%`);
       b.classList.toggle('ready', a.cd <= 0 && !lockd && this.V.armed !== k); b.classList.toggle('armed', this.V.armed === k); b.classList.toggle('lock', lockd);
@@ -2180,17 +2226,39 @@ class UI {
     $('#panel').querySelectorAll('.tabs button').forEach(b => b.onclick = () => { AUD.sfxPlay('click'); this.manual(b.dataset.t); });
     $('#mOk').onclick = () => { AUD.sfxPlay('click'); this.closeModal(); };
   }
+  // ---- Armory lobby: permanent troop upgrades + special units, paid with war funds earned in missions ----
+  armory() {
+    const P = this.prog, coin = '<span class="coin">$</span>';
+    const pip = n => `<div class="pips">${[0, 1, 2, 3, 4].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</div>`;
+    this.modal(`<div class="arm"><div class="tag">Between missions</div><h2>Armory</h2><div class="funds">${coin}${P.funds} <small style="font:600 12px 'Chakra Petch';color:#7a7768">war funds · earned from every mission (unspent battle credits count half)</small></div>
+      <div class="sec">Troop upgrades · permanent</div>
+      ${Object.entries(PERKS).map(([k, d]) => { const lv = P.perk[k] || 0, c = PERK_COST[lv]; return `<div class="it"><div class="tx"><b>${d.name} ${lv ? 'Lv ' + lv : ''}</b><span>${d.desc}</span>${pip(lv)}</div><button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${c ? '$' + c : 'MAX'}</button></div>`; }).join('')}
+      <div class="sec">Special units · one use each, max 3 · deploy from the battle bar</div>
+      ${Object.entries(RESERVE).map(([k, d]) => { const n = P.res[k] || 0; return `<div class="it">${codexImg({ cmd: 'u_inf', siege: 'u_tank', wing: 'u_air' }[k])}<div class="tx"><b>${d.name}</b><span>${d.desc}</span></div><div class="cnt">×${n}</div><button class="buy" data-r="${k}" ${n >= 3 || d.cost > P.funds ? 'disabled' : ''}>${n >= 3 ? 'FULL' : '$' + d.cost}</button></div>`; }).join('')}
+      <div class="row"><button class="btn go" id="armDone">Done</button></div></div>`);
+    $('#panel').querySelectorAll('.buy').forEach(b => b.addEventListener('click', () => {
+      const pk = b.dataset.p, rk = b.dataset.r; let c = 0;
+      if (pk) { c = PERK_COST[P.perk[pk] || 0]; if (!c || c > P.funds) return; P.perk[pk] = (P.perk[pk] || 0) + 1; }
+      if (rk) { c = RESERVE[rk].cost; if ((P.res[rk] || 0) >= 3 || c > P.funds) return; P.res[rk] = (P.res[rk] || 0) + 1; }
+      P.funds -= c; store.set('progress', P); AUD.sfxPlay('ready'); const sc = $('#panel').scrollTop; this.armory(); $('#panel').scrollTop = sc; $('#fundsTag').textContent = `$${P.funds} war funds`;
+    }));
+    $('#armDone').onclick = () => { AUD.sfxPlay('click'); this.closeModal(); };
+  }
   result(win, stars, st) {
     const i = this.G.si, P = this.prog;
     if (win) { P.stars[i] = Math.max(P.stars[i] || 0, stars); P.unlocked = Math.max(P.unlocked, Math.min(10, i + 2)); store.set('progress', P); }
+    const earn = Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30); P.funds = (P.funds || 0) + earn; store.set('progress', P);
     const t = Math.floor(st.time), last = i === 9;
     this.modal(`<div class="res"><div class="tag" style="text-align:center">Operation ${i + 1} · ${STAGES[i].name}</div>
       <h2 style="color:${win ? '#2f9a25' : '#cf2b35'}">${win ? (last ? 'WAR WON' : 'VICTORY') : 'DEFEAT'}</h2>
       <div class="bigstars">${[1, 2, 3].map(k => STAR(k <= stars).replace('<svg', `<svg class="${k <= stars ? 'on' : ''}" style="animation-delay:${k * .25}s"`)).join('')}</div>
       ${!win ? `<div class="brief">${por(FAC[STAGES[i].enemies[0]].key)}<div class="quote">“${['Predictable.', 'Your flag burns well, Commander.', 'Another day, another island.'][i % 3]}”<em>${FAC[STAGES[i].enemies[0]].cmd}</em></div></div>` : last ? `<div class="brief">${por('vanguard')}<div class="quote">“Every island is ours. Outstanding work, Commander. The war is over.”<em>${FAC[1].cmd}</em></div></div>` : ''}
       <div class="stats"><div><b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><span>Time (par ${Math.floor(STAGES[i].par / 60)}:${String(STAGES[i].par % 60).padStart(2, '0')})</span></div><div><b>${st.captured}</b><span>Bases captured</span></div><div><b>${st.sent}</b><span>Troops deployed</span></div></div>
+      <div class="earn"><span class="coin" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:inline-grid;place-items:center;color:#7a4b00;font:700 12px 'Chakra Petch'">$</span>+${earn} war funds <small style="font:600 12px 'Chakra Petch';color:#7a7768">(total ${P.funds})</small></div>
+      <button class="armory-btn" id="rArm" style="width:100%;margin:6px 0 8px"><span class="coin">$</span><b>ARMORY</b><small>Upgrades · special units</small></button>
       <div class="row">${win && !last ? `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rNext">Next op</button>` : `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rRetry">${win ? 'Replay' : 'Retry'}</button>`}</div></div>`);
     $('#rMap').onclick = () => { AUD.sfxPlay('click'); this.V.active = false; this.hide('#hud'); this.G.load(0, true); this.V.idle = true; AUD.setMode('menu'); this.campaign(); };
+    $('#rArm').onclick = () => { AUD.sfxPlay('click'); $('#rMap').onclick(); this.armory(); };
     $('#rNext') && ($('#rNext').onclick = () => { AUD.sfxPlay('click'); this.brief(i + 1); });
     $('#rRetry') && ($('#rRetry').onclick = () => { AUD.sfxPlay('click'); this.start(i); });
   }
