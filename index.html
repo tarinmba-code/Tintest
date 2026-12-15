@@ -53,6 +53,10 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 #updBar{position:fixed;z-index:60;left:50%;translate:-50% 0;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:8px;padding:7px 8px 7px 14px;border-radius:999px;background:#1d2219;color:#fff;font:700 13px 'Chakra Petch',sans-serif;box-shadow:0 6px 18px #0007;border:2px solid #ffd23f;max-width:94vw;pointer-events:auto}
 #updBar span{white-space:nowrap}#updBar button{flex:none;border:0;border-radius:999px;font:700 13px 'Chakra Petch',sans-serif;padding:6px 12px}
 #updGo{background:#ffd23f;color:#2b1d00}#updX{background:transparent;color:#fff;padding:6px 8px!important}
+.pimg{display:inline-block;position:relative;background-size:cover;background-position:center 20%;border-radius:inherit;overflow:hidden}.pimg svg{opacity:0;width:100%;height:100%;display:block}
+.fac .pimg{width:64px;height:64px;border-radius:14px;flex:none;border:2px solid #1d2219}
+#btnZoom.zoomb{pointer-events:auto;position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 92px);width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:#1d2219e6;color:#fff;font:400 17px/1 'Black Ops One',sans-serif;display:grid;place-content:center;box-shadow:0 4px 0 #0006;z-index:5}
+#btnZoom small{font:700 8px 'Chakra Petch',sans-serif;letter-spacing:.08em}
 #labels .num.gold{color:#ffd23f;font-size:20px}
 .lbl .bdg{font:700 10px/1 "Chakra Petch",sans-serif;color:#ffe28a;margin-left:3px;letter-spacing:.5px;font-style:normal;text-shadow:0 1px 1px #0008}
 #cash{pointer-events:auto;cursor:pointer;position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 58px);display:flex;align-items:center;gap:5px;padding:4px 11px 4px 5px;border-radius:999px;background:#1d2219e6;border:2px solid #ffd23f;color:#ffd23f;font:400 17px "Black Ops One",sans-serif;box-shadow:0 3px 0 #0006;pointer-events:none;z-index:5}
@@ -63,6 +67,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 #upChip.dim{background:linear-gradient(#d8d6cf,#a9a69b);color:#4a483f;box-shadow:0 3px 0 #5f5c52}
 #upChip.hot{animation:chip 1s ease-in-out infinite}@keyframes chip{50%{scale:1.08}}
 #upg{pointer-events:auto;touch-action:manipulation;position:fixed;z-index:7;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(94vw,430px);background:#f4efe1;border:3px solid #1d2219;border-radius:18px;box-shadow:0 6px 0 #1d2219,0 14px 30px #0007;padding:10px 12px 12px;font:600 13px "Chakra Petch",sans-serif;color:#1d2219}
+#upg .pz{margin:-2px 0 6px;font:700 11px 'Chakra Petch',sans-serif;color:#9a6a00;letter-spacing:.06em}
 #upg h3{margin:0 0 2px;font:400 19px "Black Ops One",sans-serif;display:flex;justify-content:space-between;align-items:center}
 #upg h3 small{font:700 12px "Chakra Petch",sans-serif;color:#5d6b2f}
 #upg .x{border:0;background:#1d2219;color:#fff;width:28px;height:28px;border-radius:50%;font:700 15px sans-serif}
@@ -114,11 +119,17 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 #bottombar{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(var(--sab) + 12px);display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .pill{pointer-events:auto;min-width:64px;height:44px;padding:0 12px;border-radius:22px;border:2px solid #fff;background:rgba(29,34,25,.72);color:#fff;font:700 15px "Chakra Petch";box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .pill small{display:block;font-size:9px;opacity:.75;line-height:1;margin-top:-2px}
-#abil{display:flex;gap:10px}
-.ab{pointer-events:auto;position:relative;width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:#2b3322;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35);padding:0;overflow:hidden}
+#abil{display:flex;gap:8px}
+.ab{pointer-events:auto;position:relative;width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:#2b3322;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35);padding:0;overflow:hidden}
 .ab svg.i{width:30px;height:30px;fill:#fff;position:relative;z-index:2}
 .ab .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.62) var(--p,0%),transparent 0);z-index:3}
-.ab .t{position:absolute;bottom:3px;left:0;right:0;font-size:9px;text-align:center;z-index:4;text-shadow:0 1px 2px #000}
+.ab{overflow:visible!important;margin-bottom:16px}
+.ab .pic{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}.ab .pic svg{width:32px;height:32px}
+.ab.k-air{background:radial-gradient(circle at 40% 35%,#ff8a5a,#c2391f)}.ab.k-drop{background:radial-gradient(circle at 40% 35%,#6fb8ff,#1f5fae)}.ab.k-lance{background:radial-gradient(circle at 40% 35%,#b79bff,#5b2fc2)}.ab.k-hero{background:radial-gradient(circle at 40% 35%,#ffe27a,#c98a0a)}.ab.k-res{background:radial-gradient(circle at 40% 35%,#9fe27a,#2f7a22)}
+.ab .cd{border-radius:50%}
+.ab .sec{position:absolute;inset:0;display:grid;place-items:center;z-index:5;font:400 22px 'Black Ops One',sans-serif;color:#fff;text-shadow:0 2px 3px #000;pointer-events:none}
+.ab .t{position:absolute;bottom:-17px;left:50%;translate:-50% 0;white-space:nowrap;font:700 9px/1 'Chakra Petch',sans-serif;letter-spacing:.04em;text-transform:uppercase;z-index:4;color:#fff;background:#1d2219;padding:3px 6px;border-radius:999px;border:1.5px solid #fff}
+.ab.armed .t{background:#ffd23f;color:#2b1d00}
 .ab.ready{background:radial-gradient(circle,#ffcf4a,#e08a00);animation:glow 1.2s ease-in-out infinite}
 .ab.armed{background:radial-gradient(circle,#ff6b5b,#b3121f);outline:3px solid #fff;outline-offset:3px}
 .ab.lock{opacity:.45}
@@ -135,6 +146,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
   </div>
   <div id="ticker"></div>
   <div class="ver hudver" id="verHud"></div>
+  <button id="btnZoom" class="zoomb" aria-label="Zoom">1×<small>ZOOM</small></button>
   <div id="cash"><span class="coin">$</span><span id="cashN">0</span></div>
   <button id="upChip" class="hide">▲ UPGRADE</button>
   <div id="upg" class="hide"></div>
@@ -205,7 +217,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .panel h2{font-size:28px}
 .panel .tag{font-size:12px;color:#5b6152;text-transform:uppercase;letter-spacing:.08em}
 .brief{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
-.brief svg.por{width:96px;height:96px;border-radius:16px;border:3px solid #1d2219;background:#fff}
+.brief .por{width:96px;height:96px;border-radius:16px;border:3px solid #1d2219;background-color:#fff;flex:none}
 .quote{font-size:15px;line-height:1.45}
 .quote em{display:block;font-style:normal;font-size:12px;color:#5b6152;margin-top:4px}
 .intel{display:grid;gap:8px;margin:10px 0}
@@ -217,7 +229,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .heroes>div{background:#fff;border:2px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35}
 .heroes b{font:400 18px 'Black Ops One'}
 .heroes img.big{width:100%;aspect-ratio:1;object-fit:contain;background:radial-gradient(circle at 50% 45%,#fff,#d5dde0);border-radius:10px}
-.ab img.i{width:56px;height:56px;object-fit:contain;position:relative;z-index:2}
+.ab img.i{width:48px;height:48px;object-fit:contain;position:relative;z-index:2;border-radius:50%}
 .ab.hero{background:radial-gradient(circle,#e8f2e0,#8fbf7a)}
 .intel b{display:block;font-size:15px}.intel span{font-size:13px;color:#4a5244;line-height:1.35;display:block}
 .row{display:flex;gap:10px;margin-top:14px}.row .btn{flex:1}
@@ -269,7 +281,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "1.9", "date": "15 Dec 2026 16:42", "notes": "Version stamp and update check; base defence ladder (artillery, electric barrier, missile dome)"};
+const BUILD = {"v": "1.10", "date": "15 Dec 2026 17:41", "notes": "v2.0: 5 new larger-map operations, realistic commander portraits, pause while upgrading, 1x/2x/3x zoom with pan, clearer special-attack buttons"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -365,6 +377,22 @@ const STAGES = [
   { name: 'Final Dominion', seed: 131, n: 28, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 18, par: 340,
     ai: { think: 2.2, aggr: .48, prod: 1, lance: true }, intel: ['final'], unlock: ['air', 'drop', 'lance', 'hero'],
     brief: 'Every army on the map converges on the last island chain. Three warlords, one prize. End this war, Commander.' },
+  // ---- Act II: wider theatres (map size x1.3-1.55) ----
+  { name: 'Archipelago War', seed: 151, n: 31, size: 1.3, enemies: [2, 3], pool: { barracks: 2.2, tower: 1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 18, par: 380,
+    ai: { think: 2.2, aggr: .5, prod: 1.02, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The war spills into the outer archipelago. A wider front, longer supply lines. Use zoom to scout, then take the islands one by one.' },
+  { name: 'Iron Monsoon', seed: 167, n: 33, size: 1.35, enemies: [3, 4], pool: { barracks: 2.2, tower: 1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 19, par: 400,
+    ai: { think: 2.1, aggr: .52, prod: 1.03, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The Syndicate has bought Spectre tech. Two enemies, a monsoon-wrecked coast and a lot of ground to cover.' },
+  { name: 'Frozen Front', seed: 181, n: 35, size: 1.4, enemies: [4, 2], pool: { barracks: 2.2, tower: 1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 20, par: 430,
+    ai: { think: 2.05, aggr: .55, prod: 1.04, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Spectre and the Brotherhood hold the northern ice shelf. Fortify your bases early: their counter-attacks come hard.' },
+  { name: 'Crimson Tide', seed: 199, n: 37, size: 1.45, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 21, par: 460,
+    ai: { think: 2.0, aggr: .55, prod: 1.04, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'All three warlords again, on the largest map yet. Hold the centre, let them bleed each other, then strike.' },
+  { name: 'Last Dominion', seed: 223, n: 41, size: 1.55, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 22, par: 500,
+    ai: { think: 1.95, aggr: .58, prod: 1.05, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The whole theatre. Forty bases, three armies, one Commander. Finish it.' },
 ];
 const CODEX = { barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
 const HERO_INFO = {
@@ -1058,7 +1086,7 @@ class FX {
 // ---------- Map generation + grand terrain with live territory colouring ----------
 function genMap(st, portrait) {
   const R = rng(st.seed * 7919 + 3);
-  const PW = 11.4, PH = 19, hw = PW / 2 - .85, hh = PH / 2 - 1.05;
+  const SZ = st.size || 1, PW = 11.4 * SZ, PH = 19 * SZ, hw = PW / 2 - .85, hh = PH / 2 - 1.05;
   const B = []; const add = (x, z, type, owner) => B.push({ x, z, type, owner, count: 0 });
   add((R() - .5) * 1.2, hh - .05, 'hq', 1);
   const E = st.enemies;
@@ -1139,7 +1167,7 @@ class Terrain {
       return [v, dn, dl];
     };
     this.field = field;
-    const W = map.W + 6, H = map.H + 6, res = .11;
+    const W = map.W + 6, H = map.H + 6, res = .11 * Math.sqrt(map.W * map.H / 248) ** .5;
     const nx = Math.round(W / res), nz = Math.round(H / res);
     this.nx = nx; this.nz = nz; this.x0 = -W / 2; this.z0 = -H / 2; this.dx = W / nx; this.dz = H / nz; this.W = W; this.H = H;
     const geo = new THREE.PlaneGeometry(W, H, nx, nz); geo.rotateX(-Math.PI / 2);
@@ -1275,7 +1303,7 @@ class Terrain {
     const R = rng(this.map.seed + 99), map = this.map;
     const L = { pine: [], palm: [], rock: [], house: [], wreck: [], crater: [], turbine: [], light: [], rig: [], boat: [] };
     const okLand = (x, z, minDn = .95, minDl = .16) => { const [v, dn, dl] = this.field(x, z); return [v > .25 && dn > minDn && dl > minDl, v, dn, dl]; };
-    for (let i = 0; i < 9000 && L.pine.length < 520; i++) {
+    for (let i = 0; i < 9000 && L.pine.length < 520 * (map.W * map.H / 248); i++) {
       const x = (R() - .5) * map.W * 1.08, z = (R() - .5) * map.H * 1.08, [ok, v, dn, dl] = okLand(x, z, 1.0, .22); if (!ok) continue;
       const h = this.heightAt(x, z); if (h < .1 || h > 1.05) continue;
       if (this.vils.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.1)) continue;
@@ -1985,6 +2013,9 @@ class View {
       c.position.set(Math.sin(a) * r, this.camBase.y * .92, .6 + Math.cos(a) * r);
     } else c.position.copy(this.camBase);
     const look = this._lk || (this._lk = new THREE.Vector3()); look.copy(this.look);
+    // zoom: move toward the look point along the same viewing angle, offset by the pan (world units)
+    const z = this.zoomS = lerp(this.zoomS || 1, this.active ? this.zoom || 1 : 1, Math.min(1, dt * 8));
+    if (z > 1.01 && !this.idle) { const off = c.position.clone().sub(look).multiplyScalar(1 / z); look.x += this.pan.x; look.z += this.pan.z; c.position.copy(look).add(off); }
     if (this.pz) { const P = this.pz; P.t += dt; const u = Math.min(1, P.t / P.dur), k = Math.sin(Math.PI * u) ** .7 * P.amt;
       const tgt = P.p.clone().add(this.camBase.clone().sub(this.look).multiplyScalar(.5)); c.position.lerp(tgt, k); look.lerp(P.p, k); if (u >= 1) this.pz = null; }
     c.position.x += Math.sin(time * 37) * s * .35; c.position.y += Math.sin(time * 41 + 1) * s * .25; c.position.z += Math.sin(time * 29 + 2) * s * .3;
@@ -2011,18 +2042,27 @@ class View {
     for (const b of g.bases) { const d = Math.min(Math.hypot(b.gx - x, b.gy - y), Math.hypot(b.sx - x, b.sy - 22 - y)); if (d < bd) { bd = d; best = b; } }
     return best;
   }
+  setZoom(z) { this.zoom = z; if (z === 1) this.pan.set(0, 0, 0); this.clampPan(); }
+  clampPan() { const m = this.map; if (!m) return; const k = 1 - 1 / (this.zoom || 1); this.pan.x = clamp(this.pan.x, -m.W / 2 * k, m.W / 2 * k); this.pan.z = clamp(this.pan.z, -m.H / 2 * k, m.H / 2 * k); }
   input() {
-    const cv = $('#cv');
+    const cv = $('#cv'); this.pan = new THREE.Vector3(); this.zoom = 1; const touches = new Map();
+    // pinch to zoom (two fingers), drag empty ground to pan while zoomed
+    cv.addEventListener('pointerdown', e => { touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { const [a, b] = [...touches.values()]; this.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: this.zoom || 1 }; this.ptr = null; this.panning = null; } }, true);
+    cv.addEventListener('pointermove', e => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]);
+      if (this.pinch && touches.size === 2) { const [a, b] = [...touches.values()]; const z = clamp(this.pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / this.pinch.d, 1, 3); this.zoom = z; this.clampPan(); this.onZoom?.(); return; }
+      if (this.panning && e.pointerId === this.panning.id) { const k = (this.map ? this.map.W : 11) / innerWidth / (this.zoom || 1) * 1.05; this.pan.x = this.panning.px - (e.clientX - this.panning.x) * k; this.pan.z = this.panning.pz - (e.clientY - this.panning.y) * k * 1.25; this.clampPan(); } }, true);
+    const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) this.pinch = null; if (this.panning && this.panning.id === e.pointerId) this.panning = null; };
+    cv.addEventListener('pointerup', lift, true); cv.addEventListener('pointercancel', lift, true);
     const pos = e => [e.clientX, e.clientY];
     cv.addEventListener('pointerdown', e => {
-      const g = this.game; if (!g || !this.active || g.over) return;
+      const g = this.game; if (!g || !this.active || g.over || this.pinch) return;
       const [x, y] = pos(e), b = this.pick(x, y);
       if (this.armed) { if (b && g.use(this.armed, b)) { this.armed = null; this.onArm?.(); } else if (b) AUD.sfxPlay('click'); else { this.armed = null; this.onArm?.(); } return; }
       if (b && b.owner === 1) {
         if (this.sel.length && !this.sel.includes(b) && this.tapMode) { this.commit(b); return; }
         this.sel = [b]; this.ptr = { x, y, x0: x, y0: y, id: e.pointerId, moved: false }; AUD.sfxPlay('select'); cv.setPointerCapture?.(e.pointerId);
       } else if (b && this.sel.length) { this.commit(b); }
-      else { this.sel = []; this.tapMode = false; }
+      else { this.sel = []; this.tapMode = false; if ((this.zoom || 1) > 1.05 && !this.pinch) this.panning = { id: e.pointerId, x, y, px: this.pan.x, pz: this.pan.z }; }
       this.drawDrag();
     });
     cv.addEventListener('pointermove', e => {
@@ -2066,6 +2106,12 @@ class View {
 }
 
 
+// ability pictograms: big, high-contrast, readable at thumb size
+const ABPIC = {
+  air: '<svg viewBox="0 0 48 48"><path d="M24 4l4 14 16 8v4l-16-4-2 10 5 4v3l-7-2-7 2v-3l5-4-2-10-16 4v-4l16-8z" fill="#fff"/><circle cx="12" cy="40" r="4" fill="#ffd23f"/><circle cx="36" cy="40" r="4" fill="#ffd23f"/></svg>',
+  drop: '<svg viewBox="0 0 48 48"><path d="M6 20a18 14 0 0 1 36 0z" fill="#fff"/><path d="M6 20l15 14M42 20L27 34M24 20v14" stroke="#fff" stroke-width="2"/><rect x="19" y="32" width="10" height="12" rx="3" fill="#ffd23f"/></svg>',
+  lance: '<svg viewBox="0 0 48 48"><circle cx="24" cy="8" r="6" fill="#fff"/><rect x="20" y="12" width="8" height="26" fill="#bfe6ff"/><ellipse cx="24" cy="41" rx="16" ry="5" fill="#ffd23f"/></svg>',
+};
 // ---------- Commander portraits (original characters) ----------
 const POR = {
   vanguard: `<rect width="100" height="100" fill="#3e7a34"/><circle cx="50" cy="44" r="40" fill="#5aa94a" opacity=".5"/>
@@ -2098,7 +2144,8 @@ const POR = {
 };
 const SPK_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const SPK_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l6 6M22 9l-6 6" stroke="#ff6b5b" stroke-width="2.4" stroke-linecap="round"/></svg>';
-const por = k => `<svg class="por" viewBox="0 0 100 100">${POR[k]}</svg>`;
+// photo-real commander portraits (assets/portraits/*.webp); the drawn SVG stays as a fallback while it loads
+const por = k => `<span class="por pimg" style="background-image:url(assets/portraits/${k}.webp)"><svg viewBox="0 0 100 100">${POR[k]}</svg></span>`;
 const ico = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
 const STAR = on => `<svg viewBox="0 0 24 24"><path d="${ICON.hq}" fill="${on ? '#ffb21a' : '#cfcab8'}" stroke="#1d2219" stroke-width="1.4"/></svg>`;
 // ---------- UI controller ----------
@@ -2125,6 +2172,8 @@ class UI {
     G.on.upgraded = () => this.renderUpg();
     G.on.reserve = k => { this.prog.res[k] = Math.max(0, (this.prog.res[k] || 0) - 1); store.set('progress', this.prog); this.buildAbil(); };
     tap('#btnArmory', () => this.armory());
+    const zl = () => { const z = this.V.zoom || 1; $('#btnZoom').innerHTML = `${z < 1.5 ? 1 : z < 2.5 ? 2 : 3}×<small>ZOOM</small>`; }; this.V.onZoom = zl;
+    tap('#btnZoom', () => { const z = this.V.zoom || 1; this.V.setZoom(z < 1.5 ? 2 : z < 2.5 ? 3 : 1); zl(); if (this.V.zoom > 1) this.hint('Zoomed in: drag empty ground to look around · pinch works too', 2500); });
     $('#cash').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const g = this.G, V = this.V; if (!V.active || g.over) return; AUD.init(); AUD.sfxPlay('click');
       const b = V.sel[0]?.owner === 1 ? V.sel[0] : g.bases.filter(x => x.owner === 1).sort((a, c) => c.def.value - a.def.value)[0]; if (!b) return;
       V.sel = [b]; V.tapMode = true; this.upB = b; this.upSig = null; this.renderUpg(); this.hint('Spend credits here, or tap any of your bases → ▲ UPGRADE', 3000); });
@@ -2166,7 +2215,7 @@ class UI {
   }
   brief(i) {
     const s = STAGES[i], f = s.enemies[0]; AUD.setMode('brief');
-    this.modal(`<div class="tag">Operation ${i + 1} of 10</div><h2>${s.name}</h2>
+    this.modal(`<div class="tag">Operation ${i + 1} of ${STAGES.length}</div><h2>${s.name}</h2>
       <div class="brief">${por(FAC[f].key)}<div class="quote">“${FAC[f].quote}”<em>${FAC[f].cmd}, ${FAC[f].name}</em></div></div>
       <div class="brief">${por('vanguard')}<div class="quote">${s.brief}<em>${FAC[1].cmd}, Vanguard Coalition</em></div></div>
       <div class="tag">New intel</div><div class="intel">${s.intel.map(k => { const [ic, t, d] = INTEL[k]; return `<div>${CODEX[k] ? codexImg(CODEX[k]) : ico(ic)}<div><b>${t}</b><span>${d}</span></div></div>`; }).join('')}${i >= 2 ? s.enemies.map(f => `<div>${codexImg('h_' + f)}<div><b>Enemy hero: ${HERO_INFO[f][0]}</b><span>${HERO_INFO[f][1]}</span></div></div>`).join('') : ''}</div>
@@ -2176,7 +2225,7 @@ class UI {
     $('#bGo').onclick = () => { AUD.sfxPlay('click'); this.start(i); };
   }
   start(i) {
-    this.closeUpg(); this.cashShown = null;
+    this.closeUpg(); this.cashShown = null; this.V.setZoom?.(1); $('#btnZoom') && ($('#btnZoom').innerHTML = '1×<small>ZOOM</small>');
     this.closeModal(); this.hide('#scrCamp', '#scrTitle'); this.show('#hud', '#labels');
     this.paused = false; this.V.speed = 1; $('#btnSpeed').innerHTML = `1×<small>SPEED</small>`;
     this.G.perkSrc = this.prog.perk; this.G.resSrc = this.prog.res; this.G.load(i); this.V.active = true; this.V.idle = false; this.V.sel = []; this.V.armed = null;
@@ -2192,14 +2241,15 @@ class UI {
     this.handAnim = { a: hq, b: t }; this.show('#hand');
   }
   buildAbil() {
-    const g = this.G, defs = [['hero', 'hero', 'Hero'], ['air', 'air', 'Airstrike'], ['drop', 'drop', 'Paradrop'], ['lance', 'lance', 'Lance']];
-    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, ic, t]) => `<button class="ab${k === 'hero' ? ' hero' : ''}" data-k="${k}" aria-label="${t}">${k === 'hero' ? codexImg('h_1', 'i') : ico(ic, 'i')}<div class="cd"></div><div class="t">${t}</div></button>`).join('');
+    const g = this.G, defs = [['hero', 'Hero', 'Drop a hero tank'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base']];
+    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}" data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_1', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
     const RES = [['cmd', 'u_inf'], ['siege', 'u_tank'], ['wing', 'u_air']].filter(([k]) => g.res[k] > 0);
-    $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
+    $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
       if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
+      const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? 'Capture a Sat Uplink to charge the Lance' : 'Still recharging', ''); return; }
       this.V.armed = k; AUD.sfxPlay('select'); this.hint(k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? 'Tap a target: your hero rolls out from the nearest base' : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
@@ -2211,7 +2261,7 @@ class UI {
       const k = b.dataset.k, a = g.ab[k], lockd = k === 'lance' && !g.ups?.[1];
       b.querySelector('.cd').style.setProperty('--p', `${(lockd ? 1 : a.cd / a.max) * 100}%`);
       b.classList.toggle('ready', a.cd <= 0 && !lockd && this.V.armed !== k); b.classList.toggle('armed', this.V.armed === k); b.classList.toggle('lock', lockd);
-      b.querySelector('.t').textContent = lockd ? 'Need uplink' : a.cd > 0 ? Math.ceil(a.cd) + 's' : ({ hero: 'Hero', air: 'Airstrike', drop: 'Paradrop', lance: 'Lance' })[k];
+      b.querySelector('.sec').textContent = lockd ? '🔒' : a.cd > 0 ? Math.ceil(a.cd) : '';
     });
   }
   fly(b, text, cls, ms, dx = 0) {
@@ -2241,14 +2291,14 @@ class UI {
   renderUpg() {
     const b = this.upB, g = this.G; if (!b) return; const el = $('#upg'), cash = g.cash[1];
     const btn = (k, a, title, desc, state) => { const c = g.price(b, k, a), own = state === 'own';
-      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}><b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : '<i>MAX</i>'}<em>${desc}</em></button>`; };
+      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}><b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : state === 'lock' ? '<i>🔒 Locked</i>' : '<i>MAX</i>'}<em>${desc}</em></button>`; };
     const u = g.unitOf(b), nextLv = Math.min(3, b.lv + 1);
-    el.innerHTML = `<h3><span>${b.def.name} · Lv ${b.lv}</span><button class="x" aria-label="Close">×</button></h3>
+    el.innerHTML = `<div class="pz">⏸ Battle paused while you upgrade</div><h3><span>${b.def.name} · Lv ${b.lv}</span><button class="x" aria-label="Close and resume">×</button></h3>
       <small>+$${g.incomeOf(b).toFixed(1)}/s income · ${Math.floor(b.count)}/${Math.round(g.capOf(b))} troops · armour ×${g.defOf(b).toFixed(1)}</small>
       <div class="sec">Base</div><div class="row one">${b.lv < 3 ? btn('lv', '', `Upgrade to Lv ${nextLv}`, '+35% troops/s · +25% capacity · +12% armour · +25% income') : btn('lv', '', 'Max level', 'Fully upgraded')}</div>
       <div class="sec">Train</div><div class="row">${btn('train', 'inf', 'Rifles', 'fast, cheap', u === 'inf' ? 'own' : '')}${btn('train', 'tank', 'Tanks', '4 troops each, hit bases harder', u === 'tank' ? 'own' : '')}${btn('train', 'air', 'Gunships', 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
-      <div class="sec">Defence · stronger systems unlock with base level</div><div class="row">${btn('gun', '', b.gun ? 'Gun Mk II' : 'Gun Turret', b.gun ? 'fires twice as fast' : 'auto-cannon picks off troops', b.gun >= 2 ? 'own' : '')}${btn('art', '', 'Artillery', b.lv < 2 ? '🔒 needs base Lv 2' : 'long-range shells, splash damage', b.art ? 'own' : '')}${btn('bar', '', 'E-Barrier', b.lv < 2 ? '🔒 needs base Lv 2' : 'electric fence zaps & slows attackers', b.bar ? 'own' : '')}</div>
-      <div class="row">${btn('dome', '', 'Missile Dome', b.lv < 3 ? '🔒 needs base Lv 3' : 'shoots down aircraft, blunts air & orbital strikes', b.dome ? 'own' : '')}${btn('shield', '', 'Shield', 'attackers need 30% more troops', b.shield ? 'own' : '')}</div>`;
+      <div class="sec">Defence · stronger systems unlock with base level</div><div class="row">${btn('gun', '', b.gun ? 'Gun Mk II' : 'Gun Turret', b.gun ? 'fires twice as fast' : 'auto-cannon picks off troops', b.gun >= 2 ? 'own' : '')}${btn('art', '', 'Artillery', b.lv < 2 ? 'needs base Lv 2' : 'long-range shells, splash damage', b.art ? 'own' : b.lv < 2 ? 'lock' : '')}${btn('bar', '', 'E-Barrier', b.lv < 2 ? 'needs base Lv 2' : 'electric fence zaps & slows attackers', b.bar ? 'own' : b.lv < 2 ? 'lock' : '')}</div>
+      <div class="row">${btn('dome', '', 'Missile Dome', b.lv < 3 ? 'needs base Lv 3' : 'shoots down aircraft, blunts air & orbital strikes', b.dome ? 'own' : b.lv < 3 ? 'lock' : '')}${btn('shield', '', 'Shield', 'attackers need 30% more troops', b.shield ? 'own' : '')}</div>`;
     el.classList.remove('hide');
   }
   hud(time) {
@@ -2304,7 +2354,7 @@ class UI {
       bases: Object.entries(BT).map(([k, b]) => `<div class="intel"><div>${codexImg(k)}<div><b>${b.name}</b><span>${b.desc}</span><span class="kv">+${b.prod}/s · cap ${b.cap} · armour ×${b.def}${b.range ? ` · range ${b.range}` : ''}</span></div></div></div>`).join(''),
       units: `<div class="intel">${[['u_inf', 'Infantry', 'Rifle and rocket troops. 1 troop each. The backbone of every army.'], ['u_tank', 'Battle tank', INTEL.tank[2] + ' Carries 4 troops.'], ['u_air', 'Gunship', INTEL.gunship[2] + ' Carries 5 troops.'],
         ['air', 'Airstrike', INTEL.airstrike[2]], ['drop', 'Paradrop', INTEL.paradrop[2]], ['lance', 'Orbital Lance', INTEL.lance[2]]].map(([i, t, d]) => `<div>${i.startsWith('u_') ? codexImg(i) : ico(i)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>`,
-      facs: FAC.slice(1).map(f => `<div class="fac"><svg viewBox="0 0 100 100">${POR[f.key]}</svg><div><b style="color:${f.css}">${f.name}</b><div class="kv">${f.cmd}</div><span style="font-size:14px">${f.blurb}</span></div></div>`).join(''),
+      facs: FAC.slice(1).map(f => `<div class="fac">${por(f.key)}<div><b style="color:${f.css}">${f.name}</b><div class="kv">${f.cmd}</div><span style="font-size:14px">${f.blurb}</span></div></div>`).join(''),
     };
     this.modal(`<h2>Field manual</h2><div class="tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div><div class="man">${body[tab]}</div><div class="row"><button class="btn go" id="mOk">Got it</button></div>`);
     $('#panel').querySelectorAll('.tabs button').forEach(b => b.onclick = () => { AUD.sfxPlay('click'); this.manual(b.dataset.t); });
@@ -2332,7 +2382,7 @@ class UI {
     const i = this.G.si, P = this.prog;
     if (win) { P.stars[i] = Math.max(P.stars[i] || 0, stars); P.unlocked = Math.max(P.unlocked, Math.min(10, i + 2)); store.set('progress', P); }
     const earn = Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30); P.funds = (P.funds || 0) + earn; store.set('progress', P);
-    const t = Math.floor(st.time), last = i === 9;
+    const t = Math.floor(st.time), last = i === STAGES.length - 1;
     this.modal(`<div class="res"><div class="tag" style="text-align:center">Operation ${i + 1} · ${STAGES[i].name}</div>
       <h2 style="color:${win ? '#2f9a25' : '#cf2b35'}">${win ? (last ? 'WAR WON' : 'VICTORY') : 'DEFEAT'}</h2>
       <div class="bigstars">${[1, 2, 3].map(k => STAR(k <= stars).replace('<svg', `<svg class="${k <= stars ? 'on' : ''}" style="animation-delay:${k * .25}s"`)).join('')}</div>
@@ -2363,12 +2413,12 @@ class UI {
   function frame(now) {
     requestAnimationFrame(frame);
     let dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
-    if (G.root && !U.paused) {
+    if (G.root && !U.paused && !U.upB) {
       let sdt = dt * (V.active ? V.speed : 1);
       while (sdt > 0) { const s = Math.min(sdt, .034); G.update(s); sdt -= s; }
       G.draw(dt, time);
     }
-    V.fx.update(U.paused ? 0 : dt); V.updateCamera(dt, time);
+    V.fx.update(U.paused || U.upB ? 0 : dt); V.updateCamera(dt, time);
     if (G.bases) V.labels(G);
     if (V.sel.length || V.ptr) V.drawDrag();
     hudT -= dt; if (hudT <= 0) { hudT = .1; U.hud(time); }
