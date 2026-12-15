@@ -298,7 +298,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "2.2", "date": "15 Dec 2026 21:15", "notes": "v2.2: redesigned Operations screen (battlefield art, commander faces, Act I/II, next-mission highlight)"};
+const BUILD = {"v": "2.3", "date": "15 Dec 2026 23:06", "notes": "v2.3: Act III - 10 new World War operations (Ops 16-25), every one against all three warlords on huge maps"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -410,6 +410,37 @@ const STAGES = [
   { name: 'Last Dominion', seed: 223, n: 41, size: 1.55, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 22, par: 500,
     ai: { think: 1.95, aggr: .58, prod: 1.05, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
     brief: 'The whole theatre. Forty bases, three armies, one Commander. Finish it.' },
+  // ---- Act III: world war, always three enemy factions, the largest maps ----
+  { name: 'Tri-Front Siege', seed: 241, n: 32, size: 1.45, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 18, par: 460,
+    ai: { think: 2.35, aggr: 0.5, prod: 0.96, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Act III. All three warlords now fight as one war machine. Every map, every fight: three fronts at once.' },
+  { name: 'Scorched Delta', seed: 257, n: 33, size: 1.5, enemies: [3, 4, 2], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 18, par: 480,
+    ai: { think: 2.32, aggr: 0.51, prod: 0.966, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The Syndicate has set the river delta ablaze to slow you down. Strike before the smoke clears.' },
+  { name: 'Glass Canyon', seed: 263, n: 34, size: 1.5, enemies: [4, 2, 3], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 19, par: 500,
+    ai: { think: 2.29, aggr: 0.52, prod: 0.972, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Spectre crystal spires split the canyon. Hold the high ground and let the others break on it.' },
+  { name: 'Thunder Reef', seed: 277, n: 35, size: 1.55, enemies: [2, 4, 3], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 19, par: 520,
+    ai: { think: 2.26, aggr: 0.53, prod: 0.978, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'A storm reef with island bases everywhere. Gunships are king here.' },
+  { name: 'Ashfall', seed: 283, n: 36, size: 1.6, enemies: [3, 2, 4], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 20, par: 540,
+    ai: { think: 2.23, aggr: 0.54, prod: 0.984, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Volcanic ash grounds supply lines. Upgrade your bases early: it will be a long fight.' },
+  { name: 'Polar Night', seed: 293, n: 37, size: 1.6, enemies: [4, 3, 2], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 20, par: 560,
+    ai: { think: 2.2, aggr: 0.55, prod: 0.99, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Six months of darkness at the pole. Spectre is strongest here. Expect them everywhere.' },
+  { name: 'Iron Curtain', seed: 307, n: 38, size: 1.65, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 21, par: 580,
+    ai: { think: 2.17, aggr: 0.56, prod: 0.996, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The warlords have walled off the north. Break the line of fortified bases.' },
+  { name: 'Storm Citadel', seed: 311, n: 39, size: 1.7, enemies: [3, 4, 2], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 21, par: 600,
+    ai: { think: 2.14, aggr: 0.57, prod: 1.002, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The Syndicate fortress-city. Artillery and barriers on every approach.' },
+  { name: 'Crown of Ash', seed: 331, n: 40, size: 1.75, enemies: [4, 2, 3], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 22, par: 620,
+    ai: { think: 2.11, aggr: 0.58, prod: 1.008, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The three warlords meet for their last council. Crash it.' },
+  { name: 'Dominion Eternal', seed: 347, n: 42, size: 1.8, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 22, par: 640,
+    ai: { think: 2.08, aggr: 0.59, prod: 1.014, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The final war. The whole world map, three armies, one Commander. Make it eternal.' },
 ];
 const CODEX = { barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
 const HERO_INFO = {
@@ -2227,9 +2258,9 @@ class UI {
     const act = (n, t, d) => `<div class="act"><span>ACT ${n}</span><b>${t}</b><em>${d}</em></div>`;
     $('#ops').innerHTML = STAGES.map((s, i) => {
       const lock = i + 1 > P.unlocked, st = P.stars[i] || 0, done = st > 0, f0 = FAC[s.enemies[0]];
-      const head = i === 0 ? act('I', 'The Island War', 'Ten operations to break the warlords') : i === 10 ? act('II', 'Wider Theatres', 'Bigger maps, more bases · use zoom') : '';
+      const head = i === 0 ? act('I', 'The Island War', 'Ten operations to break the warlords') : i === 10 ? act('II', 'Wider Theatres', 'Bigger maps, more bases · use zoom') : i === 15 ? act('III', 'World War', 'Always all three warlords · the largest maps') : '';
       const faces = s.enemies.map(f => `<span class="face" style="--c:${FAC[f].css};background-image:url(assets/portraits/${FAC[f].key}.webp)"></span>`).join('');
-      const meta = lock ? `Clear Op ${i} to unlock` : `${s.n} bases${s.size ? ' · large map' : ''} · vs ${s.enemies.map(f => FAC[f].name.split(' ')[0]).join(', ')}`;
+      const meta = lock ? `Clear Op ${i} to unlock` : `${s.n} bases${s.size >= 1.45 ? ' · huge map' : s.size ? ' · large map' : ''} · vs ${s.enemies.map(f => FAC[f].name.split(' ')[0]).join(', ')}`;
       return head + `<button class="card ${lock ? 'locked' : ''} ${i === next && !done ? 'next' : ''} ${done ? 'done' : ''}" style="--c:${f0.css}" data-i="${i}" ${lock ? 'aria-disabled="true"' : ''}>
         <div class="num">${lock ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>' : `<small>OP</small>${i + 1}`}</div>
         <div class="mid"><b>${s.name}${done ? '<span class="ok">CLEARED</span>' : ''}</b><div class="sub">${meta}</div>${!lock && s.intel.length ? `<div class="intel">${s.intel.map(k => INTEL[k][1]).join(' · ')}</div>` : ''}</div>
