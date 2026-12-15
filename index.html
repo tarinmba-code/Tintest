@@ -39,10 +39,10 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 #cash{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 58px);display:flex;align-items:center;gap:5px;padding:4px 11px 4px 5px;border-radius:999px;background:#1d2219e6;border:2px solid #ffd23f;color:#ffd23f;font:400 17px "Black Ops One",sans-serif;box-shadow:0 3px 0 #0006;pointer-events:none;z-index:5}
 #cash .coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:grid;place-items:center;color:#7a4b00;font:700 12px "Chakra Petch",sans-serif}
 #cash.bump{animation:cashb .35s ease-out}@keyframes cashb{40%{scale:1.18}}
-#upChip{position:fixed;z-index:6;left:0;top:0;translate:-50% 0;padding:6px 12px;border-radius:999px;border:2px solid #fff;background:linear-gradient(#ffcf3a,#f29a12);color:#3a2300;font:400 13px "Black Ops One",sans-serif;box-shadow:0 3px 0 #7a4b00,0 6px 14px #0006;letter-spacing:.04em;white-space:nowrap}
+#upChip{pointer-events:auto;touch-action:manipulation;position:fixed;z-index:6;left:0;top:0;translate:-50% 0;padding:6px 12px;border-radius:999px;border:2px solid #fff;background:linear-gradient(#ffcf3a,#f29a12);color:#3a2300;font:400 13px "Black Ops One",sans-serif;box-shadow:0 3px 0 #7a4b00,0 6px 14px #0006;letter-spacing:.04em;white-space:nowrap}
 #upChip.dim{background:linear-gradient(#d8d6cf,#a9a69b);color:#4a483f;box-shadow:0 3px 0 #5f5c52}
 #upChip.hot{animation:chip 1s ease-in-out infinite}@keyframes chip{50%{scale:1.08}}
-#upg{position:fixed;z-index:7;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(94vw,430px);background:#f4efe1;border:3px solid #1d2219;border-radius:18px;box-shadow:0 6px 0 #1d2219,0 14px 30px #0007;padding:10px 12px 12px;font:600 13px "Chakra Petch",sans-serif;color:#1d2219}
+#upg{pointer-events:auto;touch-action:manipulation;position:fixed;z-index:7;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(94vw,430px);background:#f4efe1;border:3px solid #1d2219;border-radius:18px;box-shadow:0 6px 0 #1d2219,0 14px 30px #0007;padding:10px 12px 12px;font:600 13px "Chakra Petch",sans-serif;color:#1d2219}
 #upg h3{margin:0 0 2px;font:400 19px "Black Ops One",sans-serif;display:flex;justify-content:space-between;align-items:center}
 #upg h3 small{font:700 12px "Chakra Petch",sans-serif;color:#5d6b2f}
 #upg .x{border:0;background:#1d2219;color:#fff;width:28px;height:28px;border-radius:50%;font:700 15px sans-serif}
@@ -2003,7 +2003,7 @@ class UI {
     G.on.stamp = (b, t, c) => this.fly(b, t, 'stamp ' + c, 1500);
     G.on.cash = (b, n) => { this.fly(b, `+${n} $`, 'num gold', 1100, 34); const c = $('#cash'); c.classList.remove('bump'); requestAnimationFrame(() => c.classList.add('bump')); };
     G.on.upgraded = () => this.renderUpg();
-    $('#upChip').addEventListener('click', e => { e.stopPropagation(); AUD.sfxPlay('click'); const b = this.V.sel[0]; if (b) { this.upB = b; this.renderUpg(); } });
+    $('#upChip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AUD.init(); AUD.sfxPlay('click'); const b = this.V.sel[0]; if (b) { this.upB = b; this.upSig = null; this.renderUpg(); } });
     $('#upg').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; e.stopPropagation();
       if (t.classList.contains('x')) { this.closeUpg(); return; }
       if (this.upB && this.G.buy(this.upB, t.dataset.k, t.dataset.a)) this.renderUpg(); else AUD.sfxPlay('alarm'); });
