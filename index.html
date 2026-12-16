@@ -322,7 +322,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "2.8", "date": "16 Dec 2026 20:00", "notes": "Act IV: Ocean War, ten new operations (Ops 26-35) with more sea bases and enemy-held Sea Citadels"};
+const BUILD = {"v": "2.9", "date": "16 Dec 2026 20:05", "notes": "Easier openings: enemies start with 2 fewer bases, upgrades 50% stronger, 45s grace before enemies attack you"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1342,8 +1342,8 @@ function genMap(st, portrait) {
     const pick = []; for (const c of cand) { if (pick.length >= nSea) break; if (pick.every(p => dist(p, c) > 3.2)) pick.push(c); }
     pick.forEach((b, k) => { b.type = k % 2 ? 'subpen' : 'naval'; b.sea = true; }); }
   // later operations: enemy commanders already hold a wider territory around their HQs when the battle starts
-  if (si >= 4) { const hqs = B.filter(b => b.owner > 1 && b.type === 'hq'), want = Math.floor((si - 3) / 2.2), free = B.filter(b => b.owner === 0 && !b.sea).length;
-    const per = Math.min(want, Math.floor(free * .42 / Math.max(1, hqs.length)));
+  if (si >= 4) { const hqs = B.filter(b => b.owner > 1 && b.type === 'hq'), want = Math.max(0, Math.floor((si - 3) / 2.2) - 2), free = B.filter(b => b.owner === 0 && !b.sea).length;
+    const per = Math.min(want, Math.floor(free * .34 / Math.max(1, hqs.length)));
     for (let k = 0; k < per; k++) for (const h of hqs) { const c = B.filter(b => b.owner === 0 && !b.sea && b.type !== 'uplink' && dist(b, P) > 4.2).sort((a, b) => dist(a, h) - dist(b, h))[0];
       if (c) { c.owner = h.owner; c.count = Math.round(8 + si * .5 + R() * 5); } } }
   const maxD = 19;
@@ -1671,9 +1671,9 @@ const TRAIT = { 1: { dmg: 1, spd: 1, inc: 1, tag: 'Balanced', txt: 'Balanced doc
   3: { dmg: .92, spd: 1, inc: 1.35, tag: 'Oil money', txt: '+35% credit income · 8% weaker troops' }, 4: { dmg: .92, spd: 1.25, inc: 1, tag: 'Phase drives', txt: 'Move 25% faster · 8% weaker troops' } };
 const pow = q => (q.mult || 1) * (TRAIT[q.owner] || TRAIT[1]).dmg;
 const DIFF = [
-  { name: 'Recruit', think: 1, aggr: 0, prod: 1, inc: .6, spend: .35, gunOp: 6, artOp: 5, big: 12, hero: 110, lance: 95, cash: 1, funds: 1, desc: 'Relaxed enemies · original balance' },
-  { name: 'Veteran', think: .8, aggr: .1, prod: 1.1, inc: .85, spend: .55, gunOp: 3, artOp: 3, big: 9, hero: 85, lance: 78, cash: 1.3, funds: 1.25, desc: 'Faster, richer, coordinated enemies · +25% war funds' },
-  { name: 'Elite', think: .64, aggr: .2, prod: 1.22, inc: 1.1, spend: .75, gunOp: 0, artOp: 1, big: 6, hero: 65, lance: 62, cash: 1.7, funds: 1.6, desc: 'Ruthless commanders who gang up and fortify · +60% war funds' },
+  { name: 'Recruit', grace: 60, think: 1, aggr: 0, prod: 1, inc: .6, spend: .35, gunOp: 6, artOp: 5, big: 12, hero: 110, lance: 95, cash: 1, funds: 1, desc: 'Relaxed enemies · original balance' },
+  { name: 'Veteran', grace: 45, think: .85, aggr: .08, prod: 1.08, inc: .8, spend: .5, gunOp: 3, artOp: 3, big: 10, hero: 90, lance: 80, cash: 1.15, funds: 1.25, desc: 'Faster, richer, coordinated enemies · 45s opening grace · +25% war funds' },
+  { name: 'Elite', grace: 25, think: .64, aggr: .2, prod: 1.22, inc: 1.1, spend: .75, gunOp: 0, artOp: 1, big: 6, hero: 65, lance: 62, cash: 1.7, funds: 1.6, desc: 'Ruthless commanders who gang up and fortify · +60% war funds' },
 ];
 const diffNow = () => DIFF[clamp(store.get('diff', 1), 0, 2)];
 const RANKS = ['Recruit', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Major', 'Colonel', 'Brigadier', 'General', 'Field Marshal'];
@@ -1707,8 +1707,10 @@ const armCap = (it, r) => r < it.rank ? 0 : Math.min(it.max, 3 + 2 * (r - it.ran
 const armCost = (it, lv) => Math.round(it.base * Math.pow(1.17, lv) / 10) * 10;
 const resCap = P => 3 + ((P.perk || {}).depot || 0);
 // Upgrades give diminishing returns: bonus = soft·(1 − e^(−raw/soft)). Early levels pay off most; maxed lines top out near the soft cap.
-const armEff = (it, lv) => { const raw = it.per * lv / (it.pre === '+$' ? 1 : 100); if (!it.soft) return raw; return it.soft * (1 - Math.exp(-raw / it.soft)); };
+const ARM_BOOST = 1.5;   // all upgrade lines hit 50% harder (same curve, 1.5x the bonus and the cap)
+const armEff = (it, lv) => { const raw = it.per * lv / (it.pre === '+$' ? 1 : 100); if (!it.soft) return raw; return ARM_BOOST * it.soft * (1 - Math.exp(-raw / it.soft)); };
 const armShow = (it, lv) => it.pre === '+$' ? Math.round(armEff(it, lv)) : it.soft ? Math.round(armEff(it, lv) * 100) : it.per * lv;
+const armCapShow = it => it.pre ? Math.round(it.soft * ARM_BOOST) : Math.round(it.soft * ARM_BOOST * 100);
 const UPG = { lvProd: .35, lvCap: .25, lvDef: .12, shield: 1.3, gunRange: 1.75, gunRof: [0, 1.2, 2.1] };
 const DEMO = { name: 'Demo', seed: 777, n: 22, enemies: [2, 3, 4], pool: { barracks: 2, tower: 1, factory: 1, refinery: .6, airfield: 1, obelisk: .8 }, feature: null, garr: 10, ai: { think: 1.6, aggr: .5, prod: 1.15 } };
 class Game {
@@ -2041,6 +2043,7 @@ class Game {
     let best = null;
     for (const t of B) {
       if (t.owner === f) continue;
+      if (f !== 1 && t.owner === 1 && !this.demo && this.time < this.D.grace) continue;   // opening grace: enemies expand before they come for you
       const srcs = mine.filter(s => this.avail(s) >= 6).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z)).slice(0, big ? 6 : 4);
       if (!srcs.length) break;
       const d = Math.hypot(srcs[0].x - t.x, srcs[0].z - t.z); if (d > (big ? 14 : 10)) continue;
@@ -2712,7 +2715,7 @@ class UI {
       const lv = P.perk[k] || 0, cap = armCap(it, r);
       if (!cap) return `<div class="it lock"><div class="tx"><b>${it.name}</b><span>${fmt(it, 1)}${it.fx} at Lv 1</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${RANKS[it.rank]}</small></div></div>`;
       const c = lv < cap ? armCost(it, lv) : 0, maxed = lv >= it.max;
-      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} at Lv 1`}${c ? ` → ${fmt(it, lv + 1)}` : ''}${it.soft ? ` <small class="cap">cap ${it.pre ? '$' + it.soft : Math.round(it.soft * 100) + '%'}</small>` : ''}</span>${bar(lv, cap, it.max)}</div>
+      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} at Lv 1`}${c ? ` → ${fmt(it, lv + 1)}` : ''}${it.soft ? ` <small class="cap">cap ${it.pre ? '$' + armCapShow(it) : armCapShow(it) + '%'}</small>` : ''}</span>${bar(lv, cap, it.max)}</div>
         <button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${maxed ? 'MAX' : c ? '$' + c : `🔒 Rank ${it.rank + Math.ceil((lv - 2) / 2) + 1}`}</button></div>`;
     };
     const units = () => { const cap = resCap(P), el = P.perk.elite || 0; return `<div class="sec">One use each · up to ${cap} of each · deploy from the battle bar</div>` + Object.entries(RESERVE).map(([k, d]) => {
