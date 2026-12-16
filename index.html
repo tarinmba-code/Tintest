@@ -322,7 +322,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "2.7", "date": "16 Dec 2026 17:48", "notes": "Fairer upgrades (diminishing returns), enemies start with more territory each op, Sea Citadels far offshore with double troop output"};
+const BUILD = {"v": "2.8", "date": "16 Dec 2026 20:00", "notes": "Act IV: Ocean War, ten new operations (Ops 26-35) with more sea bases and enemy-held Sea Citadels"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -471,6 +471,37 @@ const STAGES = [
   { name: 'Dominion Eternal', seed: 347, n: 42, size: 1.8, enemies: [2, 3, 4], pool: { barracks: 2.2, tower: 1.05, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 22, par: 640,
     ai: { think: 2.08, aggr: 0.59, prod: 1.014, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
     brief: 'The final war. The whole world map, three armies, one Commander. Make it eternal.' },
+  // ---- Act IV: ocean war, three warlords, more sea bases; from Op 31 the enemy already holds the Sea Citadels ----
+  { name: 'Iron Tide', seed: 353, n: 40, size: 1.75, enemies: [2, 3, 4], pool: { barracks: 2, tower: 1.1, factory: 1.1, refinery: 1, airfield: 1.2, obelisk: 1, uplink: .5 }, feature: null, garr: 23, par: 660, act4: true,
+    ai: { think: 2.05, aggr: 0.6, prod: 1.02, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Act IV. The war moves to the oceans. Naval yards, sub pens and citadels decide who controls the world.' },
+  { name: 'Coral Bastion', seed: 367, n: 40, size: 1.78, enemies: [3, 4, 2], pool: { barracks: 1.8, tower: 1.6, factory: 1, refinery: .9, airfield: 1, obelisk: 1.1, uplink: .5 }, feature: null, garr: 23, par: 680, act4: true,
+    ai: { think: 2.025, aggr: 0.609, prod: 1.027, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'A ring of reef fortresses. Every island is a gun platform; take the sea bases first.' },
+  { name: 'Leviathan Strait', seed: 379, n: 41, size: 1.81, enemies: [4, 2, 3], pool: { barracks: 2.2, tower: 1.1, factory: 1.3, refinery: .9, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 24, par: 700, act4: true,
+    ai: { think: 2.0, aggr: 0.618, prod: 1.034, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'A narrow strait between two continents. Whoever holds the water holds the war.' },
+  { name: 'Black Lagoon', seed: 389, n: 42, size: 1.84, enemies: [4, 3, 2], pool: { barracks: 2, tower: 1, factory: 1, refinery: .9, airfield: 1.1, obelisk: 1.5, uplink: .5 }, feature: null, garr: 24, par: 720, act4: true,
+    ai: { think: 1.975, aggr: 0.627, prod: 1.041, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Spectre submarines haunt these waters. Expect torpedoes from nowhere.' },
+  { name: 'Monsoon Front', seed: 397, n: 43, size: 1.87, enemies: [2, 4, 3], pool: { barracks: 2, tower: 1, factory: .9, refinery: 1, airfield: 1.6, obelisk: 1, uplink: .5 }, feature: null, garr: 25, par: 740, act4: true,
+    ai: { think: 1.95, aggr: 0.636, prod: 1.048, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The rains have flooded the lowlands. Marines and gunships will carry this fight.' },
+  { name: 'Twin Citadels', seed: 409, n: 43, size: 1.9, enemies: [3, 2, 4], pool: { barracks: 2.2, tower: 1.1, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.05, uplink: .5 }, feature: null, garr: 25, par: 760, act4: true, enemyCitadel: true,
+    ai: { think: 1.925, aggr: 0.645, prod: 1.055, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The warlords have seized both offshore citadels. Their troop output is double yours: crack one fast.' },
+  { name: 'Abyssal Gate', seed: 421, n: 45, size: 1.93, enemies: [4, 2, 3], pool: { barracks: 1.8, tower: 1.7, factory: 1.1, refinery: .9, airfield: 1, obelisk: 1.2, uplink: .5 }, feature: null, garr: 26, par: 780, act4: true, enemyCitadel: true,
+    ai: { think: 1.9, aggr: 0.654, prod: 1.062, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The deep-sea gate to the enemy heartland. Fortified on every shore.' },
+  { name: 'Typhoon Throne', seed: 431, n: 45, size: 1.96, enemies: [3, 4, 2], pool: { barracks: 2, tower: 1, factory: 1, refinery: 1.7, airfield: 1, obelisk: 1, uplink: .5 }, feature: null, garr: 26, par: 800, act4: true, enemyCitadel: true,
+    ai: { think: 1.875, aggr: 0.663, prod: 1.069, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'A typhoon-battered archipelago and the Syndicate war treasury. Bleed them of credits.' },
+  { name: 'Last Armada', seed: 443, n: 46, size: 1.99, enemies: [2, 3, 4], pool: { barracks: 2, tower: 1.2, factory: 1.4, refinery: .9, airfield: 1.3, obelisk: 1, uplink: .5 }, feature: null, garr: 27, par: 820, act4: true, enemyCitadel: true,
+    ai: { think: 1.85, aggr: 0.672, prod: 1.076, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'Every warship the warlords own is here. Sink the armada, end the navy.' },
+  { name: "World's End", seed: 457, n: 47, size: 2.02, enemies: [4, 3, 2], pool: { barracks: 2.2, tower: 1.3, factory: 1.2, refinery: 1, airfield: 1.2, obelisk: 1.2, uplink: .6 }, feature: null, garr: 27, par: 840, act4: true, enemyCitadel: true,
+    ai: { think: 1.825, aggr: 0.681, prod: 1.083, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+    brief: 'The edge of the map and the end of the war. Three armies, every citadel, no retreat.' },
 ];
 if (STAGES[9]) STAGES[9].intel.unshift('citadel', 'naval'); if (STAGES[10]) STAGES[10].intel.unshift('subpen');
 const CODEX = { citadel: 'citadel', naval: 'naval', subpen: 'subpen', barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
@@ -1306,7 +1337,7 @@ function genMap(st, portrait) {
     if (c) { c.owner = h.owner; c.type = 'barracks'; c.count = 10; }
   }
   // from Op 10 the war goes to sea: coastal neutrals become Naval Yards and Sub Pens sitting out on the water
-  if (si >= 9) { const nSea = si >= 18 ? 4 : si >= 13 ? 3 : 2;
+  if (si >= 9) { const nSea = st.act4 ? 5 + (si >= 30 ? 1 : 0) : si >= 18 ? 4 : si >= 13 ? 3 : 2;
     const cand = B.filter(b => b.owner === 0 && b.type !== 'uplink').sort((a, b) => Math.max(Math.abs(b.x) / hw, Math.abs(b.z) / hh * .8) - Math.max(Math.abs(a.x) / hw, Math.abs(a.z) / hh * .8));
     const pick = []; for (const c of cand) { if (pick.length >= nSea) break; if (pick.every(p => dist(p, c) > 3.2)) pick.push(c); }
     pick.forEach((b, k) => { b.type = k % 2 ? 'subpen' : 'naval'; b.sea = true; }); }
@@ -1330,7 +1361,7 @@ function genMap(st, portrait) {
   for (let i = 0; i < B.length; i++) { const s = B.map((b, j) => [j, dist(B[i], b)]).sort((a, b) => a[1] - b[1]); if (R() < .4 && s[2][1] < minD * 1.6) links.push([i, s[2][0], s[2][1]]); }
   // Sea Citadel(s): fortress platforms far offshore beyond the coastline (Op 10+), double troop output
   let ext = 0; if (si >= 9) { ext = 3.6; const sides = si >= 17 ? [-1, 1] : [R() < .5 ? -1 : 1];
-    for (const sd of sides) { B.push({ x: sd * (hw + 2.45), z: (R() - .5) * hh * .7, type: 'citadel', owner: 0, sea: true, count: Math.round(26 + si * 1.3) }); } }
+    sides.forEach((sd, k) => { const own = st.enemyCitadel ? st.enemies[k % st.enemies.length] : 0; B.push({ x: sd * (hw + 2.45), z: (R() - .5) * hh * .7, type: 'citadel', owner: own, sea: true, count: Math.round((own ? 30 : 26) + si * 1.3) }); }); }
   const islets = []; for (let i = 0; i < 5; i++) islets.push([(R() * 2 - 1) * (PW / 2 + .6), (R() * 2 - 1) * (PH / 2 + .4), .7 + R() * .8]);
   const W = portrait ? PW + 1.2 + ext : PH + 1.2, H = portrait ? PH + 1.2 : PW + 1.2 + ext;
   const tf = portrait ? (x, z) => [x, z] : (x, z) => [-z, x];
@@ -2506,7 +2537,7 @@ class UI {
     const act = (n, t, d) => `<div class="act"><span>ACT ${n}</span><b>${t}</b><em>${d}</em></div>`;
     $('#ops').innerHTML = STAGES.map((s, i) => {
       const lock = i + 1 > P.unlocked, st = P.stars[i] || 0, done = st > 0, f0 = FAC[s.enemies[0]];
-      const head = i === 0 ? act('I', 'The Island War', 'Ten operations to break the warlords') : i === 10 ? act('II', 'Wider Theatres', 'Bigger maps, more bases · use zoom') : i === 15 ? act('III', 'World War', 'Always all three warlords · the largest maps') : '';
+      const head = i === 0 ? act('I', 'The Island War', 'Ten operations to break the warlords') : i === 10 ? act('II', 'Wider Theatres', 'Bigger maps, more bases · use zoom') : i === 15 ? act('III', 'World War', 'Always all three warlords · the largest maps') : i === 25 ? act('IV', 'Ocean War', 'Naval yards, sub pens and citadels decide the world') : '';
       const faces = s.enemies.map(f => `<span class="face" style="--c:${FAC[f].css};background-image:url(assets/portraits/${FAC[f].key}.webp)"></span>`).join('');
       const meta = lock ? `Clear Op ${i} to unlock` : `${s.n} bases${s.size >= 1.45 ? ' · huge map' : s.size ? ' · large map' : ''} · vs ${s.enemies.map(f => FAC[f].name.split(' ')[0]).join(', ')}`;
       return head + `<button class="card ${lock ? 'locked' : ''} ${i === next && !done ? 'next' : ''} ${done ? 'done' : ''}" style="--c:${f0.css}" data-i="${i}" ${lock ? 'aria-disabled="true"' : ''}>
