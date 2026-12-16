@@ -57,6 +57,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .arm .atabs button.on{background:#1d2219;color:#ffd23f}
 .arm .it b em{font:700 11px 'Chakra Petch',sans-serif;font-style:normal;color:#2f9a25;margin-left:4px}.arm .it span strong{color:#2f9a25}
 .arm .lvbar{display:flex;gap:2px;margin-top:4px}.arm .lvbar i{flex:1;max-width:12px;height:6px;border-radius:2px;background:#d6d0bd}.arm .lvbar i.on{background:#47c23a}.arm .lvbar i.lk{background:repeating-linear-gradient(45deg,#d6d0bd 0 2px,#ece7d8 2px 4px);opacity:.6}
+.arm .it small.cap{font:600 10px 'Chakra Petch',sans-serif;color:#8a8576;margin-left:4px}
 .arm .it.lock{opacity:.55}.arm .it .need{flex:none;min-width:78px;text-align:center;font:700 12px 'Chakra Petch',sans-serif;color:#5d5a50}.arm .it .need small{display:block;font-size:10px;color:#7a7768}
 .arm .cnt{font:400 16px 'Black Ops One',sans-serif;color:#2f9a25;min-width:34px;text-align:center}
 .res .earn{display:flex;justify-content:center;align-items:center;gap:8px;font:400 18px 'Black Ops One',sans-serif;color:#9a6a00;margin:6px 0}
@@ -321,7 +322,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "2.6", "date": "16 Dec 2026 15:28", "notes": "Tougher enemies (Veteran default), unique faction looks and doctrines, 3-way briefings, Naval Yards and Sub Pens from Op 10, smooth hero drops"};
+const BUILD = {"v": "2.7", "date": "16 Dec 2026 17:48", "notes": "Fairer upgrades (diminishing returns), enemies start with more territory each op, Sea Citadels far offshore with double troop output"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -375,6 +376,8 @@ const BT = {
               desc: 'Launches gunships. Fast, fly over everything and immune to Guard Towers.' },
   obelisk:  { name: 'Prism Obelisk', prod: .25,  cap: 35,  def: 1.4, unit: 'inf',  range: 1.7, rof: .65, dmg: 3, air: true, value: 1.8, r: .45,
               desc: 'Charges a searing beam that deletes three troops per shot, ground or air.' },
+  citadel:  { name: 'Sea Citadel',   prod: 2.9,  cap: 300, def: 1.8, unit: 'inf',  range: 1.7, rof: 1.25, dmg: 1.4, air: true, value: 4.6, r: .72, sea: true,
+              desc: 'Offshore fortress far out at sea. Trains troops at double the rate of a Command HQ and holds twice the garrison.' },
   naval:    { name: 'Naval Yard',    prod: .6,   cap: 80,  def: 1.3, unit: 'inf',  range: 2.2, rof: .9, dmg: 2, air: false, value: 2.6, r: .62, sea: true, bomb: { range: 5.2, every: 7.5, kill: 6, n: 3 },
               desc: 'Floating dockyard. Its destroyer shells enemy bases in range and its marines cross water at full speed.' },
   subpen:   { name: 'Sub Pen',       prod: .4,   cap: 55,  def: 1.6, unit: 'inf',  value: 2.4, r: .58, sea: true, torp: { range: 8, every: 11, kill: 10, n: 2 },
@@ -469,8 +472,8 @@ const STAGES = [
     ai: { think: 2.08, aggr: 0.59, prod: 1.014, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
     brief: 'The final war. The whole world map, three armies, one Commander. Make it eternal.' },
 ];
-if (STAGES[9]) STAGES[9].intel.unshift('naval'); if (STAGES[10]) STAGES[10].intel.unshift('subpen');
-const CODEX = { naval: 'naval', subpen: 'subpen', barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
+if (STAGES[9]) STAGES[9].intel.unshift('citadel', 'naval'); if (STAGES[10]) STAGES[10].intel.unshift('subpen');
+const CODEX = { citadel: 'citadel', naval: 'naval', subpen: 'subpen', barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
 const HERO_INFO = {
   1: ['Juggernaut', 'Vanguard quad-track super-tank: twin long cannons, missile pods and enough armour to stroll through tower fire.'],
   2: ['Hellfang', 'Crimson reverse-jointed walker with a flamethrower arm and an autocannon. Burns through garrisons.'],
@@ -478,6 +481,7 @@ const HERO_INFO = {
   4: ['Tripod', 'Spectre crystal-cored walker striding on three stilts. Nobody knows what is inside.'] };
 const codexImg = (k, cls = '') => `<img class="cdx ${cls}" src="assets/codex/${k}.webp" alt="" loading="lazy">`;
 const INTEL = {
+  citadel: ['citadel', 'Sea Citadel', BT.citadel.desc],
   naval: ['naval', 'Naval Yard', BT.naval.desc],
   subpen: ['subpen', 'Sub Pen', BT.subpen.desc],
   barracks: ['barracks', 'Barracks', 'Each base trains troops automatically. Bigger numbers win fights.'],
@@ -952,6 +956,21 @@ function buildSeaAssets() {
   add(S, B(.16, .14, .16), CON2, .38, .17, .25); add(S, B(.17, .02, .17), TR, .38, .25, .25); add(S, C(.01, .01, .14, 4), MET, .42, .33, .25); add(S, B(.12, .012, .012), MET, .42, .4, .25, 0, 0, 0, 'spin_250');
   const mz2 = new THREE.Object3D(); mz2.name = 'muzzle'; mz2.position.set(.3, .15, -.08); S.add(mz2);
   ASSET.subpen = S;
+  // Sea Citadel: armoured oil-platform fortress on stilts far offshore, with helipad, derrick and flare stack
+  const Q = new THREE.Group(); Q.name = 'citadel';
+  for (const [x, z] of [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42], [0, -.5], [0, .5]]) { add(Q, C(.06, .08, .7, 10), DK, x, -.15, z); add(Q, C(.075, .075, .03, 10), HZ, x, .02, z); }
+  add(Q, B(1.12, .08, 1.12), MET, 0, .24, 0); add(Q, B(1.16, .03, 1.16), TR, 0, .19, 0); add(Q, B(1.08, .012, 1.08), CON2, 0, .285, 0);
+  for (const sx of [-1, 1]) { add(Q, B(1.12, .09, .05), CON, 0, .33, sx * .545); add(Q, B(.05, .09, 1.12), CON, sx * .545, .33, 0); }
+  add(Q, B(.5, .26, .42), CON, -.22, .42, .2); add(Q, B(.52, .03, .44), TR, -.22, .56, .2); add(Q, B(.46, .05, .02), GLS, -.22, .47, .41);
+  add(Q, B(.3, .18, .3), CON2, -.18, .66, .16); add(Q, B(.31, .03, .31), TR2, -.18, .76, .16); add(Q, C(.008, .008, .3, 4), MET, -.08, .92, .12); add(Q, B(.16, .012, .012), MET, -.08, 1.04, .12, 0, 0, 0, 'spin_200');
+  const pad = C(.22, .22, .025, 20); add(Q, pad, DK, .25, .3, .25); add(Q, new THREE.TorusGeometry(.19, .012, 6, 24), GL, .25, .315, .25, Math.PI / 2);
+  add(Q, B(.03, .012, .16), WH, .21, .316, .25); add(Q, B(.03, .012, .16), WH, .29, .316, .25); add(Q, B(.08, .012, .03), WH, .25, .316, .25);
+  for (const [x, z] of [[.12, -.12], [.38, -.12], [.12, -.38], [.38, -.38]]) add(Q, B(.02, .7, .02), HZ, x, .62, z, 0, 0, (x - .25) * -.35);
+  for (let i = 0; i < 4; i++) add(Q, B(.3 - i * .05, .015, .015), HZ, .25, .38 + i * .17, -.12); add(Q, B(.08, .08, .08), TR, .25, .98, -.25);
+  add(Q, C(.025, .03, .55, 8), DK, -.4, .55, -.4); add(Q, C(.03, .018, .06, 8), GL, -.4, .85, -.4);
+  for (const [x, z] of [[.45, .45], [-.45, -.1]]) { const tg = new THREE.Group(); tg.position.set(x, .32, z); Q.add(tg); add(tg, C(.07, .08, .07, 10), TR2, 0, .04, 0); add(tg, C(.012, .012, .18, 6), DK, .09, .06, 0, 0, 0, Math.PI / 2); }
+  const mz3 = new THREE.Object3D(); mz3.name = 'muzzle'; mz3.position.set(.6, .4, .45); Q.add(mz3);
+  ASSET.citadel = Q;
 }
 const EMBG = [];
 const GLBMAT = {};
@@ -1291,6 +1310,11 @@ function genMap(st, portrait) {
     const cand = B.filter(b => b.owner === 0 && b.type !== 'uplink').sort((a, b) => Math.max(Math.abs(b.x) / hw, Math.abs(b.z) / hh * .8) - Math.max(Math.abs(a.x) / hw, Math.abs(a.z) / hh * .8));
     const pick = []; for (const c of cand) { if (pick.length >= nSea) break; if (pick.every(p => dist(p, c) > 3.2)) pick.push(c); }
     pick.forEach((b, k) => { b.type = k % 2 ? 'subpen' : 'naval'; b.sea = true; }); }
+  // later operations: enemy commanders already hold a wider territory around their HQs when the battle starts
+  if (si >= 4) { const hqs = B.filter(b => b.owner > 1 && b.type === 'hq'), want = Math.floor((si - 3) / 2.2), free = B.filter(b => b.owner === 0 && !b.sea).length;
+    const per = Math.min(want, Math.floor(free * .42 / Math.max(1, hqs.length)));
+    for (let k = 0; k < per; k++) for (const h of hqs) { const c = B.filter(b => b.owner === 0 && !b.sea && b.type !== 'uplink' && dist(b, P) > 4.2).sort((a, b) => dist(a, h) - dist(b, h))[0];
+      if (c) { c.owner = h.owner; c.count = Math.round(8 + si * .5 + R() * 5); } } }
   const maxD = 19;
   for (const b of B) {
     if (b.owner === 0) b.count = Math.round(3 + st.garr * (.25 + .75 * dist(b, P) / maxD) + R() * 4 + ((b.type === 'tower' || b.type === 'obelisk') ? 5 : 0) + (b.type === 'uplink' ? 6 : 0) + (b.sea ? 6 : 0));
@@ -1304,8 +1328,11 @@ function genMap(st, portrait) {
     links.push(best); inT.push(best[1]);
   }
   for (let i = 0; i < B.length; i++) { const s = B.map((b, j) => [j, dist(B[i], b)]).sort((a, b) => a[1] - b[1]); if (R() < .4 && s[2][1] < minD * 1.6) links.push([i, s[2][0], s[2][1]]); }
+  // Sea Citadel(s): fortress platforms far offshore beyond the coastline (Op 10+), double troop output
+  let ext = 0; if (si >= 9) { ext = 3.6; const sides = si >= 17 ? [-1, 1] : [R() < .5 ? -1 : 1];
+    for (const sd of sides) { B.push({ x: sd * (hw + 2.45), z: (R() - .5) * hh * .7, type: 'citadel', owner: 0, sea: true, count: Math.round(26 + si * 1.3) }); } }
   const islets = []; for (let i = 0; i < 5; i++) islets.push([(R() * 2 - 1) * (PW / 2 + .6), (R() * 2 - 1) * (PH / 2 + .4), .7 + R() * .8]);
-  const W = portrait ? PW + 1.2 : PH + 1.2, H = portrait ? PH + 1.2 : PW + 1.2;
+  const W = portrait ? PW + 1.2 + ext : PH + 1.2, H = portrait ? PH + 1.2 : PW + 1.2 + ext;
   const tf = portrait ? (x, z) => [x, z] : (x, z) => [-z, x];
   for (const b of B) [b.x, b.z] = tf(b.x, b.z);
   for (const s of islets) [s[0], s[1]] = tf(s[0], s[1]);
@@ -1341,7 +1368,7 @@ class Terrain {
       for (const [i, j, w] of L) { const sd = segDist(x, z, B[i].x, B[i].z, B[j].x, B[j].z); if (sd < dl) dl = sd; v = Math.max(v, .7 - sd / w); }
       for (const [ix, iz, r] of map.islets) v = Math.max(v, .5 - Math.hypot(x - ix, z - iz) / r);
       v += (noise(x * .28 + 5, z * .28) - .5) * 1.0 + (noise(x * 1.1, z * 1.1) - .5) * .26;
-      for (const b of B) if (b.sea) v = Math.min(v, Math.hypot(x - b.x, z - b.z) / 1.05 - 1.2);   // open water around sea bases
+      for (const b of B) if (b.sea) v = Math.min(v, b.type === 'citadel' ? Math.hypot(x - b.x, z - b.z) / 1.3 - 1.5 : Math.hypot(x - b.x, z - b.z) / 1.05 - 1.2);   // open water around sea bases
       v = Math.max(v, 1 - dn / 1.1);
       return [v, dn, dl];
     };
@@ -1576,6 +1603,7 @@ class Terrain {
 
 // ---------- Battle simulation: bases, squads, towers, AI, support powers ----------
 const ICON = {
+  citadel: 'M4 20V9l2-2v-3h2v3l2-2 2 2 2-2 2 2V4h2v3l2 2v11zm6-2h4v-5h-4z',
   naval: 'M2 15h20l-3 5H5zM6 14V9h6v5zm7 0v-3h5v3zM8 8V4h2v4z',
   subpen: 'M3 13a9 3.5 0 0 1 18 0 9 3.5 0 0 1-18 0zM10 9V6h4v3zM13 6V3h1v3z',
   hq: 'M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9L3.5 8.2l5.9-.8z',
@@ -1621,24 +1649,24 @@ const RANKS = ['Recruit', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Majo
 const RANK_STARS = [0, 4, 9, 15, 22, 30, 39, 48, 58, 68];
 const ARM = {
   troops: { name: 'Troops', items: {
-    train: { name: 'Training', per: 6, fx: '% troop production', base: 90, rank: 0, max: 20 },
-    fire: { name: 'Firepower', per: 6, fx: '% damage to bases', base: 90, rank: 0, max: 20 },
-    move: { name: 'Logistics', per: 4, fx: '% march speed', base: 80, rank: 0, max: 20 },
-    recruit: { name: 'Barracks', per: 4, fx: '% troop capacity', base: 120, rank: 2, max: 20 },
+    train: { name: 'Training', per: 6, soft: .3, fx: '% troop production', base: 90, rank: 0, max: 20 },
+    fire: { name: 'Firepower', per: 6, soft: .3, fx: '% damage to bases', base: 90, rank: 0, max: 20 },
+    move: { name: 'Logistics', per: 4, soft: .2, fx: '% march speed', base: 80, rank: 0, max: 20 },
+    recruit: { name: 'Barracks', per: 4, soft: .3, fx: '% troop capacity', base: 120, rank: 2, max: 20 },
   } },
   bases: { name: 'Bases', items: {
-    chest: { name: 'War Chest', per: 25, fx: ' starting credits', pre: '+$', base: 70, rank: 0, max: 20 },
-    income: { name: 'Treasury', per: 5, fx: '% credit income', base: 110, rank: 1, max: 20 },
-    fort: { name: 'Fortification', per: 5, fx: '% base armour', base: 120, rank: 2, max: 20 },
-    eng: { name: 'Engineering', per: 3, fx: '% base upgrade cost', neg: 1, base: 140, rank: 4, max: 15 },
-    plunder: { name: 'Plunder', per: 8, fx: '% capture bounty', base: 130, rank: 5, max: 20 },
+    chest: { name: 'War Chest', per: 25, soft: 300, fx: ' starting credits', pre: '+$', base: 70, rank: 0, max: 20 },
+    income: { name: 'Treasury', per: 5, soft: .3, fx: '% credit income', base: 110, rank: 1, max: 20 },
+    fort: { name: 'Fortification', per: 5, soft: .3, fx: '% base armour', base: 120, rank: 2, max: 20 },
+    eng: { name: 'Engineering', per: 3, soft: .25, fx: '% base upgrade cost', neg: 1, base: 140, rank: 4, max: 15 },
+    plunder: { name: 'Plunder', per: 8, soft: .7, fx: '% capture bounty', base: 130, rank: 5, max: 20 },
   } },
   command: { name: 'Command', items: {
-    hero: { name: 'Hero Corps', per: 4, fx: '% hero cooldown, +2 hero troops/lv', neg: 1, base: 130, rank: 1, max: 15 },
+    hero: { name: 'Hero Corps', per: 4, soft: .3, fx: '% hero cooldown, +2 hero troops/lv', neg: 1, base: 130, rank: 1, max: 15 },
     depot: { name: 'Supply Depot', per: 1, fx: ' slots per special unit', pre: '+', base: 160, rank: 2, max: 7 },
-    air: { name: 'Air Command', per: 4, fx: '% Bomb & Drop cooldown', neg: 1, base: 140, rank: 3, max: 15 },
-    elite: { name: 'Elite Training', per: 6, fx: '% special-unit size & power', base: 170, rank: 5, max: 20 },
-    lance: { name: 'Orbital Uplink', per: 4, fx: '% Laser charge time', neg: 1, base: 200, rank: 6, max: 15 },
+    air: { name: 'Air Command', per: 4, soft: .3, fx: '% Bomb & Drop cooldown', neg: 1, base: 140, rank: 3, max: 15 },
+    elite: { name: 'Elite Training', per: 6, soft: .4, fx: '% special-unit size & power', base: 170, rank: 5, max: 20 },
+    lance: { name: 'Orbital Uplink', per: 4, soft: .3, fx: '% Laser charge time', neg: 1, base: 200, rank: 6, max: 15 },
   } },
 };
 const ARM_ALL = Object.assign({}, ...Object.values(ARM).map(b => b.items));
@@ -1647,6 +1675,9 @@ const rankOf = P => { const s = starTotal(P); let r = 0; while (r < 9 && s >= RA
 const armCap = (it, r) => r < it.rank ? 0 : Math.min(it.max, 3 + 2 * (r - it.rank));
 const armCost = (it, lv) => Math.round(it.base * Math.pow(1.17, lv) / 10) * 10;
 const resCap = P => 3 + ((P.perk || {}).depot || 0);
+// Upgrades give diminishing returns: bonus = soft·(1 − e^(−raw/soft)). Early levels pay off most; maxed lines top out near the soft cap.
+const armEff = (it, lv) => { const raw = it.per * lv / (it.pre === '+$' ? 1 : 100); if (!it.soft) return raw; return it.soft * (1 - Math.exp(-raw / it.soft)); };
+const armShow = (it, lv) => it.pre === '+$' ? Math.round(armEff(it, lv)) : it.soft ? Math.round(armEff(it, lv) * 100) : it.per * lv;
 const UPG = { lvProd: .35, lvCap: .25, lvDef: .12, shield: 1.3, gunRange: 1.75, gunRof: [0, 1.2, 2.1] };
 const DEMO = { name: 'Demo', seed: 777, n: 22, enemies: [2, 3, 4], pool: { barracks: 2, tower: 1, factory: 1, refinery: .6, airfield: 1, obelisk: .8 }, feature: null, garr: 10, ai: { think: 1.6, aggr: .5, prod: 1.15 } };
 class Game {
@@ -1674,10 +1705,10 @@ class Game {
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
     this.squads = []; this.party = []; this.flights = []; this.strikes = []; this.shells = []; this.seenHero = {}; this.time = 0; this.over = false; this.sid = 0; this.heat = 0; this.checkT = 0;
-    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); const D = this.D = diffNow(); this.cash = [0, ECON.start + 25 * (pk.chest || 0), ECON.start * D.cash, ECON.start * D.cash, ECON.start * D.cash]; this.res = demo ? {} : { ...(this.resSrc || {}) };
+    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); const D = this.D = diffNow(); { const prog = store.get('progress', {}) || {}, rk = demo ? 0 : rankOf(prog), exp = rankOf({ stars: Array(si).fill(2.6) }); this.adapt = demo ? 0 : Math.max(0, rk - exp) * .05 + Math.min(.3, si * .012); } this.cash = [0, ECON.start + this.pe('chest'), ECON.start * D.cash, ECON.start * D.cash, ECON.start * D.cash]; this.res = demo ? {} : { ...(this.resSrc || {}) };
     const un = st.unlock || [];
     this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 } };
-    { const A = this.ab, f = k => 1 - .04 * this.pk(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
+    { const A = this.ab, f = k => 1 - this.pe(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
     this.ai = (demo ? this.facs : st.enemies).map(f => ({ f, t: 2.5 + Math.random() * 2.5, lance: 0, hero: 20 + Math.random() * 30 }));
     this.firstSend = false; this.underT = 0;
     this.V.fitCamera(this.map);
@@ -1706,14 +1737,15 @@ class Game {
     b.lbl.style.background = f.css;
   }
   avail(b) { return b.count - b.queue.reduce((s, q) => s + q.left, 0); }
-  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + .06 * (this.perk.train || 0) : 1); }
+  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('train') : 1 + this.adapt); }
   pk(k) { return this.perk[k] || 0; }
-  capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)) * (b.owner === 1 ? 1 + .04 * this.pk('recruit') : 1); }
-  defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1) * (b.owner === 1 ? 1 + .05 * this.pk('fort') : 1); }
+  pe(k) { const it = ARM_ALL[k]; return it ? armEff(it, this.pk(k)) : 0; }   // effective (diminishing) upgrade bonus
+  capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('recruit') : 1); }
+  defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1) * (b.owner === 1 ? 1 + this.pe('fort') : b.owner > 1 ? 1 + this.adapt : 1); }
   unitOf(b) { return b.unitT || b.def.unit; }
-  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.owner === 1 ? 1 + .05 * this.pk('income') : 1) * (TRAIT[b.owner] || TRAIT[1]).inc; }
+  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('income') : 1) * (TRAIT[b.owner] || TRAIT[1]).inc; }
   // price of an upgrade, or 0 when it is not available on this base right now
-  price(b, kind, arg) { const v = this.price0(b, kind, arg); return b.owner === 1 && v ? Math.round(v * (1 - .03 * this.pk('eng'))) : v; }
+  price(b, kind, arg) { const v = this.price0(b, kind, arg); return b.owner === 1 && v ? Math.round(v * (1 - this.pe('eng'))) : v; }
   price0(b, kind, arg) {
     if (kind === 'lv') return b.lv < 3 ? ECON.lv[b.lv + 1] : 0;
     if (kind === 'train') return this.unitOf(b) === arg ? 0 : ECON.train[arg];
@@ -1840,7 +1872,7 @@ class Game {
       s.charge = s.unit === 'inf' && d < 1.05;
       s.ux = dx / d; s.uz = dz / d; s.yaw = Math.atan2(s.ux, s.uz);
       const sp = s.U.speed * (s.U.air ? 1 : (T.heightAt(s.x, s.z) < 0 ? (s.marine ? 1.3 : .8) : 1));
-      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? 1 + .04 * (this.perk.move || 0) : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
+      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? 1 + this.pe('move') : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
     }
     // head-on clashes
     for (let i = 0; i < S.length; i++) { const a = S[i]; if (a.n <= 0) continue;
@@ -1909,7 +1941,7 @@ class Game {
     const b = s.to; s.done = true;
     if (b.owner === s.owner) { b.count += s.n; this.fx.dust(b.x, b.y + .1, b.z); }
     else {
-      const eff = s.n * s.U.siege * pow(s) * (s.owner === 1 ? 1 + .06 * (this.perk.fire || 0) : 1) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
+      const eff = s.n * s.U.siege * pow(s) * (s.owner === 1 ? 1 + this.pe('fire') : 1 + this.adapt) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
       this.fx.sparks(b.x + (Math.random() - .5) * .3, b.y + .3, b.z + (Math.random() - .5) * .3, 0xffc070, 4); AUD.sfxPlay('hit', .5);
       if (b.owner === 1 && !this.demo && this.underT <= 0) { this.underT = 14; this.emit('msg', 'Our base is under attack', 'bad'); AUD.say('Our base is under attack', 'ua'); }
       if (b.count < 0) { b.count = -b.count * this.defOf(b) / s.U.siege; this.capture(b, s.owner); }
@@ -1919,7 +1951,7 @@ class Game {
   capture(b, owner) {
     const prev = b.owner; b.owner = owner; b.queue.length = 0; b.stun = 0; this.paint(b); this.terrain.setOwner(b.i, owner);
     b.gun = 0; b.flak = false; b.shield = false; b.art = b.bar = b.dome = false; this.addons(b); if (b.add.tur) this.paintParts(b.add.tur, owner);
-    if (!this.demo && owner > 0) { const bounty = Math.round(b.def.value * ECON.bounty * (prev > 0 ? ECON.steal : 1) * (1 + .3 * (b.lv - 1)) * (owner === 1 ? 1 + .08 * this.pk('plunder') : 1)); this.cash[owner] += bounty; if (owner === 1) this.emit('cash', b, bounty); }
+    if (!this.demo && owner > 0) { const bounty = Math.round(b.def.value * ECON.bounty * (prev > 0 ? ECON.steal : 1) * (1 + .3 * (b.lv - 1)) * (owner === 1 ? 1 + this.pe('plunder') : 1)); this.cash[owner] += bounty; if (owner === 1) this.emit('cash', b, bounty); }
     this.fx.ring(b.x, b.y + .15, b.z, FAC[owner].hex, .3, 1.8, .8); this.fx.ring(b.x, b.y + .15, b.z, 0xffffff, .2, 1.1, .5, .6);
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; this.fx.add.emit(b.x, b.y + .3, b.z, { vx: Math.cos(a) * 2, vy: 1.5, vz: Math.sin(a) * 2, grav: -5, life: .7, s0: .1, s1: .05, r: 1, g: 1, b: .8, drag: 2 }); }
     b.lbl.animate && b.lbl.animate([{ scale: 1.35 }, { scale: 1 }], { duration: 220, easing: 'ease-out' });   // no forced reflow
@@ -2010,7 +2042,7 @@ class Game {
   defences(dt, S) {
     const T = this.terrain; this.shells = this.shells || [];
     // sea bases: the destroyer shells, the sub pen fires torpedoes, at the nearest enemy-held base in range
-    for (const b of this.bases) { if (!b.owner || b.stun > 0 || !b.def.sea) continue; const W = b.def.bomb || b.def.torp;
+    for (const b of this.bases) { if (!b.owner || b.stun > 0 || !b.def.sea) continue; const W = b.def.bomb || b.def.torp; if (!W) continue;
       b.ncd = (b.ncd ?? 4) - dt; if (b.ncd > 0) continue; let best = null, bd = W.range;
       for (const t of this.bases) if (t.owner > 0 && t.owner !== b.owner && t.count > 1) { const d = Math.hypot(t.x - b.x, t.z - b.z); if (d < bd) { bd = d; best = t; } }
       if (!best) { b.ncd = 1.5; continue; } b.ncd = W.every; const mz = b.M.A.muzzle, ox = b.x + mz.x * BS, oz = b.z + mz.z * BS, oy = b.y + mz.y * BS, torp = !!b.def.torp;
@@ -2066,7 +2098,7 @@ class Game {
     if (!(this.res[k] > 0) || !b) return false;
     const mine = this.bases.filter(x => x.owner === 1); if (!mine.length) return false;
     const src = mine.filter(x => x !== b).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0] || mine[0];
-    const R = RESERVE[k], el = 1 + .06 * this.pk('elite'), sq = this.spawnSquad(src, b, Math.round(R.n * el), R.unit); sq.mult = R.mult * el; sq.spd = R.spd; sq.elite = k;
+    const R = RESERVE[k], el = 1 + this.pe('elite'), sq = this.spawnSquad(src, b, Math.round(R.n * el), R.unit); sq.mult = R.mult * el; sq.spd = R.spd; sq.elite = k;
     this.res[k]--; this.emit('reserve', k); this.fx.ring(src.x, src.y + .2, src.z, 0xffd23f, .3, 1.6, .7); AUD.sfxPlay('ready'); AUD.say(R.say, 'res' + k);
     return true;
   }
@@ -2641,15 +2673,15 @@ class UI {
   armory() {
     const P = this.prog, coin = '<span class="coin">$</span>', r = rankOf(P), st = starTotal(P), tab = this.armTab || 'troops';
     const nx = r < 9 ? RANK_STARS[r + 1] : 0, lo = RANK_STARS[r], pct = r < 9 ? Math.round((st - lo) / (nx - lo) * 100) : 100;
-    const fmt = (it, lv) => it.pre ? `${it.pre}${it.per * lv}` : `${it.neg ? '−' : '+'}${it.per * lv}`;
+    const fmt = (it, lv) => it.pre ? `${it.pre}${armShow(it, lv)}` : `${it.neg ? '−' : '+'}${armShow(it, lv)}`;
     const bar = (lv, cap, max) => `<div class="lvbar">${Array.from({ length: max }, (_, k) => `<i class="${k < lv ? 'on' : k < cap ? 'op' : 'lk'}"></i>`).join('')}</div>`;
     const unlocksAt = q => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === q) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === q) l.push(RESERVE[k].name); return l; };
     const nextU = r < 9 ? unlocksAt(r + 1) : [];
     const row = ([k, it]) => {
       const lv = P.perk[k] || 0, cap = armCap(it, r);
-      if (!cap) return `<div class="it lock"><div class="tx"><b>${it.name}</b><span>${fmt(it, 1)}${it.fx} per level</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${RANKS[it.rank]}</small></div></div>`;
+      if (!cap) return `<div class="it lock"><div class="tx"><b>${it.name}</b><span>${fmt(it, 1)}${it.fx} at Lv 1</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${RANKS[it.rank]}</small></div></div>`;
       const c = lv < cap ? armCost(it, lv) : 0, maxed = lv >= it.max;
-      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} per level`}${c ? ` → ${fmt(it, lv + 1)}` : ''}</span>${bar(lv, cap, it.max)}</div>
+      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} at Lv 1`}${c ? ` → ${fmt(it, lv + 1)}` : ''}${it.soft ? ` <small class="cap">cap ${it.pre ? '$' + it.soft : Math.round(it.soft * 100) + '%'}</small>` : ''}</span>${bar(lv, cap, it.max)}</div>
         <button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${maxed ? 'MAX' : c ? '$' + c : `🔒 Rank ${it.rank + Math.ceil((lv - 2) / 2) + 1}`}</button></div>`;
     };
     const units = () => { const cap = resCap(P), el = P.perk.elite || 0; return `<div class="sec">One use each · up to ${cap} of each · deploy from the battle bar</div>` + Object.entries(RESERVE).map(([k, d]) => {
@@ -2661,6 +2693,7 @@ class UI {
     this.modal(`<div class="arm"><div class="tag">Between missions</div><h2>Armory</h2>
       <div class="rank"><div class="rk">${r + 1}</div><div class="rt"><b>${RANKS[r]}</b><small>${r < 9 ? `★ ${st}/${nx} to ${RANKS[r + 1]}` : `★ ${st} · highest rank`} · ${spent} upgrades bought</small><div class="rbar"><i style="width:${pct}%"></i></div></div></div>
       ${nextU.length ? `<div class="nextu">Next rank unlocks: <b>${nextU.join(' · ')}</b> and raises every cap by 2</div>` : r < 9 ? `<div class="nextu">Next rank raises every upgrade cap by 2</div>` : ''}
+      <div class="nextu">Upgrades have diminishing returns — early levels give the most, each line tops out at its cap. Enemies also grow tougher each operation.</div>
       <div class="funds">${coin}${P.funds} <small>war funds · win missions, earn more on later ops</small></div>
       <div class="atabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="alist">${tab === 'units' ? units() : Object.entries(ARM[tab].items).map(row).join('')}</div>
