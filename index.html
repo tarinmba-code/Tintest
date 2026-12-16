@@ -322,7 +322,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "2.9", "date": "16 Dec 2026 20:05", "notes": "Easier openings: enemies start with 2 fewer bases, upgrades 50% stronger, 45s grace before enemies attack you"};
+const BUILD = {"v": "3.0", "date": "16 Dec 2026 20:36", "notes": "Endless ranks: earn Merit from every win to climb past Field Marshal; upgrade lines go to Lv 45 with steady gains"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1680,35 +1680,42 @@ const RANKS = ['Recruit', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Majo
 const RANK_STARS = [0, 4, 9, 15, 22, 30, 39, 48, 58, 68];
 const ARM = {
   troops: { name: 'Troops', items: {
-    train: { name: 'Training', per: 6, soft: .3, fx: '% troop production', base: 90, rank: 0, max: 20 },
-    fire: { name: 'Firepower', per: 6, soft: .3, fx: '% damage to bases', base: 90, rank: 0, max: 20 },
-    move: { name: 'Logistics', per: 4, soft: .2, fx: '% march speed', base: 80, rank: 0, max: 20 },
-    recruit: { name: 'Barracks', per: 4, soft: .3, fx: '% troop capacity', base: 120, rank: 2, max: 20 },
+    train: { name: 'Training', per: 6, soft: .3, fx: '% troop production', base: 90, rank: 0, max: 45 },
+    fire: { name: 'Firepower', per: 6, soft: .3, fx: '% damage to bases', base: 90, rank: 0, max: 45 },
+    move: { name: 'Logistics', per: 4, soft: .2, fx: '% march speed', base: 80, rank: 0, max: 45 },
+    recruit: { name: 'Barracks', per: 4, soft: .3, fx: '% troop capacity', base: 120, rank: 2, max: 45 },
   } },
   bases: { name: 'Bases', items: {
-    chest: { name: 'War Chest', per: 25, soft: 300, fx: ' starting credits', pre: '+$', base: 70, rank: 0, max: 20 },
-    income: { name: 'Treasury', per: 5, soft: .3, fx: '% credit income', base: 110, rank: 1, max: 20 },
-    fort: { name: 'Fortification', per: 5, soft: .3, fx: '% base armour', base: 120, rank: 2, max: 20 },
-    eng: { name: 'Engineering', per: 3, soft: .25, fx: '% base upgrade cost', neg: 1, base: 140, rank: 4, max: 15 },
-    plunder: { name: 'Plunder', per: 8, soft: .7, fx: '% capture bounty', base: 130, rank: 5, max: 20 },
+    chest: { name: 'War Chest', per: 25, soft: 300, fx: ' starting credits', pre: '+$', base: 70, rank: 0, max: 45 },
+    income: { name: 'Treasury', per: 5, soft: .3, fx: '% credit income', base: 110, rank: 1, max: 45 },
+    fort: { name: 'Fortification', per: 5, soft: .3, fx: '% base armour', base: 120, rank: 2, max: 45 },
+    eng: { name: 'Engineering', per: 3, soft: .25, fx: '% base upgrade cost', neg: 1, base: 140, rank: 4, max: 35 },
+    plunder: { name: 'Plunder', per: 8, soft: .7, fx: '% capture bounty', base: 130, rank: 5, max: 45 },
   } },
   command: { name: 'Command', items: {
-    hero: { name: 'Hero Corps', per: 4, soft: .3, fx: '% hero cooldown, +2 hero troops/lv', neg: 1, base: 130, rank: 1, max: 15 },
-    depot: { name: 'Supply Depot', per: 1, fx: ' slots per special unit', pre: '+', base: 160, rank: 2, max: 7 },
-    air: { name: 'Air Command', per: 4, soft: .3, fx: '% Bomb & Drop cooldown', neg: 1, base: 140, rank: 3, max: 15 },
-    elite: { name: 'Elite Training', per: 6, soft: .4, fx: '% special-unit size & power', base: 170, rank: 5, max: 20 },
-    lance: { name: 'Orbital Uplink', per: 4, soft: .3, fx: '% Laser charge time', neg: 1, base: 200, rank: 6, max: 15 },
+    hero: { name: 'Hero Corps', per: 4, soft: .3, fx: '% hero cooldown, +2 hero troops/lv', neg: 1, base: 130, rank: 1, max: 35 },
+    depot: { name: 'Supply Depot', per: 1, fx: ' slots per special unit', pre: '+', base: 160, rank: 2, max: 12 },
+    air: { name: 'Air Command', per: 4, soft: .3, fx: '% Bomb & Drop cooldown', neg: 1, base: 140, rank: 3, max: 35 },
+    elite: { name: 'Elite Training', per: 6, soft: .4, fx: '% special-unit size & power', base: 170, rank: 5, max: 45 },
+    lance: { name: 'Orbital Uplink', per: 4, soft: .3, fx: '% Laser charge time', neg: 1, base: 200, rank: 6, max: 35 },
   } },
 };
 const ARM_ALL = Object.assign({}, ...Object.values(ARM).map(b => b.items));
 const starTotal = P => (P.stars || []).reduce((a, b) => a + (b || 0), 0);
-const rankOf = P => { const s = starTotal(P); let r = 0; while (r < 9 && s >= RANK_STARS[r + 1]) r++; return r; };
+// Ranks 1-10 come from campaign stars; beyond Field Marshal the ladder never ends: Merit from every victory (replays too) keeps promoting you.
+const MERIT_TIERS = ['Field Marshal', 'Supreme Commander', 'Grand Warlord', 'Iron Legend', 'Dominion Eternal'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const meritNeed = k => 250 * k + 25 * k * k;           // total Merit for the k-th rank above Field Marshal
+const rankName = r => r < 9 ? RANKS[r] : (() => { const k = r - 9, t = Math.floor(k / 5); return t < MERIT_TIERS.length - 1 ? `${MERIT_TIERS[t]} ${ROMAN[k % 5]}` : `${MERIT_TIERS[MERIT_TIERS.length - 1]} ${k - 5 * (MERIT_TIERS.length - 1) + 1}`; })();
+const rankOf = P => { const s = starTotal(P); let r = 0; while (r < 9 && s >= RANK_STARS[r + 1]) r++; if (r === 9) { const m = P.merit || 0; let k = 0; while (m >= meritNeed(k + 1)) k++; r += k; } return r; };
+const meritFor = (win, stars, si) => win ? 20 + 10 * stars + 2 * si : 5;
 const armCap = (it, r) => r < it.rank ? 0 : Math.min(it.max, 3 + 2 * (r - it.rank));
-const armCost = (it, lv) => Math.round(it.base * Math.pow(1.17, lv) / 10) * 10;
+const armCost = (it, lv) => Math.round(it.base * Math.pow(1.17, Math.min(lv, 20)) * (lv > 20 ? 1 + .09 * (lv - 20) : 1) / 10) * 10;
 const resCap = P => 3 + ((P.perk || {}).depot || 0);
 // Upgrades give diminishing returns: bonus = soft·(1 − e^(−raw/soft)). Early levels pay off most; maxed lines top out near the soft cap.
 const ARM_BOOST = 1.5;   // all upgrade lines hit 50% harder (same curve, 1.5x the bonus and the cap)
-const armEff = (it, lv) => { const raw = it.per * lv / (it.pre === '+$' ? 1 : 100); if (!it.soft) return raw; return ARM_BOOST * it.soft * (1 - Math.exp(-raw / it.soft)); };
+const armEff = (it, lv) => { const raw = it.per * lv / (it.pre === '+$' ? 1 : 100); if (!it.soft) return raw; const tail = lv > 20 ? (lv - 20) * it.per * .2 / (it.pre === '+$' ? 1 : 100) : 0;   // past Lv 20 each level still adds a steady 20% of its base step
+  return ARM_BOOST * (it.soft * (1 - Math.exp(-raw / it.soft)) + tail); };
 const armShow = (it, lv) => it.pre === '+$' ? Math.round(armEff(it, lv)) : it.soft ? Math.round(armEff(it, lv) * 100) : it.per * lv;
 const armCapShow = it => it.pre ? Math.round(it.soft * ARM_BOOST) : Math.round(it.soft * ARM_BOOST * 100);
 const UPG = { lvProd: .35, lvCap: .25, lvDef: .12, shield: 1.3, gunRange: 1.75, gunRof: [0, 1.2, 2.1] };
@@ -1738,7 +1745,7 @@ class Game {
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
     this.squads = []; this.party = []; this.flights = []; this.strikes = []; this.shells = []; this.seenHero = {}; this.time = 0; this.over = false; this.sid = 0; this.heat = 0; this.checkT = 0;
-    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); const D = this.D = diffNow(); { const prog = store.get('progress', {}) || {}, rk = demo ? 0 : rankOf(prog), exp = rankOf({ stars: Array(si).fill(2.6) }); this.adapt = demo ? 0 : Math.max(0, rk - exp) * .05 + Math.min(.3, si * .012); } this.cash = [0, ECON.start + this.pe('chest'), ECON.start * D.cash, ECON.start * D.cash, ECON.start * D.cash]; this.res = demo ? {} : { ...(this.resSrc || {}) };
+    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); const D = this.D = diffNow(); { const prog = store.get('progress', {}) || {}, rk = demo ? 0 : Math.min(9, rankOf(prog)), exp = rankOf({ stars: Array(si).fill(2.6) }); this.adapt = demo ? 0 : Math.max(0, rk - exp) * .05 + Math.min(.3, si * .012); } this.cash = [0, ECON.start + this.pe('chest'), ECON.start * D.cash, ECON.start * D.cash, ECON.start * D.cash]; this.res = demo ? {} : { ...(this.resSrc || {}) };
     const un = st.unlock || [];
     this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 } };
     { const A = this.ab, f = k => 1 - this.pe(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
@@ -2484,6 +2491,7 @@ class UI {
     const P0 = this.prog; if (P0.funds == null) P0.funds = 300;
     // repair saves made when the campaign was capped at 10 ops: every cleared op opens the next one
     const won = P0.stars.reduce((m, s, i) => s > 0 ? i : m, -1); if (won >= 0) P0.unlocked = Math.max(P0.unlocked, Math.min(STAGES.length, won + 2)); store.set('progress', P0); P0.perk = P0.perk || {}; P0.res = P0.res || {};
+    if (P0.merit === undefined) { P0.merit = starTotal(P0) * 6; store.set('progress', P0); }
     if (!P0.armV) { const k = P0.perk, m = { train: 10 / 6, fire: 10 / 6, move: 2, chest: 1.6 }; for (const x in m) if (k[x]) k[x] = Math.round(k[x] * m[x]); P0.armV = 2; P0.rank = rankOf(P0); store.set('progress', P0); }   // starter funds so the Armory can be tried at once
     const tap = (id, fn) => $(id).addEventListener('click', e => { AUD.init(); AUD.sfxPlay('click'); fn(e); });
     tap('#btnPlay', () => this.campaign()); tap('#btnManual', () => this.manual()); tap('#btnSettings', () => this.settings());
@@ -2535,7 +2543,7 @@ class UI {
     this.closeModal(); this.hide('#scrTitle', '#hud'); this.show('#scrCamp');
     const P = this.prog, total = P.stars.reduce((a, b) => a + (b || 0), 0);
     $('#starTotal').innerHTML = `${STAR(1)} ${total}/${STAGES.length * 3}`;
-    $('#fundsTag').textContent = `${RANKS[rankOf(P)]} · $${P.funds}`;
+    $('#fundsTag').textContent = `${rankName(rankOf(P))} · $${P.funds}`;
     const next = Math.min(P.unlocked, STAGES.length) - 1;
     const act = (n, t, d) => `<div class="act"><span>ACT ${n}</span><b>${t}</b><em>${d}</em></div>`;
     $('#ops').innerHTML = STAGES.map((s, i) => {
@@ -2706,33 +2714,33 @@ class UI {
   // ---- Armory lobby: permanent troop upgrades + special units, paid with war funds earned in missions ----
   armory() {
     const P = this.prog, coin = '<span class="coin">$</span>', r = rankOf(P), st = starTotal(P), tab = this.armTab || 'troops';
-    const nx = r < 9 ? RANK_STARS[r + 1] : 0, lo = RANK_STARS[r], pct = r < 9 ? Math.round((st - lo) / (nx - lo) * 100) : 100;
+    const mer = P.merit || 0, k9 = r - 9, nx = r < 9 ? RANK_STARS[r + 1] : meritNeed(k9 + 1), lo = r < 9 ? RANK_STARS[r] : meritNeed(k9), pct = Math.max(0, Math.min(100, Math.round(((r < 9 ? st : mer) - lo) / (nx - lo) * 100)));
     const fmt = (it, lv) => it.pre ? `${it.pre}${armShow(it, lv)}` : `${it.neg ? '−' : '+'}${armShow(it, lv)}`;
     const bar = (lv, cap, max) => `<div class="lvbar">${Array.from({ length: max }, (_, k) => `<i class="${k < lv ? 'on' : k < cap ? 'op' : 'lk'}"></i>`).join('')}</div>`;
     const unlocksAt = q => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === q) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === q) l.push(RESERVE[k].name); return l; };
-    const nextU = r < 9 ? unlocksAt(r + 1) : [];
+    const nextU = unlocksAt(r + 1);
     const row = ([k, it]) => {
       const lv = P.perk[k] || 0, cap = armCap(it, r);
-      if (!cap) return `<div class="it lock"><div class="tx"><b>${it.name}</b><span>${fmt(it, 1)}${it.fx} at Lv 1</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${RANKS[it.rank]}</small></div></div>`;
+      if (!cap) return `<div class="it lock"><div class="tx"><b>${it.name}</b><span>${fmt(it, 1)}${it.fx} at Lv 1</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${rankName(it.rank)}</small></div></div>`;
       const c = lv < cap ? armCost(it, lv) : 0, maxed = lv >= it.max;
-      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} at Lv 1`}${c ? ` → ${fmt(it, lv + 1)}` : ''}${it.soft ? ` <small class="cap">cap ${it.pre ? '$' + armCapShow(it) : armCapShow(it) + '%'}</small>` : ''}</span>${bar(lv, cap, it.max)}</div>
+      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} at Lv 1`}${c ? ` → ${fmt(it, lv + 1)}` : ''}${it.soft ? ` <small class="cap">${lv >= 20 ? 'past soft cap · steady gains' : `soft cap ${it.pre ? '$' + armCapShow(it) : armCapShow(it) + '%'}`}</small>` : ''}</span>${bar(lv, cap, it.max)}</div>
         <button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${maxed ? 'MAX' : c ? '$' + c : `🔒 Rank ${it.rank + Math.ceil((lv - 2) / 2) + 1}`}</button></div>`;
     };
     const units = () => { const cap = resCap(P), el = P.perk.elite || 0; return `<div class="sec">One use each · up to ${cap} of each · deploy from the battle bar</div>` + Object.entries(RESERVE).map(([k, d]) => {
       const n = P.res[k] || 0, img = codexImg({ inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[d.unit]);
-      if (r < d.rank) return `<div class="it lock">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}</span></div><div class="need">🔒 Rank ${d.rank + 1}<small>${RANKS[d.rank]}</small></div></div>`;
+      if (r < d.rank) return `<div class="it lock">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}</span></div><div class="need">🔒 Rank ${d.rank + 1}<small>${rankName(d.rank)}</small></div></div>`;
       return `<div class="it">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}${el ? ` · <strong>+${6 * el}% elite</strong>` : ''}</span></div><div class="cnt">×${n}</div><button class="buy" data-r="${k}" ${n >= cap || d.cost > P.funds ? 'disabled' : ''}>${n >= cap ? 'FULL' : '$' + d.cost}</button></div>`; }).join(''); };
     const tabs = [...Object.entries(ARM).map(([k, b]) => [k, b.name]), ['units', 'Units']];
     const spent = Object.entries(P.perk).reduce((a, [k, v]) => a + (ARM_ALL[k] ? v : 0), 0);
     this.modal(`<div class="arm"><div class="tag">Between missions</div><h2>Armory</h2>
-      <div class="rank"><div class="rk">${r + 1}</div><div class="rt"><b>${RANKS[r]}</b><small>${r < 9 ? `★ ${st}/${nx} to ${RANKS[r + 1]}` : `★ ${st} · highest rank`} · ${spent} upgrades bought</small><div class="rbar"><i style="width:${pct}%"></i></div></div></div>
-      ${nextU.length ? `<div class="nextu">Next rank unlocks: <b>${nextU.join(' · ')}</b> and raises every cap by 2</div>` : r < 9 ? `<div class="nextu">Next rank raises every upgrade cap by 2</div>` : ''}
+      <div class="rank"><div class="rk">${r + 1}</div><div class="rt"><b>${rankName(r)}</b><small>${r < 9 ? `★ ${st}/${nx} to ${rankName(r + 1)}` : `Merit ${mer}/${nx} to ${rankName(r + 1)} · win any op to earn Merit`} · ${spent} upgrades bought</small><div class="rbar"><i style="width:${pct}%"></i></div></div></div>
+      ${nextU.length ? `<div class="nextu">Next rank unlocks: <b>${nextU.join(' · ')}</b> and raises every cap by 2</div>` : `<div class="nextu">Next rank raises every upgrade cap by 2</div>`}
       <div class="nextu">Upgrades have diminishing returns — early levels give the most, each line tops out at its cap. Enemies also grow tougher each operation.</div>
       <div class="funds">${coin}${P.funds} <small>war funds · win missions, earn more on later ops</small></div>
       <div class="atabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="alist">${tab === 'units' ? units() : Object.entries(ARM[tab].items).map(row).join('')}</div>
       <div class="row"><button class="btn go" id="armDone">Done</button></div></div>`);
-    const redraw = () => { const sc = $('#panel').scrollTop; this.armory(); $('#panel').scrollTop = sc; $('#fundsTag').textContent = `${RANKS[rankOf(P)]} · $${P.funds}`; };
+    const redraw = () => { const sc = $('#panel').scrollTop; this.armory(); $('#panel').scrollTop = sc; $('#fundsTag').textContent = `${rankName(rankOf(P))} · $${P.funds}`; };
     $('#panel').querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => { AUD.sfxPlay('click'); this.armTab = b.dataset.t; redraw(); }));
     $('#panel').querySelectorAll('.buy').forEach(b => b.addEventListener('click', () => {
       const pk = b.dataset.p, rk = b.dataset.r; let c = 0;
@@ -2746,7 +2754,7 @@ class UI {
     const i = this.G.si, P = this.prog;
     if (win) { P.stars[i] = Math.max(P.stars[i] || 0, stars); P.unlocked = Math.max(P.unlocked, Math.min(STAGES.length, i + 2)); store.set('progress', P); }
     const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * i) * (this.G.D ? this.G.D.funds : 1)); P.funds = (P.funds || 0) + earn;
-    const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P); if (rankUp) setTimeout(() => { AUD.sfxPlay('ready'); AUD.say(`Promoted to ${RANKS[rk]}`, 'rank'); }, 1600);
+    const mGain = meritFor(win, stars, i); P.merit = (P.merit || 0) + mGain; const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P); if (rankUp) setTimeout(() => { AUD.sfxPlay('ready'); AUD.say(`Promoted to ${rankName(rk)}`, 'rank'); }, 1600);
     const t = Math.floor(st.time), last = i === STAGES.length - 1;
     this.modal(`<div class="res"><div class="tag" style="text-align:center">Operation ${i + 1} · ${STAGES[i].name}</div>
       <h2 style="color:${win ? '#2f9a25' : '#cf2b35'}">${win ? (last ? 'WAR WON' : 'VICTORY') : 'DEFEAT'}</h2>
@@ -2754,8 +2762,8 @@ class UI {
       ${!win ? `<div class="brief">${por(FAC[STAGES[i].enemies[0]].key)}<div class="quote">“${['Predictable.', 'Your flag burns well, Commander.', 'Another day, another island.'][i % 3]}”<em>${FAC[STAGES[i].enemies[0]].cmd}</em></div></div>` : last ? `<div class="brief">${por('vanguard')}<div class="quote">“Every island is ours. Outstanding work, Commander. The war is over.”<em>${FAC[1].cmd}</em></div></div>` : ''}
       <div class="stats"><div><b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><span>Time (par ${Math.floor(STAGES[i].par / 60)}:${String(STAGES[i].par % 60).padStart(2, '0')})</span></div><div><b>${st.captured}</b><span>Bases captured</span></div><div><b>${st.sent}</b><span>Troops deployed</span></div></div>
       <div class="earn"><span class="coin" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:inline-grid;place-items:center;color:#7a4b00;font:700 12px 'Chakra Petch'">$</span>+${earn} war funds <small style="font:600 12px 'Chakra Petch';color:#7a7768">(total ${P.funds})</small></div>
-      ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>PROMOTED · ${RANKS[rk]}</b><small>Upgrade caps +2${(() => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === rk) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === rk) l.push(RESERVE[k].name); return l.length ? ' · new: ' + l.join(', ') : ''; })()}</small></div></div>` : ''}
-      <button class="armory-btn" id="rArm" style="width:100%;margin:6px 0 8px"><span class="coin">$</span><b>ARMORY</b><small>${RANKS[rk]} · upgrades · units</small></button>
+      ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>PROMOTED · ${rankName(rk)}</b><small>Upgrade caps +2${(() => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === rk) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === rk) l.push(RESERVE[k].name); return l.length ? ' · new: ' + l.join(', ') : ''; })()}</small></div></div>` : ''}
+      <button class="armory-btn" id="rArm" style="width:100%;margin:6px 0 8px"><span class="coin">$</span><b>ARMORY</b><small>${rankName(rk)} · +${mGain} Merit</small></button>
       <div class="row">${win && !last ? `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rNext">Next op</button>` : `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rRetry">${win ? 'Replay' : 'Retry'}</button>`}</div></div>`);
     $('#rMap').onclick = () => { AUD.sfxPlay('click'); this.V.active = false; this.hide('#hud'); this.G.load(0, true); this.V.idle = true; AUD.setMode('menu'); this.campaign(); };
     $('#rArm').onclick = () => { AUD.sfxPlay('click'); $('#rMap').onclick(); this.armory(); };
