@@ -45,6 +45,19 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .arm .pips{display:flex;gap:3px;margin-top:3px}.arm .pips i{width:14px;height:6px;border-radius:3px;background:#d6d0bd}.arm .pips i.on{background:#47c23a}
 .arm .buy{flex:none;min-width:78px;padding:8px 10px;border:2px solid #1d2219;border-radius:12px;background:linear-gradient(#fff7d1,#ffe07a);box-shadow:0 3px 0 #1d2219;font:700 13px 'Chakra Petch',sans-serif;color:#1d2219}
 .arm .buy:disabled{opacity:.45;box-shadow:none;translate:0 3px}
+.arm .funds small{font:600 12px 'Chakra Petch',sans-serif;color:#7a7768}
+.arm .rank,.rankup{display:flex;align-items:center;gap:10px;margin:6px 0 4px;padding:8px 10px;border:2px solid #1d2219;border-radius:14px;background:linear-gradient(135deg,#2b3324,#1d2219);color:#f4efe0}
+.arm .rank .rk,.rankup .rk{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 20px 'Black Ops One',sans-serif;color:#1d2219;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 50%,#c9890c);box-shadow:0 0 0 2px #ffd23f55}
+.arm .rank .rt{flex:1;min-width:0}.arm .rank b,.rankup b{font:400 17px 'Black Ops One',sans-serif;display:block;letter-spacing:.02em}.arm .rank small,.rankup small{font:600 11px 'Chakra Petch',sans-serif;color:#c9c2a8}
+.arm .rbar{height:7px;border-radius:4px;background:#ffffff22;margin-top:5px;overflow:hidden}.arm .rbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#47c23a)}
+.rankup{animation:rkpop .7s cubic-bezier(.2,1.6,.4,1) both .9s}.rankup b{color:#ffd23f}@keyframes rkpop{from{transform:scale(.6);opacity:0}}
+.arm .nextu{font:600 12px 'Chakra Petch',sans-serif;color:#5d5a50;margin:2px 0 2px}.arm .nextu b{color:#9a6a00}
+.arm .atabs{display:flex;gap:4px;margin:8px 0 2px;position:sticky;top:-2px;z-index:2;background:inherit;padding:2px 0}
+.arm .atabs button{flex:1;padding:8px 2px;border:2px solid #1d2219;border-radius:10px;background:#e8e2d0;font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1d2219}
+.arm .atabs button.on{background:#1d2219;color:#ffd23f}
+.arm .it b em{font:700 11px 'Chakra Petch',sans-serif;font-style:normal;color:#2f9a25;margin-left:4px}.arm .it span strong{color:#2f9a25}
+.arm .lvbar{display:flex;gap:2px;margin-top:4px}.arm .lvbar i{flex:1;max-width:12px;height:6px;border-radius:2px;background:#d6d0bd}.arm .lvbar i.on{background:#47c23a}.arm .lvbar i.lk{background:repeating-linear-gradient(45deg,#d6d0bd 0 2px,#ece7d8 2px 4px);opacity:.6}
+.arm .it.lock{opacity:.55}.arm .it .need{flex:none;min-width:78px;text-align:center;font:700 12px 'Chakra Petch',sans-serif;color:#5d5a50}.arm .it .need small{display:block;font-size:10px;color:#7a7768}
 .arm .cnt{font:400 16px 'Black Ops One',sans-serif;color:#2f9a25;min-width:34px;text-align:center}
 .res .earn{display:flex;justify-content:center;align-items:center;gap:8px;font:400 18px 'Black Ops One',sans-serif;color:#9a6a00;margin:6px 0}
 .ab .n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ffd23f;color:#2b1d00;font:700 12px/20px 'Chakra Petch',sans-serif;border:2px solid #1d2219}
@@ -298,7 +311,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "2.4", "date": "15 Dec 2026 23:54", "notes": "Smoother battles: auto-quality keeps the frame rate up on slower phones, lighter shadows and terrain on big maps"};
+const BUILD = {"v": "2.5", "date": "16 Dec 2026 10:34", "notes": "Armory overhaul: Command Rank, 14 upgrade lines up to Lv 20, three new special units unlocked by rank"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1464,16 +1477,45 @@ const ICON = {
 const BS = 1.45;
 // ---- economy: credits from every base you hold + a bounty per capture; spent on base upgrades ----
 const ECON = { start: 50, inc: .32, bounty: 16, steal: 1.6, lv: [0, 0, 60, 120], train: { inf: 30, tank: 70, air: 90 }, gun: [0, 70, 100], flak: 50, shield: 80, art: 110, bar: 120, dome: 160 };
-const RESERVE = {   // special units bought in the Armory between missions
-  cmd: { name: 'Commandos', unit: 'inf', n: 20, mult: 1.6, spd: 1.4, cost: 90, say: 'Commandos moving out', desc: '20 elite rifles · 40% faster · hit 60% harder' },
-  siege: { name: 'Siege Column', unit: 'tank', n: 24, mult: 2, spd: 1, cost: 150, say: 'Siege column rolling', desc: '6 heavy tanks · double damage to bases' },
-  wing: { name: 'Gunship Wing', unit: 'air', n: 15, mult: 1.3, spd: 1.2, cost: 180, say: 'Gunship wing airborne', desc: '15 gunships · fly over towers and water' },
+const RESERVE = {   // special units bought in the Armory between missions; higher ranks unlock heavier formations
+  cmd: { name: 'Commandos', unit: 'inf', n: 20, mult: 1.6, spd: 1.4, cost: 90, rank: 0, say: 'Commandos moving out', desc: '20 elite rifles · 40% faster · hit 60% harder' },
+  siege: { name: 'Siege Column', unit: 'tank', n: 24, mult: 2, spd: 1, cost: 150, rank: 0, say: 'Siege column rolling', desc: '6 heavy tanks · double damage to bases' },
+  wing: { name: 'Gunship Wing', unit: 'air', n: 15, mult: 1.3, spd: 1.2, cost: 180, rank: 0, say: 'Gunship wing airborne', desc: '15 gunships · fly over towers and water' },
+  legion: { name: 'Shock Legion', unit: 'inf', n: 45, mult: 1.5, spd: 1.25, cost: 240, rank: 3, say: 'Shock legion advancing', desc: '45 shock troops · 50% harder hitting' },
+  spear: { name: 'Armored Spearhead', unit: 'tank', n: 40, mult: 2.4, spd: 1.1, cost: 340, rank: 5, say: 'Spearhead breaking through', desc: '10 assault tanks · 2.4× damage to bases' },
+  carrier: { name: 'Strike Carrier', unit: 'air', n: 32, mult: 1.7, spd: 1.3, cost: 420, rank: 7, say: 'Carrier group launching', desc: '32 strike craft · ignore terrain, 70% harder' },
 };
-const PERKS = {
-  train: { name: 'Training', desc: '+10% troop production per level' }, fire: { name: 'Firepower', desc: '+10% damage to bases per level' },
-  move: { name: 'Logistics', desc: '+8% march speed per level' }, chest: { name: 'War Chest', desc: '+$40 starting credits per level' },
+// ---- Armory: Command Rank grows with campaign stars; each rank raises upgrade caps and unlocks new lines ----
+const RANKS = ['Recruit', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Major', 'Colonel', 'Brigadier', 'General', 'Field Marshal'];
+const RANK_STARS = [0, 4, 9, 15, 22, 30, 39, 48, 58, 68];
+const ARM = {
+  troops: { name: 'Troops', items: {
+    train: { name: 'Training', per: 6, fx: '% troop production', base: 90, rank: 0, max: 20 },
+    fire: { name: 'Firepower', per: 6, fx: '% damage to bases', base: 90, rank: 0, max: 20 },
+    move: { name: 'Logistics', per: 4, fx: '% march speed', base: 80, rank: 0, max: 20 },
+    recruit: { name: 'Barracks', per: 4, fx: '% troop capacity', base: 120, rank: 2, max: 20 },
+  } },
+  bases: { name: 'Bases', items: {
+    chest: { name: 'War Chest', per: 25, fx: ' starting credits', pre: '+$', base: 70, rank: 0, max: 20 },
+    income: { name: 'Treasury', per: 5, fx: '% credit income', base: 110, rank: 1, max: 20 },
+    fort: { name: 'Fortification', per: 5, fx: '% base armour', base: 120, rank: 2, max: 20 },
+    eng: { name: 'Engineering', per: 3, fx: '% base upgrade cost', neg: 1, base: 140, rank: 4, max: 15 },
+    plunder: { name: 'Plunder', per: 8, fx: '% capture bounty', base: 130, rank: 5, max: 20 },
+  } },
+  command: { name: 'Command', items: {
+    hero: { name: 'Hero Corps', per: 4, fx: '% hero cooldown, +2 hero troops/lv', neg: 1, base: 130, rank: 1, max: 15 },
+    depot: { name: 'Supply Depot', per: 1, fx: ' slots per special unit', pre: '+', base: 160, rank: 2, max: 7 },
+    air: { name: 'Air Command', per: 4, fx: '% Bomb & Drop cooldown', neg: 1, base: 140, rank: 3, max: 15 },
+    elite: { name: 'Elite Training', per: 6, fx: '% special-unit size & power', base: 170, rank: 5, max: 20 },
+    lance: { name: 'Orbital Uplink', per: 4, fx: '% Laser charge time', neg: 1, base: 200, rank: 6, max: 15 },
+  } },
 };
-const PERK_COST = [120, 220, 360, 540, 800];
+const ARM_ALL = Object.assign({}, ...Object.values(ARM).map(b => b.items));
+const starTotal = P => (P.stars || []).reduce((a, b) => a + (b || 0), 0);
+const rankOf = P => { const s = starTotal(P); let r = 0; while (r < 9 && s >= RANK_STARS[r + 1]) r++; return r; };
+const armCap = (it, r) => r < it.rank ? 0 : Math.min(it.max, 3 + 2 * (r - it.rank));
+const armCost = (it, lv) => Math.round(it.base * Math.pow(1.17, lv) / 10) * 10;
+const resCap = P => 3 + ((P.perk || {}).depot || 0);
 const UPG = { lvProd: .35, lvCap: .25, lvDef: .12, shield: 1.3, gunRange: 1.75, gunRof: [0, 1.2, 2.1] };
 const DEMO = { name: 'Demo', seed: 777, n: 22, enemies: [2, 3, 4], pool: { barracks: 2, tower: 1, factory: 1, refinery: .6, airfield: 1, obelisk: .8 }, feature: null, garr: 10, ai: { think: 1.6, aggr: .5, prod: 1.15 } };
 class Game {
@@ -1498,9 +1540,10 @@ class Game {
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
     this.squads = []; this.party = []; this.flights = []; this.strikes = []; this.shells = []; this.seenHero = {}; this.time = 0; this.over = false; this.sid = 0; this.heat = 0; this.checkT = 0;
-    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); this.cash = [0, ECON.start + 40 * (pk.chest || 0), ECON.start, ECON.start, ECON.start]; this.res = demo ? {} : { ...(this.resSrc || {}) };
+    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); this.cash = [0, ECON.start + 25 * (pk.chest || 0), ECON.start, ECON.start, ECON.start]; this.res = demo ? {} : { ...(this.resSrc || {}) };
     const un = st.unlock || [];
     this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 } };
+    { const A = this.ab, f = k => 1 - .04 * this.pk(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
     this.ai = (demo ? this.facs : st.enemies).map(f => ({ f, t: 2.5 + Math.random() * 2.5, lance: 0, hero: 20 + Math.random() * 30 }));
     this.firstSend = false; this.underT = 0;
     this.V.fitCamera(this.map);
@@ -1529,13 +1572,15 @@ class Game {
     b.lbl.style.background = f.css;
   }
   avail(b) { return b.count - b.queue.reduce((s, q) => s + q.left, 0); }
-  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + .1 * (this.perk.train || 0) : 1); }
-  capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)); }
-  defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1); }
+  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + .06 * (this.perk.train || 0) : 1); }
+  pk(k) { return this.perk[k] || 0; }
+  capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)) * (b.owner === 1 ? 1 + .04 * this.pk('recruit') : 1); }
+  defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1) * (b.owner === 1 ? 1 + .05 * this.pk('fort') : 1); }
   unitOf(b) { return b.unitT || b.def.unit; }
-  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)); }
+  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.owner === 1 ? 1 + .05 * this.pk('income') : 1); }
   // price of an upgrade, or 0 when it is not available on this base right now
-  price(b, kind, arg) {
+  price(b, kind, arg) { const v = this.price0(b, kind, arg); return b.owner === 1 && v ? Math.round(v * (1 - .03 * this.pk('eng'))) : v; }
+  price0(b, kind, arg) {
     if (kind === 'lv') return b.lv < 3 ? ECON.lv[b.lv + 1] : 0;
     if (kind === 'train') return this.unitOf(b) === arg ? 0 : ECON.train[arg];
     if (kind === 'gun') return b.gun < 2 ? ECON.gun[b.gun + 1] : 0;
@@ -1613,7 +1658,7 @@ class Game {
   }
   spawnHero(owner, to) {
     const src = this.bases.filter(b => b.owner === owner && b !== to).sort((a, b) => Math.hypot(a.x - to.x, a.z - to.z) - Math.hypot(b.x - to.x, b.z - to.z))[0]; if (!src) return null;
-    const s = this.spawnSquad(src, to, 25, 'hero'); s.lat = 0; s.delay = 1.05; s.drop = 0; s.hero = buildHero(owner); s.hero.rotation.order = 'YXZ'; s.hero.rotation.y = s.yaw; s.hero.position.set(s.x, src.y + 5, s.z); this.root.add(s.hero);
+    const s = this.spawnSquad(src, to, 25 + (owner === 1 ? 2 * this.pk('hero') : 0), 'hero'); s.lat = 0; s.delay = 1.05; s.drop = 0; s.hero = buildHero(owner); s.hero.rotation.order = 'YXZ'; s.hero.rotation.y = s.yaw; s.hero.position.set(s.x, src.y + 5, s.z); this.root.add(s.hero);
     s.firstSeen = !this.seenHero[owner]; if (!this.demo) this.emit('banner', owner); this.seenHero[owner] = true;
     this.fx.ring(src.x, src.y + .15, src.z, FAC[owner].hex, .3, 1.4, .7);
     if (!this.demo) { if (owner === 1) { AUD.say(`${HERO[1]} deployed`, 'hd'); this.emit('msg', `${HERO[1]} rolling out`, 'good'); } else { AUD.sfxPlay('alarm'); AUD.say(`Warning. Enemy hero ${HERO[owner]} sighted`, 'eh'); this.emit('msg', `Enemy hero sighted: ${HERO[owner]}`, 'bad'); } }
@@ -1658,7 +1703,7 @@ class Game {
       s.charge = s.unit === 'inf' && d < 1.05;
       s.ux = dx / d; s.uz = dz / d; s.yaw = Math.atan2(s.ux, s.uz);
       const sp = s.U.speed * (s.U.air ? 1 : (T.heightAt(s.x, s.z) < 0 ? .8 : 1));
-      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? 1 + .08 * (this.perk.move || 0) : 1); s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
+      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? 1 + .04 * (this.perk.move || 0) : 1); s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
     }
     // head-on clashes
     for (let i = 0; i < S.length; i++) { const a = S[i]; if (a.n <= 0) continue;
@@ -1727,7 +1772,7 @@ class Game {
     const b = s.to; s.done = true;
     if (b.owner === s.owner) { b.count += s.n; this.fx.dust(b.x, b.y + .1, b.z); }
     else {
-      const eff = s.n * s.U.siege * (s.mult || 1) * (s.owner === 1 ? 1 + .1 * (this.perk.fire || 0) : 1) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
+      const eff = s.n * s.U.siege * (s.mult || 1) * (s.owner === 1 ? 1 + .06 * (this.perk.fire || 0) : 1) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
       this.fx.sparks(b.x + (Math.random() - .5) * .3, b.y + .3, b.z + (Math.random() - .5) * .3, 0xffc070, 4); AUD.sfxPlay('hit', .5);
       if (b.owner === 1 && !this.demo && this.underT <= 0) { this.underT = 14; this.emit('msg', 'Our base is under attack', 'bad'); AUD.say('Our base is under attack', 'ua'); }
       if (b.count < 0) { b.count = -b.count * this.defOf(b) / s.U.siege; this.capture(b, s.owner); }
@@ -1737,7 +1782,7 @@ class Game {
   capture(b, owner) {
     const prev = b.owner; b.owner = owner; b.queue.length = 0; b.stun = 0; this.paint(b); this.terrain.setOwner(b.i, owner);
     b.gun = 0; b.flak = false; b.shield = false; b.art = b.bar = b.dome = false; this.addons(b); if (b.add.tur) this.paintParts(b.add.tur, owner);
-    if (!this.demo && owner > 0) { const bounty = Math.round(b.def.value * ECON.bounty * (prev > 0 ? ECON.steal : 1) * (1 + .3 * (b.lv - 1))); this.cash[owner] += bounty; if (owner === 1) this.emit('cash', b, bounty); }
+    if (!this.demo && owner > 0) { const bounty = Math.round(b.def.value * ECON.bounty * (prev > 0 ? ECON.steal : 1) * (1 + .3 * (b.lv - 1)) * (owner === 1 ? 1 + .08 * this.pk('plunder') : 1)); this.cash[owner] += bounty; if (owner === 1) this.emit('cash', b, bounty); }
     this.fx.ring(b.x, b.y + .15, b.z, FAC[owner].hex, .3, 1.8, .8); this.fx.ring(b.x, b.y + .15, b.z, 0xffffff, .2, 1.1, .5, .6);
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; this.fx.add.emit(b.x, b.y + .3, b.z, { vx: Math.cos(a) * 2, vy: 1.5, vz: Math.sin(a) * 2, grav: -5, life: .7, s0: .1, s1: .05, r: 1, g: 1, b: .8, drag: 2 }); }
     b.lbl.animate && b.lbl.animate([{ scale: 1.35 }, { scale: 1 }], { duration: 220, easing: 'ease-out' });   // no forced reflow
@@ -1872,7 +1917,7 @@ class Game {
     if (!(this.res[k] > 0) || !b) return false;
     const mine = this.bases.filter(x => x.owner === 1); if (!mine.length) return false;
     const src = mine.filter(x => x !== b).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0] || mine[0];
-    const R = RESERVE[k], sq = this.spawnSquad(src, b, R.n, R.unit); sq.mult = R.mult; sq.spd = R.spd; sq.elite = k;
+    const R = RESERVE[k], el = 1 + .06 * this.pk('elite'), sq = this.spawnSquad(src, b, Math.round(R.n * el), R.unit); sq.mult = R.mult * el; sq.spd = R.spd; sq.elite = k;
     this.res[k]--; this.emit('reserve', k); this.fx.ring(src.x, src.y + .2, src.z, 0xffd23f, .3, 1.6, .7); AUD.sfxPlay('ready'); AUD.say(R.say, 'res' + k);
     return true;
   }
@@ -2223,7 +2268,8 @@ class UI {
     this.V = V; this.G = G; this.prog = store.get('progress', { unlocked: 1, stars: [] }); this.paused = false;
     const P0 = this.prog; if (P0.funds == null) P0.funds = 300;
     // repair saves made when the campaign was capped at 10 ops: every cleared op opens the next one
-    const won = P0.stars.reduce((m, s, i) => s > 0 ? i : m, -1); if (won >= 0) P0.unlocked = Math.max(P0.unlocked, Math.min(STAGES.length, won + 2)); store.set('progress', P0); P0.perk = P0.perk || {}; P0.res = P0.res || {};   // starter funds so the Armory can be tried at once
+    const won = P0.stars.reduce((m, s, i) => s > 0 ? i : m, -1); if (won >= 0) P0.unlocked = Math.max(P0.unlocked, Math.min(STAGES.length, won + 2)); store.set('progress', P0); P0.perk = P0.perk || {}; P0.res = P0.res || {};
+    if (!P0.armV) { const k = P0.perk, m = { train: 10 / 6, fire: 10 / 6, move: 2, chest: 1.6 }; for (const x in m) if (k[x]) k[x] = Math.round(k[x] * m[x]); P0.armV = 2; P0.rank = rankOf(P0); store.set('progress', P0); }   // starter funds so the Armory can be tried at once
     const tap = (id, fn) => $(id).addEventListener('click', e => { AUD.init(); AUD.sfxPlay('click'); fn(e); });
     tap('#btnPlay', () => this.campaign()); tap('#btnManual', () => this.manual()); tap('#btnSettings', () => this.settings());
     tap('#campBack', () => this.title()); tap('#btnPause', () => this.pause());
@@ -2274,7 +2320,7 @@ class UI {
     this.closeModal(); this.hide('#scrTitle', '#hud'); this.show('#scrCamp');
     const P = this.prog, total = P.stars.reduce((a, b) => a + (b || 0), 0);
     $('#starTotal').innerHTML = `${STAR(1)} ${total}/${STAGES.length * 3}`;
-    $('#fundsTag').textContent = `$${P.funds} war funds`;
+    $('#fundsTag').textContent = `${RANKS[rankOf(P)]} · $${P.funds}`;
     const next = Math.min(P.unlocked, STAGES.length) - 1;
     const act = (n, t, d) => `<div class="act"><span>ACT ${n}</span><b>${t}</b><em>${d}</em></div>`;
     $('#ops').innerHTML = STAGES.map((s, i) => {
@@ -2321,7 +2367,7 @@ class UI {
   buildAbil() {
     const g = this.G, defs = [['hero', 'Hero', 'Drop a hero tank'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base']];
     $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}" data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_1', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
-    const RES = [['cmd', 'u_inf'], ['siege', 'u_tank'], ['wing', 'u_air']].filter(([k]) => g.res[k] > 0);
+    const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
     $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
@@ -2440,26 +2486,47 @@ class UI {
   }
   // ---- Armory lobby: permanent troop upgrades + special units, paid with war funds earned in missions ----
   armory() {
-    const P = this.prog, coin = '<span class="coin">$</span>';
-    const pip = n => `<div class="pips">${[0, 1, 2, 3, 4].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</div>`;
-    this.modal(`<div class="arm"><div class="tag">Between missions</div><h2>Armory</h2><div class="funds">${coin}${P.funds} <small style="font:600 12px 'Chakra Petch';color:#7a7768">war funds · earned from every mission (unspent battle credits count half)</small></div>
-      <div class="sec">Troop upgrades · permanent</div>
-      ${Object.entries(PERKS).map(([k, d]) => { const lv = P.perk[k] || 0, c = PERK_COST[lv]; return `<div class="it"><div class="tx"><b>${d.name} ${lv ? 'Lv ' + lv : ''}</b><span>${d.desc}</span>${pip(lv)}</div><button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${c ? '$' + c : 'MAX'}</button></div>`; }).join('')}
-      <div class="sec">Special units · one use each, max 3 · deploy from the battle bar</div>
-      ${Object.entries(RESERVE).map(([k, d]) => { const n = P.res[k] || 0; return `<div class="it">${codexImg({ cmd: 'u_inf', siege: 'u_tank', wing: 'u_air' }[k])}<div class="tx"><b>${d.name}</b><span>${d.desc}</span></div><div class="cnt">×${n}</div><button class="buy" data-r="${k}" ${n >= 3 || d.cost > P.funds ? 'disabled' : ''}>${n >= 3 ? 'FULL' : '$' + d.cost}</button></div>`; }).join('')}
+    const P = this.prog, coin = '<span class="coin">$</span>', r = rankOf(P), st = starTotal(P), tab = this.armTab || 'troops';
+    const nx = r < 9 ? RANK_STARS[r + 1] : 0, lo = RANK_STARS[r], pct = r < 9 ? Math.round((st - lo) / (nx - lo) * 100) : 100;
+    const fmt = (it, lv) => it.pre ? `${it.pre}${it.per * lv}` : `${it.neg ? '−' : '+'}${it.per * lv}`;
+    const bar = (lv, cap, max) => `<div class="lvbar">${Array.from({ length: max }, (_, k) => `<i class="${k < lv ? 'on' : k < cap ? 'op' : 'lk'}"></i>`).join('')}</div>`;
+    const unlocksAt = q => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === q) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === q) l.push(RESERVE[k].name); return l; };
+    const nextU = r < 9 ? unlocksAt(r + 1) : [];
+    const row = ([k, it]) => {
+      const lv = P.perk[k] || 0, cap = armCap(it, r);
+      if (!cap) return `<div class="it lock"><div class="tx"><b>${it.name}</b><span>${fmt(it, 1)}${it.fx} per level</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${RANKS[it.rank]}</small></div></div>`;
+      const c = lv < cap ? armCost(it, lv) : 0, maxed = lv >= it.max;
+      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} per level`}${c ? ` → ${fmt(it, lv + 1)}` : ''}</span>${bar(lv, cap, it.max)}</div>
+        <button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${maxed ? 'MAX' : c ? '$' + c : `🔒 Rank ${it.rank + Math.ceil((lv - 2) / 2) + 1}`}</button></div>`;
+    };
+    const units = () => { const cap = resCap(P), el = P.perk.elite || 0; return `<div class="sec">One use each · up to ${cap} of each · deploy from the battle bar</div>` + Object.entries(RESERVE).map(([k, d]) => {
+      const n = P.res[k] || 0, img = codexImg({ inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[d.unit]);
+      if (r < d.rank) return `<div class="it lock">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}</span></div><div class="need">🔒 Rank ${d.rank + 1}<small>${RANKS[d.rank]}</small></div></div>`;
+      return `<div class="it">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}${el ? ` · <strong>+${6 * el}% elite</strong>` : ''}</span></div><div class="cnt">×${n}</div><button class="buy" data-r="${k}" ${n >= cap || d.cost > P.funds ? 'disabled' : ''}>${n >= cap ? 'FULL' : '$' + d.cost}</button></div>`; }).join(''); };
+    const tabs = [...Object.entries(ARM).map(([k, b]) => [k, b.name]), ['units', 'Units']];
+    const spent = Object.entries(P.perk).reduce((a, [k, v]) => a + (ARM_ALL[k] ? v : 0), 0);
+    this.modal(`<div class="arm"><div class="tag">Between missions</div><h2>Armory</h2>
+      <div class="rank"><div class="rk">${r + 1}</div><div class="rt"><b>${RANKS[r]}</b><small>${r < 9 ? `★ ${st}/${nx} to ${RANKS[r + 1]}` : `★ ${st} · highest rank`} · ${spent} upgrades bought</small><div class="rbar"><i style="width:${pct}%"></i></div></div></div>
+      ${nextU.length ? `<div class="nextu">Next rank unlocks: <b>${nextU.join(' · ')}</b> and raises every cap by 2</div>` : r < 9 ? `<div class="nextu">Next rank raises every upgrade cap by 2</div>` : ''}
+      <div class="funds">${coin}${P.funds} <small>war funds · win missions, earn more on later ops</small></div>
+      <div class="atabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="alist">${tab === 'units' ? units() : Object.entries(ARM[tab].items).map(row).join('')}</div>
       <div class="row"><button class="btn go" id="armDone">Done</button></div></div>`);
+    const redraw = () => { const sc = $('#panel').scrollTop; this.armory(); $('#panel').scrollTop = sc; $('#fundsTag').textContent = `${RANKS[rankOf(P)]} · $${P.funds}`; };
+    $('#panel').querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => { AUD.sfxPlay('click'); this.armTab = b.dataset.t; redraw(); }));
     $('#panel').querySelectorAll('.buy').forEach(b => b.addEventListener('click', () => {
       const pk = b.dataset.p, rk = b.dataset.r; let c = 0;
-      if (pk) { c = PERK_COST[P.perk[pk] || 0]; if (!c || c > P.funds) return; P.perk[pk] = (P.perk[pk] || 0) + 1; }
-      if (rk) { c = RESERVE[rk].cost; if ((P.res[rk] || 0) >= 3 || c > P.funds) return; P.res[rk] = (P.res[rk] || 0) + 1; }
-      P.funds -= c; store.set('progress', P); AUD.sfxPlay('ready'); const sc = $('#panel').scrollTop; this.armory(); $('#panel').scrollTop = sc; $('#fundsTag').textContent = `$${P.funds} war funds`;
+      if (pk) { const it = ARM_ALL[pk], lv = P.perk[pk] || 0; if (lv >= armCap(it, r)) return; c = armCost(it, lv); if (c > P.funds) return; P.perk[pk] = lv + 1; }
+      if (rk) { c = RESERVE[rk].cost; if (r < RESERVE[rk].rank || (P.res[rk] || 0) >= resCap(P) || c > P.funds) return; P.res[rk] = (P.res[rk] || 0) + 1; }
+      P.funds -= c; store.set('progress', P); AUD.sfxPlay('ready'); redraw();
     }));
     $('#armDone').onclick = () => { AUD.sfxPlay('click'); this.closeModal(); };
   }
   result(win, stars, st) {
     const i = this.G.si, P = this.prog;
     if (win) { P.stars[i] = Math.max(P.stars[i] || 0, stars); P.unlocked = Math.max(P.unlocked, Math.min(STAGES.length, i + 2)); store.set('progress', P); }
-    const earn = Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30); P.funds = (P.funds || 0) + earn; store.set('progress', P);
+    const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * i)); P.funds = (P.funds || 0) + earn;
+    const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P); if (rankUp) setTimeout(() => { AUD.sfxPlay('ready'); AUD.say(`Promoted to ${RANKS[rk]}`, 'rank'); }, 1600);
     const t = Math.floor(st.time), last = i === STAGES.length - 1;
     this.modal(`<div class="res"><div class="tag" style="text-align:center">Operation ${i + 1} · ${STAGES[i].name}</div>
       <h2 style="color:${win ? '#2f9a25' : '#cf2b35'}">${win ? (last ? 'WAR WON' : 'VICTORY') : 'DEFEAT'}</h2>
@@ -2467,7 +2534,8 @@ class UI {
       ${!win ? `<div class="brief">${por(FAC[STAGES[i].enemies[0]].key)}<div class="quote">“${['Predictable.', 'Your flag burns well, Commander.', 'Another day, another island.'][i % 3]}”<em>${FAC[STAGES[i].enemies[0]].cmd}</em></div></div>` : last ? `<div class="brief">${por('vanguard')}<div class="quote">“Every island is ours. Outstanding work, Commander. The war is over.”<em>${FAC[1].cmd}</em></div></div>` : ''}
       <div class="stats"><div><b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><span>Time (par ${Math.floor(STAGES[i].par / 60)}:${String(STAGES[i].par % 60).padStart(2, '0')})</span></div><div><b>${st.captured}</b><span>Bases captured</span></div><div><b>${st.sent}</b><span>Troops deployed</span></div></div>
       <div class="earn"><span class="coin" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:inline-grid;place-items:center;color:#7a4b00;font:700 12px 'Chakra Petch'">$</span>+${earn} war funds <small style="font:600 12px 'Chakra Petch';color:#7a7768">(total ${P.funds})</small></div>
-      <button class="armory-btn" id="rArm" style="width:100%;margin:6px 0 8px"><span class="coin">$</span><b>ARMORY</b><small>Upgrades · special units</small></button>
+      ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>PROMOTED · ${RANKS[rk]}</b><small>Upgrade caps +2${(() => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === rk) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === rk) l.push(RESERVE[k].name); return l.length ? ' · new: ' + l.join(', ') : ''; })()}</small></div></div>` : ''}
+      <button class="armory-btn" id="rArm" style="width:100%;margin:6px 0 8px"><span class="coin">$</span><b>ARMORY</b><small>${RANKS[rk]} · upgrades · units</small></button>
       <div class="row">${win && !last ? `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rNext">Next op</button>` : `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rRetry">${win ? 'Replay' : 'Retry'}</button>`}</div></div>`);
     $('#rMap').onclick = () => { AUD.sfxPlay('click'); this.V.active = false; this.hide('#hud'); this.G.load(0, true); this.V.idle = true; AUD.setMode('menu'); this.campaign(); };
     $('#rArm').onclick = () => { AUD.sfxPlay('click'); $('#rMap').onclick(); this.armory(); };
