@@ -353,10 +353,11 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.1", "date": "16 Dec 2026 22:15", "notes": "Conquest world war map, fog of war, and warlord superweapons when you capture an enemy HQ"};
+const BUILD = {"v": "3.2", "date": "17 Dec 2026 00:07", "notes": "Sharper troops and heroes: reflections, rim light, panel detail, new hardware, hero auras and banners"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -858,6 +859,27 @@ const AUD = new WarAudio();
 
 // ---------- Signature geometry kit: lathe profiles, bevelled extrusions, tube sweeps, faceted buffers ----------
 const MAT = {};
+// ---------- Unit & hero surface quality: reflections, rim light, panel lines, wear and depth shading (one shared shader hook) ----------
+const UNIT_ENV = { tex: null };
+function enhanceMat(m, o = {}) {
+  if (!m || m.userData.enh || !m.isMeshStandardMaterial) return m; m.userData.enh = true;
+  const rim = o.rim ?? .55, panel = o.panel ?? 0, wear = o.wear ?? .18, sc = o.scale ?? 38;
+  if (UNIT_ENV.tex) { m.envMap = UNIT_ENV.tex; m.envMapIntensity = o.env ?? .55; }
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vOP; float eh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+      float en(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(eh(i),eh(i+vec3(1,0,0)),f.x),mix(eh(i+vec3(0,1,0)),eh(i+vec3(1,1,0)),f.x),f.y),mix(mix(eh(i+vec3(0,0,1)),eh(i+vec3(1,0,1)),f.x),mix(eh(i+vec3(0,1,1)),eh(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { float n = en(vOP * ${sc.toFixed(1)}) * .6 + en(vOP * ${(sc * 3.1).toFixed(1)}) * .4;
+        diffuseColor.rgb *= 1. - ${wear.toFixed(2)} * .7 + n * ${wear.toFixed(2)} * .7;
+        ${panel ? `vec3 pl = abs(fract(vOP * ${(panel).toFixed(1)}) - .5); float ln = smoothstep(.47, .5, max(pl.x, max(pl.y, pl.z))); diffuseColor.rgb *= 1. - ln * .38;` : ''}
+        diffuseColor.rgb *= mix(.72, 1.05, smoothstep(-.02, .22, vOP.y + .06)); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 vd = normalize(vViewPosition); float fr = pow(1. - clamp(abs(dot(normalize(normal), vd)), 0., 1.), 2.6); totalEmissiveRadiance += vec3(1., .96, .86) * fr * ${rim.toFixed(2)}; }`);
+  };
+  m.customProgramCacheKey = () => `enh${rim}${panel}${wear}${sc}`; m.needsUpdate = true; return m;
+}
 const BAKE = new Set();
 function initMaterials() {
   const S = (c, r = .85, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
@@ -1096,6 +1118,45 @@ function buildHero(fac) {
   if (fac === 4) for (let i = 0; i < 3; i++) P.legs.push([q0(byName['hip_' + i]), q0(byName['knee_' + i]), i]);
   for (let i = 0; i < 6; i++) if (byName['wheel_' + i]) P.wheels.push(q0(byName['wheel_' + i]));
   mergeStatic(g, P.keep); ink(g); for (const k of P.keep) if (!k.isMesh) ink(k);
+  g.traverse(o => { if (o.isMesh && o.material !== MAT.ink) for (const m of [].concat(o.material)) enhanceMat(m, m === glow ? { rim: 0, wear: 0 } : { rim: .3, panel: 11, wear: .18, env: .45, scale: 26 }); });
+  // hero showpiece: hardware detail on the hull, glowing ground aura, faction banner on a mast, beacon light
+  g.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), R = Math.max(sz.x, sz.z) * .62, col = new THREE.Color(FAC[fac].hex);
+  { const host = P.body || g, hb = new THREE.Box3().setFromObject(host); P.bb0 = hb.clone(); const hs = hb.getSize(new THREE.Vector3()), hc = hb.getCenter(new THREE.Vector3());
+    const steel = enhanceMat(new THREE.MeshStandardMaterial({ color: 0xbfc5cb, metalness: .9, roughness: .28 }), { rim: .3, wear: .15, env: 1.1 }), dark = enhanceMat(new THREE.MeshStandardMaterial({ color: 0x2c302a, metalness: .5, roughness: .5 }), { rim: .25, wear: .3, env: .5 });
+    const lamp = new THREE.MeshStandardMaterial({ color: 0xfff6d0, emissive: 0xffe9a0, emissiveIntensity: 3 }), bone = enhanceMat(new THREE.MeshStandardMaterial({ color: 0xece4cc, roughness: .4 }), { rim: .3, wear: .2 });
+    const at = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); const wp = new THREE.Vector3(x, y, z); host.worldToLocal(wp); m.position.copy(wp); m.rotation.set(rx, ry, rz); m.castShadow = true; host.add(m); return m; };
+    const t = Math.max(hs.x, hs.z) * .06, X0 = hb.min.x, X1 = hb.max.x, Z0 = hb.min.z, Z1 = hb.max.z, Y0 = hb.min.y, Y1 = hb.max.y, ym = hc.y;
+    // side armour plates with rivet rows
+    for (const sx of [-1, 1]) { const x = sx > 0 ? X1 - t * .05 : X0 + t * .05; at(new THREE.BoxGeometry(t * .28, hs.y * .2, hs.z * .5), trim2, x, ym + hs.y * .05, hc.z);
+      const rv = []; for (let i = 0; i < 5; i++) for (const dy of [-1, 1]) { const g2 = new THREE.SphereGeometry(t * .1, 6, 4); g2.translate(0, dy * hs.y * .075, (i - 2) * hs.z * .1); rv.push(g2); }
+      at(mergeGeometries(rv), steel, x + sx * t * .15, ym + hs.y * .05, hc.z); }
+    // searchlights up front, glowing exhaust vents at the back, antenna whips
+    for (const sx of [-1, 1]) { at(new THREE.CylinderGeometry(t * .45, t * .55, t * .7, 12), dark, hc.x + sx * hs.x * .3, Y1 - hs.y * .12, Z1 + t * .1, Math.PI / 2);
+      at(new THREE.CircleGeometry(t * .4, 14), lamp, hc.x + sx * hs.x * .3, Y1 - hs.y * .12, Z1 + t * .47); }
+    for (let i = 0; i < 3; i++) at(new THREE.BoxGeometry(hs.x * .42, t * .22, t * .3), glow, hc.x, ym + (i - 1) * t * .55, Z0 - t * .12);
+    for (const sx of [-1, 1]) { at(new THREE.CylinderGeometry(t * .28, t * .36, t * 1.1, 10), dark, hc.x + sx * hs.x * .34, Y1 + t * .3, Z0 + hs.z * .15); at(new THREE.CylinderGeometry(t * .24, t * .24, t * .08, 10), glow, hc.x + sx * hs.x * .34, Y1 + t * .87, Z0 + hs.z * .15); }
+    at(new THREE.CylinderGeometry(t * .05, t * .07, hs.y * .5, 5), steel, hc.x - hs.x * .2, Y1 + hs.y * .22, Z0 + hs.z * .3); at(new THREE.SphereGeometry(t * .14, 8, 6), glow, hc.x - hs.x * .2, Y1 + hs.y * .48, Z0 + hs.z * .3);
+    // signature hardware per warlord
+    if (fac === 2) for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) at(new THREE.ConeGeometry(t * .35, t * 1.5, 7), bone, hc.x + sx * (hs.x * .42 - i * t * .5), Y1 + t * .55, hc.z + (i - 1) * hs.z * .2, 0, 0, -sx * .45);
+    if (fac === 3) { for (let i = 0; i < 4; i++) at(new THREE.TorusGeometry(t * .75, t * .14, 8, 18), glow, hc.x, Y1 + t * .7, hc.z + (i - 1.5) * hs.z * .2, 0, 0, 0); at(new THREE.BoxGeometry(hs.x * .6, t * .5, hs.z * .35), trim2, hc.x, Y1 + t * .25, hc.z); }
+    if (fac === 4) { const core = at(new THREE.OctahedronGeometry(t * 1.4, 0), glow, hc.x, Y0 - t * 1.6, hc.z); core.scale.set(1, 1.7, 1); P.core = core;
+      const rings = []; for (let i = 0; i < 2; i++) { const rg = at(new THREE.TorusGeometry(Math.max(hs.x, hs.z) * .72, t * .09, 6, 40), glow, hc.x, ym, hc.z, Math.PI / 2 + i * .5, 0, 0); rings.push(rg); } P.rings = rings; }
+    if (fac === 1) for (const sx of [-1, 1]) at(new THREE.CylinderGeometry(t * .04, t * .05, hs.y * .4, 5), steel, hc.x + sx * hs.x * .4, Y1 + hs.y * .18, Z0 + hs.z * .1);
+    P.bannerAt = new THREE.Vector3(hc.x - hs.x * .25, Y1 - hs.y * .2, Z0 + hs.z * .12); P.banHost = host; }
+  const auraM = new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.1), transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide });
+  const aura = new THREE.Group(); aura.position.y = .015;
+  const r1 = new THREE.Mesh(new THREE.RingGeometry(R * .92, R, 48), auraM); r1.rotation.x = -Math.PI / 2; aura.add(r1);
+  const tick = []; for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2; tick.push(new THREE.RingGeometry(R * .74, R * .84, 6, 1, a0, Math.PI / 12)); }
+  const r2 = new THREE.Mesh(mergeGeometries(tick), auraM); r2.rotation.x = -Math.PI / 2; aura.add(r2);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(R * .95, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22, depthWrite: false })); disc.rotation.x = -Math.PI / 2; aura.add(disc);
+  g.add(aura); P.aura = r2; P.auraM = auraM;
+  const mast = new THREE.Group(); { const wp = P.bannerAt.clone(); P.banHost.worldToLocal(wp); mast.position.copy(wp); } P.banHost.add(mast);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.008, .01, sz.y * .55, 6), enhanceMat(new THREE.MeshStandardMaterial({ color: 0xc4cad0, metalness: .9, roughness: .3 }), { rim: .4, wear: .1, env: 1 })); pole.position.y = sz.y * .27; mast.add(pole);
+  const fg = new THREE.PlaneGeometry(sz.y * .32, sz.y * .2, 8, 3); fg.translate(sz.y * .16, 0, 0);
+  const flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: col, roughness: .7, side: THREE.DoubleSide, emissive: col, emissiveIntensity: .15 })); flag.position.y = sz.y * .44; mast.add(flag);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(.018, 10, 8), glow); tip.position.y = sz.y * .56; mast.add(tip);
+  P.flag = flag; P.flag0 = Float32Array.from(fg.attributes.position.array); P.flagW = sz.y * .32;
   g.userData = P; return g;
 }
 const _qa = new THREE.Quaternion(), _ax = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
@@ -1106,7 +1167,24 @@ function localRot(o, axis, a) { o.quaternion.copy(o.userData.q0).multiply(_qa.se
 const FSCALE = { inf: { 1: [1, 1, 1], 2: [1.14, 1.04, 1.12], 3: [1.06, .96, 1.06], 4: [.9, 1.14, .9] }, tank: { 1: [1, 1, 1], 2: [1.12, 1.06, 1.08], 3: [1.1, .94, 1.06], 4: [.94, .96, 1.1] }, air: { 1: [1, 1, 1], 2: [1.08, 1, 1.08], 3: [1.1, .96, 1], 4: [.96, 1, 1.06] } };
 function accDefs() {
   const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), C = (r1, r2, h, n = 8) => new THREE.CylinderGeometry(r1, r2, h, n), O = r => new THREE.OctahedronGeometry(r, 0), T = (R, r) => new THREE.TorusGeometry(R, r, 6, 20), K = (r, h) => new THREE.ConeGeometry(r, h, 6), PI = Math.PI;
-  return [
+  const ALL = [
+    // every army: kit and hardware that reads up close (f = 0 → applied to all four factions)
+    [0, 'inf', 'body', 'dark', B(.174, .022, .166), M4(0, .148, 0)], [0, 'inf', 'body', 'leather', B(.034, .034, .022), M4(.048, .148, .086)], [0, 'inf', 'body', 'leather', B(.034, .034, .022), M4(-.048, .148, .086)],
+    [0, 'inf', 'body', 'dark', B(.013, .13, .008), M4(.036, .215, .08, 0, 0, .32)], [0, 'inf', 'body', 'dark', B(.013, .13, .008), M4(-.036, .215, .08, 0, 0, -.32)],
+    [0, 'inf', 'body', 'dark', B(.12, .016, .016), M4(0, .318, .066)], [0, 'inf', 'body', 'lens', C(.013, .013, .012, 10), M4(.026, .318, .076, PI / 2)], [0, 'inf', 'body', 'lens', C(.013, .013, .012, 10), M4(-.026, .318, .076, PI / 2)],
+    [0, 'inf', 'body', 'tint', B(.006, .016, .016), M4(.087, .238, 0)], [0, 'inf', 'body', 'tint', B(.006, .016, .016), M4(-.087, .238, 0)],
+    [0, 'inf', 'legL', 'dark', B(.034, .028, .062), M4(-.03, .022, .012)], [0, 'inf', 'legR', 'dark', B(.034, .028, .062), M4(.03, .022, .012)],
+    ...[-.13, -.065, 0, .065, .13].flatMap(z => [[0, 'tank', 'gear', 'steel', C(.026, .026, .012, 12), M4(.166, .045, z, 0, 0, PI / 2)], [0, 'tank', 'gear', 'steel', C(.026, .026, .012, 12), M4(-.166, .045, z, 0, 0, PI / 2)]]),
+    [0, 'tank', 'hull', 'lamp', B(.026, .018, .01), M4(.08, .118, .19)], [0, 'tank', 'hull', 'lamp', B(.026, .018, .01), M4(-.08, .118, .19)],
+    [0, 'tank', 'hull', 'dark', B(.17, .012, .034), M4(0, .118, .15)], [0, 'tank', 'hull', 'dark', B(.042, .036, .05), M4(.1, .15, -.135)], [0, 'tank', 'hull', 'steel', B(.03, .012, .06), M4(-.1, .14, -.135)],
+    [0, 'tank', 'turret', 'steel', C(.032, .034, .014, 14), M4(.035, .226, .0)], [0, 'tank', 'turret', 'dark', B(.022, .024, .02), M4(-.035, .228, .035)],
+    ...[-1, 1].flatMap(sd => [0, 1, 2].map(i => [0, 'tank', 'turret', 'dark', C(.008, .008, .03, 6), M4(sd * .078, .165 + i * .012, .06, PI / 2 - .5)])),
+    [0, 'air', 'body', 'canopy', new THREE.SphereGeometry(.06, 14, 10), M4(0, .16, .115, 0, 0, 0, [1, .7, 1.2])],
+    [0, 'air', 'body', 'navr', new THREE.SphereGeometry(.012, 8, 6), M4(-.172, .11, -.02)], [0, 'air', 'body', 'navg', new THREE.SphereGeometry(.012, 8, 6), M4(.172, .11, -.02)],
+    [0, 'air', 'body', 'steel', B(.11, .014, .014), M4(.13, .075, .04, 0, PI / 2)], [0, 'air', 'body', 'steel', B(.11, .014, .014), M4(-.13, .075, .04, 0, PI / 2)],
+    [0, 'air', 'body', 'dark', B(.006, .07, .09), M4(0, .2, -.36)], [0, 'air', 'body', 'steel', C(.03, .03, .02, 12), M4(0, .232, 0)],
+  ];
+  return [...ALL,
     // Vanguard: radio packs and antennas, rotor skids - disciplined regular army
     [1, 'inf', 'body', 'dark', B(.085, .095, .05), M4(0, .2, -.095)], [1, 'inf', 'body', 'dark', C(.004, .004, .16, 4), M4(.03, .31, -.1)],
     [1, 'tank', 'turret', 'dark', C(.005, .005, .2, 4), M4(-.06, .34, -.08)], [1, 'tank', 'hull', 'dark', B(.2, .03, .05), M4(0, .14, -.15)],
@@ -1140,6 +1218,9 @@ class UnitKit {
   constructor(scene) {
     const cap = { inf: 1500, tank: 280, air: 160 };
     const mats = { tint: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .15 }), fixed: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .2 }), glass: MAT.glass, visor: MAT.visor, glow: MAT.visor };
+    mats.tintI = mats.tint.clone(); mats.fixedI = mats.fixed.clone();
+    // soldiers: cloth/kevlar finish (no panel lines); vehicles: painted armour with panel seams
+    enhanceMat(mats.tintI, { rim: .16, wear: .2, env: .18, scale: 55 }); enhanceMat(mats.fixedI, { rim: .15, wear: .2, env: .18, scale: 55 });
     this.U = {};
     for (const [kind, an] of [['inf', 'u_inf'], ['tank', 'u_tank'], ['air', 'u_air']]) {
       const root = ASSET[an]; root.updateMatrixWorld(true); const parts = {};
@@ -1153,7 +1234,7 @@ class UnitKit {
           (groups[cls] ||= []).push(geo);
         });
         const meshes = Object.entries(groups).map(([cls, list]) => {
-          const m = new THREE.InstancedMesh(mergeGeometries(list), cls === 'tint2' ? mats.tint : mats[cls], cap[kind] * (pn === 'rotor' ? 1 : 1));
+          const m = new THREE.InstancedMesh(mergeGeometries(list), kind === 'inf' && (cls === 'tint' || cls === 'tint2' || cls === 'fixed') ? mats[cls === 'fixed' ? 'fixedI' : 'tintI'] : cls === 'tint2' ? mats.tint : mats[cls], cap[kind]);
           m.castShadow = true; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return { m, cls };
         });
         parts[pn] = { off: c.position.clone(), q0: c.quaternion.clone(), meshes };
@@ -1161,12 +1242,21 @@ class UnitKit {
       this.U[kind] = parts;
     }
     // faction add-ons: one instanced mesh per (faction, kind, part, material); placed with the part's own transform
-    const am = { dark: new THREE.MeshStandardMaterial({ color: 0x33372f, roughness: .7, metalness: .3 }), bone: new THREE.MeshStandardMaterial({ color: 0xe9e1c8, roughness: .5 }), sand: new THREE.MeshStandardMaterial({ color: 0xd4b27a, roughness: .85 }), leather: new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: .8 }) };
+    const am = { dark: new THREE.MeshStandardMaterial({ color: 0x2e322b, roughness: .55, metalness: .45 }), bone: new THREE.MeshStandardMaterial({ color: 0xe9e1c8, roughness: .45 }), sand: new THREE.MeshStandardMaterial({ color: 0xd4b27a, roughness: .85 }), leather: new THREE.MeshStandardMaterial({ color: 0x7a4f27, roughness: .75 }),
+      steel: new THREE.MeshStandardMaterial({ color: 0xc4cad0, roughness: .28, metalness: .9 }), lens: new THREE.MeshStandardMaterial({ color: 0x0d1a22, roughness: .1, metalness: .6, emissive: 0x3fd0ff, emissiveIntensity: .55 }),
+      lamp: new THREE.MeshStandardMaterial({ color: 0xfff2c0, emissive: 0xffe08a, emissiveIntensity: 2.4 }), navr: new THREE.MeshStandardMaterial({ color: 0xff3030, emissive: 0xff2020, emissiveIntensity: 2.5 }), navg: new THREE.MeshStandardMaterial({ color: 0x30ff60, emissive: 0x20ff50, emissiveIntensity: 2.5 }),
+      canopy: new THREE.MeshStandardMaterial({ color: 0x5fb8d8, roughness: .04, metalness: .3, transparent: true, opacity: .78, emissive: 0x0e3448, emissiveIntensity: .6 }) };
+    am.det = enhanceMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .55 }), { rim: .18, wear: .22, env: .7 });
+    enhanceMat(mats.tint, { rim: .16, panel: 13, wear: .16, env: .28 }); enhanceMat(mats.fixed, { rim: .15, panel: 13, wear: .18, env: .3 });
+    for (const k of ['dark', 'bone', 'sand', 'leather', 'steel']) enhanceMat(am[k], { rim: .22, wear: .25, env: k === 'steel' ? 1 : .45 }); enhanceMat(am.canopy, { rim: .9, wear: 0, env: 1.4 });
     const gm = f => new THREE.MeshStandardMaterial({ color: FAC[f].hex, emissive: FAC[f].hex, emissiveIntensity: 1.6, roughness: .3 });
-    const grp = {}; for (const [f, kind, pn0, mcls, geo, mtx] of accDefs()) { const pn = kind === 'air' && pn0 === 'body' ? Object.keys(this.U.air).find(k => k.startsWith('body')) : pn0; const P = this.U[kind][pn]; if (!P) continue;
-      const g = clean(geo); g.applyMatrix4(new THREE.Matrix4().makeTranslation(-P.off.x, -P.off.y, -P.off.z).multiply(mtx)); const key = `${f}|${kind}|${pn}|${mcls}`; (grp[key] ||= []).push(g); }
-    this.A = {}; for (const key in grp) { const [f, kind, pn, mcls] = key.split('|'); const m = new THREE.InstancedMesh(mergeGeometries(grp[key]), mcls === 'glow' ? gm(+f) : mcls === 'tint' ? mats.tint : am[mcls], cap[kind]);
-      m.castShadow = mcls !== 'glow'; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); ((this.A[`${f}|${kind}|${pn}`]) ||= []).push({ m, cls: mcls === 'tint' ? 'tint' : 'fixed' }); }
+    this.gmc = {}; const grp = {}; for (const [f, kind, pn0, mcls, geo, mtx] of accDefs()) { const pn = kind === 'air' && pn0 === 'body' ? Object.keys(this.U.air).find(k => k.startsWith('body')) : pn0; const P = this.U[kind][pn]; if (!P) continue;
+      const g = clean(geo); g.applyMatrix4(new THREE.Matrix4().makeTranslation(-P.off.x, -P.off.y, -P.off.z).multiply(mtx));
+      // plain hardware (metal, cloth, leather, bone, sand) is baked into one vertex-coloured material: one draw per part
+      const det = ['dark', 'steel', 'leather', 'bone', 'sand'].includes(mcls); if (det) { const c = am[mcls].color, n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
+      const key = `${f}|${kind}|${pn}|${det ? 'det' : mcls}`; (grp[key] ||= []).push(g); }
+    this.A = {}; for (const key in grp) { const [f, kind, pn, mcls] = key.split('|'); const m = new THREE.InstancedMesh(mergeGeometries(grp[key]), mcls === 'glow' ? (this.gmc[f] ||= gm(+f)) : mcls === 'tint' ? mats.tint : am[mcls], cap[kind]); m.userData.acc = 1;
+      m.castShadow = mcls === 'det' && kind === 'tank' && pn === 'hull'; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); ((this.A[`${f}|${kind}|${pn}`]) ||= []).push({ m, cls: mcls === 'tint' ? 'tint' : 'fixed' }); }
     this.fac = 1; this.fsv = [1, 1, 1];
     this.S = 1.4; this.M = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.v = new THREE.Vector3(); this.sv = new THREE.Vector3(1.4, 1.4, 1.4); this.one = new THREE.Vector3(1, 1, 1);
     this.col = new THREE.Color(); this.col2 = new THREE.Color(); this.qa = new THREE.Quaternion();
@@ -1178,7 +1268,7 @@ class UnitKit {
     this.qa.copy(P.q0); if (zang) this.qa.multiply(_qa.setFromAxisAngle(_ax.z, zang)); if (axis) this.qa.multiply(_qa.setFromAxisAngle(_ax[axis], ang));
     this.L.compose(P.off, this.qa, this.one); this.R.multiplyMatrices(this.M, this.L);
     for (const { m, cls } of P.meshes) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color); else if (cls === 'tint2') m.setColorAt(i, color2); }
-    const A = this.A[`${this.fac}|${kind}|${name}`]; if (A) for (const { m, cls } of A) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color2); }
+    for (const A of [this.A[`0|${kind}|${name}`], this.A[`${this.fac}|${kind}|${name}`]]) if (A) for (const { m, cls } of A) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color2); }
   }
   showAll() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.visible = true; for (const k in this.A) for (const { m } of this.A[k]) m.visible = true; }
   setFac(kind, fac) { this.fac = fac; this.fsv = FSCALE[kind][fac] || FSCALE[kind][1]; }
@@ -2319,6 +2409,9 @@ class Game {
         if (s.owner === 2) { for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', Math.sin(o) * .45); localRot(kn, 'x', -Math.max(0, Math.sin(o + 1)) * .5); } P.body.position.y = P.bodyY + Math.abs(Math.cos(ph)) * .03; if (Math.random() < dt * 14) this.fx.add.emit(s.x + Math.sin(s.yaw) * .6, h + .62, s.z + Math.cos(s.yaw) * .6, { vx: Math.sin(s.yaw) * 1.4, vz: Math.cos(s.yaw) * 1.4, vy: .3, life: .35, s0: .1, s1: .28, r: 1, g: .45, b: .1, drag: 2 }); }
         else if (s.owner === 4) { P.legs.forEach(([hip, kn, i]) => { localRot(hip, 'z', Math.sin(ph * .8 + i * 2.1) * .18); localRot(kn, 'z', -Math.sin(ph * .8 + i * 2.1) * .12); }); P.body.position.y = P.bodyY + Math.sin(time * 2) * .04; localRot(P.body, 'y', time); }
         else { s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
+        if (P.aura) { P.aura.rotation.z = time * .9; P.auraM.opacity = .65 + .2 * Math.sin(time * 3); }
+        if (P.core) { P.core.rotation.y = time * 2; P.core.position.y += Math.sin(time * 3) * .0006; } if (P.rings) P.rings.forEach((r, i) => r.rotation.z = time * (i ? -1.4 : 1.1));
+        if (P.flag) { const A = P.flag.geometry.attributes.position, b0 = P.flag0, w = P.flagW; for (let i = 0; i < A.count; i++) { const x = b0[i * 3], u = x / w; A.array[i * 3 + 2] = Math.sin(time * 7 + u * 6) * u * w * .22; A.array[i * 3 + 1] = b0[i * 3 + 1] - u * u * w * .06; } A.needsUpdate = true; }
         P.glow.emissiveIntensity = 1.8 + Math.sin(time * 5) * .6; continue; }
       const U = s.U, nv = Math.min(U.maxVis, Math.ceil(s.n / U.per)), px = -s.uz, pz = s.ux;
       if (nv < s.vis) for (let k = nv; k < s.vis; k++) { const y = U.air ? 1 : Math.max(0, T.heightAt(s.x, s.z)); this.fx.poof(s.x - s.ux * (k >> 1) * .17, y, s.z - s.uz * (k >> 1) * .17); }
@@ -2374,6 +2467,8 @@ class View {
     const sc = this.scene = new THREE.Scene(); sc.background = new THREE.Color(0x1f7f98);
     this.cam = new THREE.PerspectiveCamera(36, 1, .5, 120);
     sc.add(new THREE.HemisphereLight(0xd8ecff, 0x5f7246, 1.3));
+    // studio reflections for troops and heroes only (terrain and bases keep their look): painted metal now catches light
+    try { const pm = new THREE.PMREMGenerator(this.renderer); UNIT_ENV.tex = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); } catch (e) { }
     const sun = this.sun = new THREE.DirectionalLight(0xffe9c8, 2.6); sun.position.set(-6, 14, 7); sun.castShadow = true;
     const S = sun.shadow; S.mapSize.set(this.mobile ? 1536 : 2048, this.mobile ? 1536 : 2048); S.camera.left = -14; S.camera.right = 14; S.camera.top = 14; S.camera.bottom = -14; S.camera.near = 1; S.camera.far = 40; S.bias = -.0006; S.normalBias = .02;
     sc.add(sun, sun.target);
@@ -3023,7 +3118,7 @@ Object.assign(UI.prototype, {
     await loadAssets(p => { $('#loadMsg').textContent = `Loading Blender models… ${Math.round(p * 100)}%`; $('#loadBar').style.width = Math.max(4, p * 100) + '%'; });
     V.kit = new UnitKit(V.scene); G = new Game(V); V.game = G; U = new UI(V, G);
   } catch (e) { $('#loadMsg').textContent = 'Could not start: ' + e.message; throw e; }
-  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj };
+  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero };
   U.title();
   { const L = $('#loading'); L.classList.add('out'); setTimeout(() => L.remove(), 600); }
   let last = performance.now(), time = 0, hudT = 0, fs = last;
