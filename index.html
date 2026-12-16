@@ -133,13 +133,16 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 #bottombar{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(var(--sab) + 12px);display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .pill{pointer-events:auto;min-width:64px;height:44px;padding:0 12px;border-radius:22px;border:2px solid #fff;background:rgba(29,34,25,.72);color:#fff;font:700 15px "Chakra Petch";box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .pill small{display:block;font-size:9px;opacity:.75;line-height:1;margin-top:-2px}
-#abil{display:flex;gap:8px}
+#labels .fog{opacity:.82;filter:saturate(.55)}
+#abil{display:flex;gap:20px 6px;flex:1;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-end;min-width:0}
+#abil .ab{flex:none}#abil.many .ab{width:46px;height:46px}#abil.many .ab .t{font-size:8px;padding:2px 4px}
 .ab{pointer-events:auto;position:relative;width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:#2b3322;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35);padding:0;overflow:hidden}
 .ab svg.i{width:30px;height:30px;fill:#fff;position:relative;z-index:2}
 .ab .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.62) var(--p,0%),transparent 0);z-index:3}
 .ab{overflow:visible!important;margin-bottom:16px}
 .ab .pic{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}.ab .pic svg{width:32px;height:32px}
-.ab.k-air{background:radial-gradient(circle at 40% 35%,#ff8a5a,#c2391f)}.ab.k-drop{background:radial-gradient(circle at 40% 35%,#6fb8ff,#1f5fae)}.ab.k-lance{background:radial-gradient(circle at 40% 35%,#b79bff,#5b2fc2)}.ab.k-hero{background:radial-gradient(circle at 40% 35%,#ffe27a,#c98a0a)}.ab.k-res{background:radial-gradient(circle at 40% 35%,#9fe27a,#2f7a22)}
+.ab.k-air{background:radial-gradient(circle at 40% 35%,#ff8a5a,#c2391f)}.ab.k-drop{background:radial-gradient(circle at 40% 35%,#6fb8ff,#1f5fae)}.ab.sp{background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--fc) 60%,#fff),var(--fc));box-shadow:0 0 0 3px #ffd23f,0 4px 0 #0006}
+.ab.k-lance{background:radial-gradient(circle at 40% 35%,#b79bff,#5b2fc2)}.ab.k-hero{background:radial-gradient(circle at 40% 35%,#ffe27a,#c98a0a)}.ab.k-res{background:radial-gradient(circle at 40% 35%,#9fe27a,#2f7a22)}
 .ab .cd{border-radius:50%}
 .ab .sec{position:absolute;inset:0;display:grid;place-items:center;z-index:5;font:400 22px 'Black Ops One',sans-serif;color:#fff;text-shadow:0 2px 3px #000;pointer-events:none}
 .ab .t{position:absolute;bottom:-17px;left:50%;translate:-50% 0;white-space:nowrap;font:700 9px/1 'Chakra Petch',sans-serif;letter-spacing:.04em;text-transform:uppercase;z-index:4;color:#fff;background:#1d2219;padding:3px 6px;border-radius:999px;border:1.5px solid #fff}
@@ -195,6 +198,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
   <div class="ver" id="verTitle"></div>
   <div class="menu">
     <button class="btn go" id="btnPlay">Campaign</button>
+    <button class="btn go conq" id="btnConq">Conquest <small>world war map</small></button>
     <button class="btn alt" id="btnManual">Field manual</button>
     <button class="btn alt" id="btnSettings">Settings</button>
   </div>
@@ -202,6 +206,32 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 </section>
 
 <style>
+
+#scrConq{background:#0f1410 url(assets/keyart.webp) center 40%/cover no-repeat;overflow-y:auto;color:#fff;display:block;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 16px)}
+#scrConq::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#0b1220f2 0%,#0f1a12e0 40%,#0c120cee 100%);pointer-events:none}
+#scrConq>*{position:relative}
+#scrConq .bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}#scrConq .bar h2{flex:1;margin:0;color:#fff;text-shadow:0 3px 0 #000}
+#scrConq .ico{background:#ffd23f;color:#1d2219;border-color:#ffd23f}
+#scrConq .stars-total{color:#ffd23f;background:#0008;border:2px solid #ffd23f88;padding:4px 10px;border-radius:999px;font:400 15px "Black Ops One"}
+.cqtop{background:#0009;border:2px solid #ffffff22;border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.cqtop .terr{display:flex;height:12px;border-radius:6px;overflow:hidden;border:2px solid #1d2219}.cqtop .terr i{display:block;min-width:0}
+.cqtop .wls{display:flex;gap:8px;justify-content:space-around;margin-top:8px}.cqtop .wl{display:flex;align-items:center;gap:5px}.cqtop .wl .por{width:34px;height:34px;border-radius:9px;border:2px solid var(--c);background-color:#fff}
+.cqtop .wl b{font:400 18px 'Black Ops One',sans-serif;color:var(--c);text-shadow:0 2px 0 #000}.cqtop .wl.out{opacity:.35;filter:grayscale(1)}
+.cqtop .bon{font:600 11px 'Chakra Petch',sans-serif;color:#cfe8c2;margin-top:6px;text-align:center}
+.cqmap{border-radius:14px;overflow:hidden;border:3px solid #1d2219;box-shadow:0 6px 18px #0008}.cqmap svg{display:block;width:100%;height:auto}
+.cqh{cursor:pointer}.cqh text{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#1d2219;stroke-width:2.5px}
+.cqh .pi{font-size:14px;stroke:none}.cqh .nm{font:700 8.5px 'Chakra Petch',sans-serif;fill:#fff}.cqh .sw{font-size:16px;stroke:none}
+.cqh polygon{transition:filter .2s}.cqh:not(.front) polygon{filter:brightness(.82)}.cqh.front polygon{stroke:#ffd23f;stroke-dasharray:5 3}
+.cqh.thr polygon{animation:cqthr 1s ease-in-out infinite alternate}@keyframes cqthr{to{filter:brightness(1.35) drop-shadow(0 0 6px #ff3b3b)}}
+.cqh.sel polygon{filter:brightness(1.15) drop-shadow(0 0 6px #ffd23f)}
+.cqp{margin:8px 0;padding:10px 12px;border-radius:14px;background:#f4efe0;color:#1d2219;border:2px solid #1d2219;font:600 13px 'Chakra Petch',sans-serif;display:flex;flex-direction:column;gap:6px}
+.cqp.hint{background:#0009;color:#e8e2d0;border-color:#ffffff33}.cqp.thr{background:#ffe1dd;border-color:#cf2b35}.cqp .dim{color:#7a7768}
+.cqp .h{display:flex;align-items:center;gap:8px}.cqp .h b{font:400 20px 'Black Ops One',sans-serif;flex:1}.cqp .h em{font-style:normal;color:#fff;padding:2px 8px;border-radius:999px;font:700 11px 'Chakra Petch',sans-serif;text-shadow:0 1px 0 #0006}
+.cqp .foes{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.cqp .foes i .por{width:28px;height:28px;border-radius:7px;border:2px solid var(--c);background-color:#fff;display:inline-block;vertical-align:middle}
+.cqlog{font:600 11.5px 'Chakra Petch',sans-serif;color:#d8d2bf;margin:4px 2px 8px}.cqlog div{padding:2px 0;border-bottom:1px solid #ffffff14}
+.cqrow{display:flex;gap:8px}.cqrow .btn{flex:1}
+.cqnews{font:600 12.5px 'Chakra Petch',sans-serif;margin:8px 0;padding:8px 10px;border-radius:10px;background:#efe9d8}.cqnews div{padding:2px 0}
+#btnConq{background:linear-gradient(180deg,#ff6a4d,#c2391f);color:#fff}#btnConq small{display:block;font:600 11px 'Chakra Petch',sans-serif;opacity:.85;letter-spacing:.04em;text-transform:none}
 #scrCamp{background:#0f1410 url(assets/keyart.webp) center 40%/cover no-repeat;overflow:hidden;color:#fff}
 #scrCamp::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1220f0 0%,#0f1a12d9 35%,#0c120ce6 100%);pointer-events:none}
 #scrCamp>*{position:relative}
@@ -235,6 +265,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .card.locked .num{color:#8f9286;border-color:#3a3f38}
 .st{display:flex;gap:1px}.st svg{width:18px;height:18px}
 </style>
+<section id="scrConq" class="scr hide"></section>
 <section id="scrCamp" class="scr hide">
   <div class="bar"><button class="ico" id="campBack" aria-label="Back">◀</button><h2>Operations</h2><div class="stars-total" id="starTotal"></div></div>
   <button id="btnArmory" class="armory-btn"><span class="coin">$</span><b>ARMORY</b><small id="fundsTag">War funds</small></button>
@@ -322,7 +353,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.0", "date": "16 Dec 2026 20:36", "notes": "Endless ranks: earn Merit from every win to climb past Field Marshal; upgrade lines go to Lv 45 with steady gains"};
+const BUILD = {"v": "3.1", "date": "16 Dec 2026 22:15", "notes": "Conquest world war map, fog of war, and warlord superweapons when you capture an enemy HQ"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1331,7 +1362,7 @@ function genMap(st, portrait) {
     if (st.feature === 'uplink') { byC[0].type = 'uplink'; (byC[1] === byP[0] ? byC[2] : byC[1]).type = 'uplink'; }
     else { (byP[1] || byP[0]).type = st.feature; byC[0].type = st.feature; byC[3] && (byC[3].type = st.feature); }
   }
-  const si = STAGES.indexOf(st);
+  const si = st.si ?? STAGES.indexOf(st);
   if (si >= 3) for (const h of B.filter(b => b.owner > 0)) {
     const c = neutrals.filter(b => b.owner === 0 && b.type !== 'uplink').sort((a, b) => dist(a, h) - dist(b, h))[0];
     if (c) { c.owner = h.owner; c.type = 'barracks'; c.count = 10; }
@@ -1346,6 +1377,8 @@ function genMap(st, portrait) {
     const per = Math.min(want, Math.floor(free * .34 / Math.max(1, hqs.length)));
     for (let k = 0; k < per; k++) for (const h of hqs) { const c = B.filter(b => b.owner === 0 && !b.sea && b.type !== 'uplink' && dist(b, P) > 4.2).sort((a, b) => dist(a, h) - dist(b, h))[0];
       if (c) { c.owner = h.owner; c.count = Math.round(8 + si * .5 + R() * 5); } } }
+  // Conquest defence: the player's held region starts with extra fortified bases around the HQ
+  if (st.defend) { const hq = B.find(b => b.owner === 1); for (let k = 0; k < st.defend; k++) { const c = B.filter(b => b.owner === 0 && !b.sea).sort((a, b) => dist(a, hq) - dist(b, hq))[0]; if (c) { c.owner = 1; c.count = 14; } } }
   const maxD = 19;
   for (const b of B) {
     if (b.owner === 0) b.count = Math.round(3 + st.garr * (.25 + .75 * dist(b, P) / maxD) + R() * 4 + ((b.type === 'tower' || b.type === 'obelisk') ? 5 : 0) + (b.type === 'uplink' ? 6 : 0) + (b.sea ? 6 : 0));
@@ -1446,14 +1479,22 @@ class Terrain {
     this.sweep = dmax.map(d => (d + .4) / 3.4);
     this.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 }));
     this.mesh.receiveShadow = true; this.mesh.castShadow = false; scene.add(this.mesh);
+    // fog of war: a small visibility texture over the whole map darkens and cools terrain and water outside your sight
+    const FN = this.fogN = 64; this.fogD = new Uint8Array(FN * FN * 4).fill(255); this.fogV = new Float32Array(FN * FN).fill(1);
+    this.fogT = new THREE.DataTexture(this.fogD, FN, FN, THREE.RGBAFormat); this.fogT.magFilter = this.fogT.minFilter = THREE.LinearFilter; this.fogT.flipY = false; this.fogT.needsUpdate = true;
+    this.fogU = { uFog: { value: this.fogT }, uFB: { value: new THREE.Vector4(this.x0, this.z0, W, H) }, uFogOn: { value: 0 } };
+    this.mesh.material.onBeforeCompile = sh => { Object.assign(sh.uniforms, this.fogU);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFW = (modelMatrix * vec4(transformed, 1.)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uFog; uniform vec4 uFB; uniform float uFogOn; varying vec2 vFW;')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n{ float fv = texture2D(uFog, clamp((vFW - uFB.xy) / uFB.zw, .001, .999)).r; float k = mix(1., fv, uFogOn); gl_FragColor.rgb = mix(gl_FragColor.rgb * vec3(.55, .6, .72), gl_FragColor.rgb, k); }'); };
     // depth-aware water: heightmap texture drives shallows, foam and deep colour
     const hd = new Uint8Array((nx + 1) * (nz + 1) * 4);
     for (let i = 0; i < N; i++) { const q = clamp((this.h[i] + 1) / 1.6, 0, 1) * 255; hd[i * 4] = q; hd[i * 4 + 3] = 255; }
     const ht = new THREE.DataTexture(hd, nx + 1, nz + 1, THREE.RGBAFormat); ht.magFilter = ht.minFilter = THREE.LinearFilter; ht.flipY = false; ht.needsUpdate = true;
     this.wmat = new THREE.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uH: { value: ht }, uB: { value: new THREE.Vector4(this.x0, this.z0, W, H) } },
+      uniforms: { uT: { value: 0 }, uH: { value: ht }, uB: { value: new THREE.Vector4(this.x0, this.z0, W, H) }, uFog: this.fogU.uFog, uFogOn: this.fogU.uFogOn },
       vertexShader: `varying vec2 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader: `uniform float uT;uniform sampler2D uH;uniform vec4 uB;varying vec2 vW;
+      fragmentShader: `uniform float uT;uniform sampler2D uH;uniform vec4 uB;uniform sampler2D uFog;uniform float uFogOn;varying vec2 vW;
         float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
         float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1)),f.x),f.y);}
         void main(){vec2 uv=(vW-uB.xy)/uB.zw;float h=texture2D(uH,clamp(uv,.001,.999)).r*1.6-1.;if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)h=-.8;
@@ -1463,6 +1504,7 @@ class Terrain {
         float band=sin(d*110.-uT*2.2+n*4.)*.5+.5;float foam=smoothstep(.045,.0,d)*.85+smoothstep(.14,.03,d)*smoothstep(.8,.95,band)*.55;
         c=mix(c,vec3(.97,.99,1.),clamp(foam,0.,1.));
         float s=smoothstep(.9,1.,sin(vW.x*6.5+uT*1.5+n*3.)*sin(vW.y*6.-uT*1.2));c+=s*.14*smoothstep(.1,.3,d);
+        float fv=texture2D(uFog,clamp(uv,.001,.999)).r;c=mix(c*vec3(.55,.6,.72),c,mix(1.,fv,uFogOn));
         gl_FragColor=vec4(c,1.);}`
     });
     this.water = new THREE.Mesh(new THREE.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), this.wmat); scene.add(this.water);
@@ -1670,6 +1712,7 @@ const RESERVE = {   // special units bought in the Armory between missions; high
 const TRAIT = { 1: { dmg: 1, spd: 1, inc: 1, tag: 'Balanced', txt: 'Balanced doctrine' }, 2: { dmg: 1.25, spd: .9, inc: 1, tag: 'Brutal', txt: 'Hit 25% harder · march 10% slower' },
   3: { dmg: .92, spd: 1, inc: 1.35, tag: 'Oil money', txt: '+35% credit income · 8% weaker troops' }, 4: { dmg: .92, spd: 1.25, inc: 1, tag: 'Phase drives', txt: 'Move 25% faster · 8% weaker troops' } };
 const pow = q => (q.mult || 1) * (TRAIT[q.owner] || TRAIT[1]).dmg;
+const HQSP = { 2: { name: 'Inferno Barrage', short: 'Inferno', desc: 'Napalm carpet: burns the garrison and troops nearby' }, 3: { name: 'Rail Cannon', short: 'Rail', desc: 'Hypersonic slug from the HQ: halves a garrison, breaks shields' }, 4: { name: 'Phase Storm', short: 'Storm', desc: 'EMP field: stuns enemy bases nearby for 9s' } };
 const DIFF = [
   { name: 'Recruit', grace: 60, think: 1, aggr: 0, prod: 1, inc: .6, spend: .35, gunOp: 6, artOp: 5, big: 12, hero: 110, lance: 95, cash: 1, funds: 1, desc: 'Relaxed enemies · original balance' },
   { name: 'Veteran', grace: 45, think: .85, aggr: .08, prod: 1.08, inc: .8, spend: .5, gunOp: 3, artOp: 3, big: 10, hero: 90, lance: 80, cash: 1.15, funds: 1.25, desc: 'Faster, richer, coordinated enemies · 45s opening grace · +25% war funds' },
@@ -1733,21 +1776,25 @@ class Game {
   }
   load(si, demo = false) {
     this.clear();
-    const st = this.st = demo ? DEMO : STAGES[si]; this.si = si; this.demo = demo;
+    let stg = null; if (si && typeof si === 'object') { stg = si; si = stg.si; }   // Conquest passes a generated stage with an equivalent difficulty index
+    const st = this.st = demo ? DEMO : (stg || STAGES[si]); this.si = si; this.demo = demo; this.cb = (stg && stg.bonus) || {};
     this.root = new THREE.Group(); this.V.scene.add(this.root);
     this.map = genMap(st, this.V.portrait());
     this.terrain = new Terrain(this.root, this.map); this.terrain.fxRef = this.fx;
     this.facs = [1, ...st.enemies];
     // heroes are built before the battle (model clone + outline + shader compile) so a hero drop never stalls a frame
+    this.later = [];
     this.heroPool = {}; if (!demo) { for (const f of this.facs) this.poolHero(f, true); if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); for (const f in this.heroPool) this.heroPool[f].forEach(h => h.visible = false);
       this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${f}.webp`; im.decode && im.decode().catch(() => { }); return im; }); }
     this.bases = this.map.bases.map((b, i) => this.makeBase(b, i));
+    for (const b of this.bases) if (b.type === 'hq' && b.owner > 1) b.home = b.owner;
+    this.fogOn = !demo && si >= 2 && store.get('fog', true) !== false; this.terrain.fogU.uFogOn.value = this.fogOn ? 1 : 0; if (this.fogOn) { this.terrain.fogD.fill(0); for (let k = 3; k < this.terrain.fogD.length; k += 4) this.terrain.fogD[k] = 255; this.updFog(); for (let i = 0; i < 4; i++) this.updFog(); }
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
     this.squads = []; this.party = []; this.flights = []; this.strikes = []; this.shells = []; this.seenHero = {}; this.time = 0; this.over = false; this.sid = 0; this.heat = 0; this.checkT = 0;
-    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); const D = this.D = diffNow(); { const prog = store.get('progress', {}) || {}, rk = demo ? 0 : Math.min(9, rankOf(prog)), exp = rankOf({ stars: Array(si).fill(2.6) }); this.adapt = demo ? 0 : Math.max(0, rk - exp) * .05 + Math.min(.3, si * .012); } this.cash = [0, ECON.start + this.pe('chest'), ECON.start * D.cash, ECON.start * D.cash, ECON.start * D.cash]; this.res = demo ? {} : { ...(this.resSrc || {}) };
+    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); const D = this.D = diffNow(); { const prog = store.get('progress', {}) || {}, rk = demo ? 0 : Math.min(9, rankOf(prog)), exp = rankOf({ stars: Array(si).fill(2.6) }); this.adapt = demo ? 0 : Math.max(0, rk - exp) * .05 + Math.min(.3, si * .012); } this.cash = [0, ECON.start + this.pe('chest') + (this.cb.cash || 0), ECON.start * D.cash, ECON.start * D.cash, ECON.start * D.cash]; this.res = demo ? {} : { ...(this.resSrc || {}) };
     const un = st.unlock || [];
-    this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 } };
+    this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 }, sp2: { on: false, cd: 0, max: 70 }, sp3: { on: false, cd: 0, max: 60 }, sp4: { on: false, cd: 0, max: 80 } };
     { const A = this.ab, f = k => 1 - this.pe(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
     this.ai = (demo ? this.facs : st.enemies).map(f => ({ f, t: 2.5 + Math.random() * 2.5, lance: 0, hero: 20 + Math.random() * 30 }));
     this.firstSend = false; this.underT = 0;
@@ -1777,13 +1824,13 @@ class Game {
     b.lbl.style.background = f.css;
   }
   avail(b) { return b.count - b.queue.reduce((s, q) => s + q.left, 0); }
-  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('train') : 1 + this.adapt); }
+  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('train') + (this.cb.prod || 0) : 1 + this.adapt); }
   pk(k) { return this.perk[k] || 0; }
   pe(k) { const it = ARM_ALL[k]; return it ? armEff(it, this.pk(k)) : 0; }   // effective (diminishing) upgrade bonus
   capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('recruit') : 1); }
-  defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1) * (b.owner === 1 ? 1 + this.pe('fort') : b.owner > 1 ? 1 + this.adapt : 1); }
+  defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1) * (b.owner === 1 ? 1 + this.pe('fort') + (this.cb.fort || 0) : b.owner > 1 ? 1 + this.adapt : 1); }
   unitOf(b) { return b.unitT || b.def.unit; }
-  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('income') : 1) * (TRAIT[b.owner] || TRAIT[1]).inc; }
+  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('income') + (this.cb.inc || 0) : 1) * (TRAIT[b.owner] || TRAIT[1]).inc; }
   // price of an upgrade, or 0 when it is not available on this base right now
   price(b, kind, arg) { const v = this.price0(b, kind, arg); return b.owner === 1 && v ? Math.round(v * (1 - this.pe('eng'))) : v; }
   price0(b, kind, arg) {
@@ -1877,6 +1924,7 @@ class Game {
   update(dt) {
     if (this.over && !this.demo) dt *= .3;
     this.time += dt; const T = this.terrain, st = this.st;
+    if (this.fogOn) { this.fogT = (this.fogT || 0) - dt; if (this.fogT <= 0) { this.fogT = .2; this.updFog(); } }
     // production (refineries boost)
     const ref = [0, 0, 0, 0, 0], ups = [0, 0, 0, 0, 0];
     for (const b of this.bases) { if (b.type === 'refinery') ref[b.owner]++; if (b.type === 'uplink') ups[b.owner]++; }
@@ -1958,6 +2006,8 @@ class Game {
     this.defences(dt, S);
     // cull dead squads
     let j = 0; for (const s of S) { if (s.n > 0.001 && !s.done) S[j++] = s; else { if (!s.done) this.fx.puff(s.x, Math.max(0, T.heightAt(s.x, s.z)) + .1, s.z, .4, .2); if (s.hero) this.killHero(s, !s.done); } } S.length = j;
+    if (this.later.length) { for (const L of this.later) { L.t -= dt; if (L.t <= 0 && !L.done) { L.done = true; L.fn(); } } this.later = this.later.filter(L => !L.done); }
+    for (const b of this.bases) if (b.burn > 0) { b.burn -= dt; if (b.owner > 1) b.count = Math.max(0, b.count - 1.2 * dt); if (Math.random() < .3) this.fx.add.emit(b.x + (Math.random() - .5) * .8, b.y + .1, b.z + (Math.random() - .5) * .8, { vy: 1, life: .9, s0: .2, s1: .04, r: 1, g: .5, b: .1, a: .85 }); }
     // support powers
     for (const k in this.ab) { const a = this.ab[k]; if (!a.on) continue;
       if (k === 'lance') { const was = a.cd; if (ups[1] > 0) a.cd = Math.max(0, a.cd - dt); if (was > 0 && a.cd <= 0 && !this.demo) { this.emit('msg', 'Orbital Lance charged', 'good'); AUD.sfxPlay('ready'); AUD.say('Orbital lance ready', 'lr'); } }
@@ -1981,7 +2031,7 @@ class Game {
     const b = s.to; s.done = true;
     if (b.owner === s.owner) { b.count += s.n; this.fx.dust(b.x, b.y + .1, b.z); }
     else {
-      const eff = s.n * s.U.siege * pow(s) * (s.owner === 1 ? 1 + this.pe('fire') : 1 + this.adapt) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
+      const eff = s.n * s.U.siege * pow(s) * (s.owner === 1 ? 1 + this.pe('fire') + (this.cb.dmg || 0) : 1 + this.adapt) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
       this.fx.sparks(b.x + (Math.random() - .5) * .3, b.y + .3, b.z + (Math.random() - .5) * .3, 0xffc070, 4); AUD.sfxPlay('hit', .5);
       if (b.owner === 1 && !this.demo && this.underT <= 0) { this.underT = 14; this.emit('msg', 'Our base is under attack', 'bad'); AUD.say('Our base is under attack', 'ua'); }
       if (b.count < 0) { b.count = -b.count * this.defOf(b) / s.U.siege; this.capture(b, s.owner); }
@@ -2001,6 +2051,9 @@ class Game {
     if (!this.demo) { if (owner === 1) this.emit('stamp', b, b.type === 'hq' ? 'HQ TAKEN!' : 'CAPTURED!', 'good'); else if (prev === 1) this.emit('stamp', b, 'LOST!', 'bad'); }
     if (owner === 1 && b.type === 'hq' && !this.demo) this.V.punch(b.x, b.z, .34, 1.5);
     if (this.demo) return;
+    if (owner === 1 && b.home > 1 && this.ab['sp' + b.home]) { const A = this.ab['sp' + b.home], X = HQSP[b.home]; const fresh = !A.on; A.on = true; if (fresh) A.cd = 6;
+      this.emit('abil'); this.emit('msg', `${FAC[b.home].name} HQ seized: ${X.name} unlocked!`, 'good'); this.emit('stamp', b, X.name.toUpperCase() + '!', 'good'); AUD.say(`${X.name} online`, 'sp' + b.home); }
+    if (prev === 1 && b.home > 1) this.emit('abil');
     if (owner === 1) { this.stats.captured++; AUD.sfxPlay('capture'); this.fx.shake(.12); this.emit('msg', `${b.def.name} captured`, 'good'); this.emit('capture', b); }
     else if (prev === 1) { this.stats.lost++; AUD.sfxPlay('lost'); this.fx.shake(.2); this.emit('msg', `${b.def.name} lost to ${FAC[owner].name}`, 'bad'); }
     else AUD.sfxPlay('enemycap');
@@ -2078,7 +2131,8 @@ class Game {
     if (!this.demo) { this.emit('msg', `Warning: ${FAC[f].name} orbital strike inbound`, 'bad'); AUD.sfxPlay('alarm'); AUD.say('Warning. Enemy orbital strike detected', 'el'); }
   }
   // ---- player support powers ----
-  canUse(k, b) { const a = this.ab[k]; if (!a.on || a.cd > 0) return false; if (k === 'lance' && !this.ups[1]) return false; return k === 'drop' || k === 'hero' ? true : b.owner !== 1; }
+  spHeld(k) { const f = +k.slice(2); return this.bases.find(x => x.home === f && x.owner === 1); }
+  canUse(k, b) { const a = this.ab[k]; if (!a.on || a.cd > 0) return false; if (k.startsWith('sp')) return !!this.spHeld(k) && b.owner > 0 && b.owner !== 1; if (k === 'lance' && !this.ups[1]) return false; return k === 'drop' || k === 'hero' ? true : b.owner !== 1; }
   // ---- base defences: howitzer (Lv2), electric barrier (Lv2), missile dome (Lv3) ----
   defences(dt, S) {
     const T = this.terrain; this.shells = this.shells || [];
@@ -2149,8 +2203,45 @@ class Game {
     const a = this.ab[k]; a.cd = a.max;
     if (k === 'hero') { if (!this.spawnHero(1, b)) { a.cd = 0; return false; } }
     else if (k === 'lance') { this.strikes.push({ b, t: 1.3, owner: 1, T: 1.3 }); AUD.sfxPlay('charge'); AUD.say('Orbital strike authorised', 'ol'); }
+    else if (k.startsWith('sp')) this.special(k, b);
     else this.flight(k, b);
     return true;
+  }
+  // ---- fog of war: what the player can currently see ----
+  updFog() {
+    const T = this.terrain, N = T.fogN, V = T.fogV, D = T.fogD, cw = T.W / N, ch = T.H / N, src = [];
+    for (const b of this.bases) if (b.owner === 1) src.push([b.x, b.z, b.type === 'uplink' ? 7.5 : b.type === 'tower' || b.type === 'obelisk' ? 4.2 : b.def.sea ? 3.8 : 3.2 + .3 * (b.lv - 1)]);
+    for (const q of this.squads) if (q.owner === 1) src.push([q.x, q.z, q.hero ? 2.6 : q.U.air ? 3.2 : q.unit === 'tank' ? 2.1 : 1.8]);
+    V.fill(0);
+    for (const [x, z, r] of src) { const i0 = Math.max(0, Math.floor((x - r - T.x0) / cw)), i1 = Math.min(N - 1, Math.ceil((x + r - T.x0) / cw)), j0 = Math.max(0, Math.floor((z - r - T.z0) / ch)), j1 = Math.min(N - 1, Math.ceil((z + r - T.z0) / ch));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(T.x0 + (i + .5) * cw - x, T.z0 + (j + .5) * ch - z), v = Math.min(1, Math.max(0, (r - d) / .7)); const k = j * N + i; if (v > V[k]) V[k] = v; } }
+    for (let k = 0; k < N * N; k++) { const cur = D[k * 4], tgt = V[k] * 255; D[k * 4] = cur + (tgt - cur) * .5; }
+    T.fogT.needsUpdate = true;
+    const seen = (x, z) => { const i = Math.min(N - 1, Math.max(0, Math.floor((x - T.x0) / cw))), j = Math.min(N - 1, Math.max(0, Math.floor((z - T.z0) / ch))); return V[j * N + i]; };
+    for (const b of this.bases) { const was = b.vis; b.vis = b.owner === 1 || (b.type === 'subpen' && b.owner > 1 ? src.some(([x, z, r]) => Math.hypot(x - b.x, z - b.z) < r * .55) : seen(b.x, b.z) > .45); if (b.vis !== was) b.shown = -1; }
+    for (const q of this.squads) q.vis = q.owner === 1 || seen(q.x, q.z) > .45;
+  }
+  // ---- captured-HQ specials: each warlord's signature weapon, fired from the HQ you took ----
+  special(k, b) {
+    const src = this.spHeld(k), f = +k.slice(2), fx = this.fx, col = FAC[f].hex;
+    if (f === 2) {   // Crimson Inferno Barrage: napalm carpet that burns the garrison and nearby troops
+      AUD.sfxPlay('missile', .8); this.emit('msg', 'Inferno barrage inbound', 'good');
+      for (let i = 0; i < 6; i++) this.later.push({ t: .25 + i * .18, fn: () => { const a = Math.random() * TAU, r = Math.random() * .9, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r;
+        fx.explosion(x, b.y + .1, z, 1.1); for (let j = 0; j < 6; j++) fx.add.emit(x + (Math.random() - .5) * .4, b.y + .1, z + (Math.random() - .5) * .4, { vy: 1.2, life: 1.2, s0: .25, s1: .05, r: 1, g: .45, b: .1, a: .9 }); AUD.sfxPlay('boom', .6); this.fx.shake(.1);
+        if (b.owner > 1) { b.count = Math.max(0, b.count - (2 + b.count * .07) / this.defOf(b)); b.hitT = .3; }
+        for (const q of this.squads) if (q.owner > 1 && Math.hypot(q.x - x, q.z - z) < 1.2) q.n *= .6; } });
+      b.burn = 5;
+    } else if (f === 3) {   // Amber Rail Cannon: a hypersonic slug from the HQ, guts the target garrison through shields
+      AUD.sfxPlay('charge'); this.emit('msg', 'Rail cannon charging', 'good'); const sx = src.x, sz = src.z;
+      this.later.push({ t: .9, fn: () => { const n = 14; for (let i = 0; i <= n; i++) { const u = i / n; fx.add.emit(sx + (b.x - sx) * u, .6 + (b.y + .3 - .6) * u, sz + (b.z - sz) * u, { vy: .2, life: .5, s0: .22, s1: .02, r: 1, g: .85, b: .3, drag: 3 }); }
+        fx.explosion(b.x, b.y + .2, b.z, 1.5); fx.ring(b.x, b.y + .2, b.z, col, .2, 2.4, .6); AUD.sfxPlay('boom', 1); this.fx.shake(.3);
+        if (b.owner > 1) { b.count = b.count * .5; b.shield = false; b.hitT = .4; b.jig = .4; this.emit('num', b, Math.round(b.count), false); } } });
+    } else {   // Spectre Phase Storm: EMP field stuns every enemy base nearby (no production, no defences) and scrambles their troops
+      AUD.sfxPlay('charge'); this.emit('msg', 'Phase storm unleashed', 'good');
+      fx.ring(b.x, b.y + .2, b.z, col, .3, 7, 1.2); fx.ring(b.x, b.y + .2, b.z, 0xffffff, .2, 4.5, .8, .6);
+      for (const t of this.bases) if (t.owner > 1 && Math.hypot(t.x - b.x, t.z - b.z) < 3.6) { t.stun = Math.max(t.stun || 0, 9); t.count *= .88; fx.ring(t.x, t.y + .2, t.z, col, .2, 1.4, .7); }
+      for (const q of this.squads) if (q.owner > 1 && Math.hypot(q.x - b.x, q.z - b.z) < 3.6) q.n *= .75;
+    }
   }
   flight(k, b) {
     const hq = this.bases.find(x => x.owner === 1) || { x: 0, z: this.map.H / 2 };
@@ -2216,6 +2307,7 @@ class Game {
   draw(dt, time) {
     const K = this.kit, T = this.terrain; K.begin();
     for (const s of this.squads) {
+      const hid = this.fogOn && s.owner !== 1 && !s.vis; if (s.hero) s.hero.visible = !hid; else if (hid) continue;
       if (s.hero) { const H = s.hero, P = H.userData, h = Math.max(0, T.heightAt(s.x, s.z));
         if (s.drop < .6) { s.drop += dt; const u = Math.min(1, s.drop / .6); H.position.set(s.x, h + 5 * (1 - u * u), s.z); H.scale.set(.85, 1.25, .85);
           if (u >= 1) { s.landT = 0; this.fx.ring(s.x, h + .05, s.z, 0xc9a26b, .2, 1.9, .7, .9); this.fx.ring(s.x, h + .05, s.z, FAC[s.owner].hex, .2, 1.3, .5, .9); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; this.fx.smoke.emit(s.x, h + .05, s.z, { vx: Math.cos(a) * 2.2, vy: .3, vz: Math.sin(a) * 2.2, life: .9, s0: .15, s1: .45, r: .8, g: .72, b: .58, a: .8, drag: 3 }); }
@@ -2366,8 +2458,10 @@ class View {
       v.set(b.x, b.y + (b.type === 'obelisk' ? 2.05 : b.type === 'uplink' ? 1.75 : 1.3), b.z).project(this.cam);
       const x = (v.x * .5 + .5) * w, y = (-v.y * .5 + .5) * h; b.sx = x; b.sy = y + 22;
       b.lbl.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+      const fogd = game.fogOn && !b.vis && b.owner > 1;
+      if (fogd) { if (b.shown !== -2) { b.shown = -2; b.lblN.textContent = '?'; b.lbl.classList.add('fog'); } } else { if (b.shown === -2 || b.shown === -1) { b.lbl.classList.remove('fog'); b.shown = -1; } }
       const n = Math.floor(b.count + 1e-6);
-      if (n !== b.shown) { if (n < b.shown && b.hitT > 0 && b.lbl.animate && !(b.popT > performance.now())) { b.popT = performance.now() + 180; b.lbl.animate([{ scale: 1.3 }, { scale: 1 }], { duration: 180, easing: 'ease-out' }); } b.shown = n; b.lblN.textContent = n; }
+      if (!fogd && n !== b.shown) { if (n < b.shown && b.hitT > 0 && b.lbl.animate && !(b.popT > performance.now())) { b.popT = performance.now() + 180; b.lbl.animate([{ scale: 1.3 }, { scale: 1 }], { duration: 180, easing: 'ease-out' }); } b.shown = n; b.lblN.textContent = n; }
       b.lbl.classList.toggle('full', b.owner > 0 && b.count >= game.capOf(b) - .5);
       b.lbl.classList.toggle('sel', this.sel.includes(b));
       v.set(b.x, b.y + .2, b.z).project(this.cam); b.gx = (v.x * .5 + .5) * w; b.gy = (-v.y * .5 + .5) * h;
@@ -2446,6 +2540,9 @@ class View {
 const ABPIC = {
   air: '<svg viewBox="0 0 48 48"><path d="M24 4l4 14 16 8v4l-16-4-2 10 5 4v3l-7-2-7 2v-3l5-4-2-10-16 4v-4l16-8z" fill="#fff"/><circle cx="12" cy="40" r="4" fill="#ffd23f"/><circle cx="36" cy="40" r="4" fill="#ffd23f"/></svg>',
   drop: '<svg viewBox="0 0 48 48"><path d="M6 20a18 14 0 0 1 36 0z" fill="#fff"/><path d="M6 20l15 14M42 20L27 34M24 20v14" stroke="#fff" stroke-width="2"/><rect x="19" y="32" width="10" height="12" rx="3" fill="#ffd23f"/></svg>',
+  sp2: '<svg viewBox="0 0 48 48"><path d="M24 4c3 9 13 13 13 25a13 13 0 0 1-26 0c0-7 4-10 6-15 1 5 3 7 5 8 0-7 0-12 2-18z" fill="#ffd23f"/><path d="M24 22c2 5 7 7 7 13a7 7 0 0 1-14 0c0-4 3-6 4-9 1 2 2 3 3 3z" fill="#fff"/></svg>',
+  sp3: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 2v12M24 34v12M2 24h12M34 24h12" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="5" fill="#ffd23f"/></svg>',
+  sp4: '<svg viewBox="0 0 48 48"><path d="M27 3L11 27h11l-4 18 19-26H26z" fill="#fff"/><circle cx="24" cy="24" r="20" fill="none" stroke="#e7d4ff" stroke-width="2" stroke-dasharray="4 4"/></svg>',
   lance: '<svg viewBox="0 0 48 48"><circle cx="24" cy="8" r="6" fill="#fff"/><rect x="20" y="12" width="8" height="26" fill="#bfe6ff"/><ellipse cx="24" cy="41" rx="16" ry="5" fill="#ffd23f"/></svg>',
 };
 // ---------- Commander portraits (original characters) ----------
@@ -2494,7 +2591,7 @@ class UI {
     if (P0.merit === undefined) { P0.merit = starTotal(P0) * 6; store.set('progress', P0); }
     if (!P0.armV) { const k = P0.perk, m = { train: 10 / 6, fire: 10 / 6, move: 2, chest: 1.6 }; for (const x in m) if (k[x]) k[x] = Math.round(k[x] * m[x]); P0.armV = 2; P0.rank = rankOf(P0); store.set('progress', P0); }   // starter funds so the Armory can be tried at once
     const tap = (id, fn) => $(id).addEventListener('click', e => { AUD.init(); AUD.sfxPlay('click'); fn(e); });
-    tap('#btnPlay', () => this.campaign()); tap('#btnManual', () => this.manual()); tap('#btnSettings', () => this.settings());
+    tap('#btnPlay', () => this.campaign()); tap('#btnConq', () => { this.hide('#scrTitle'); this.conquest(); }); tap('#btnManual', () => this.manual()); tap('#btnSettings', () => this.settings());
     tap('#campBack', () => this.title()); tap('#btnPause', () => this.pause());
     tap('#btnRatio', () => { V.ratio = V.ratio === 1 ? .5 : 1; $('#btnRatio').innerHTML = `${V.ratio * 100}%<small>SEND</small>`; });
     tap('#btnSpeed', () => { V.speed = V.speed === 1 ? 2 : 1; $('#btnSpeed').innerHTML = `${V.speed}×<small>SPEED</small>`; });
@@ -2523,6 +2620,7 @@ class UI {
       if (this.upB && this.G.buy(this.upB, t.dataset.k, t.dataset.a)) this.renderUpg(); else AUD.sfxPlay('alarm'); });
     G.on.num = (b, n, mine) => this.fly(b, '-' + n, 'num' + (mine ? ' bad' : ''), 950, (Math.random() - .5) * 30);
     G.on.banner = f => this.banner(f);
+    G.on.abil = () => { this.buildAbil(); this.updAbil(); };
     G.on.end = (w, s, st) => this.result(w, s, st);
     G.on.demoEnd = () => { if (!this.V.active) this.G.load(0, true); };
     G.on.capture = () => { if (this.tut === 2) { this.tut = 3; this.hint('Bases grow troops over time. Capture every enemy base to win!', 5000); } };
@@ -2534,7 +2632,7 @@ class UI {
   modal(html) { $('#panel').innerHTML = html; this.show('#modal'); $('#panel').scrollTop = 0; const f = $('#panel').querySelector('.btn'); f?.focus({ preventScroll: true }); }
   closeModal() { this.hide('#modal'); }
   title() {
-    this.closeModal(); this.hide('#scrCamp', '#hud'); this.show('#scrTitle', '#labels');
+    this.closeModal(); this.hide('#scrCamp', '#hud', '#scrConq'); this.show('#scrTitle', '#labels');
     this.V.active = false; this.V.idle = true; this.V.sel = []; this.V.drawDrag();
     if (!this.G.demo || !this.G.root) this.G.load(0, true);
     AUD.setMode('menu'); $('#btnPlay').textContent = this.prog.unlocked > 1 ? 'Continue campaign' : 'Campaign';
@@ -2578,10 +2676,10 @@ class UI {
     this.closeModal(); this.hide('#scrCamp', '#scrTitle'); this.show('#hud', '#labels');
     this.paused = false; this.V.speed = 1; $('#btnSpeed').innerHTML = `1×<small>SPEED</small>`;
     this.G.perkSrc = this.prog.perk; this.G.resSrc = this.prog.res; this.G.load(i); this.V.active = true; this.V.idle = false; this.V.sel = []; this.V.armed = null;
-    $('#opName').textContent = `Op ${i + 1} · ${STAGES[i].name}`; $('#ticker').innerHTML = '';
+    const SG = typeof i === 'object' ? i : STAGES[i]; $('#opName').textContent = typeof i === 'object' ? `Conquest · ${SG.name}` : `Op ${i + 1} · ${SG.name}`; $('#ticker').innerHTML = '';
     AUD.setMode('battle'); AUD.target = .15; AUD.say('Battle control online', 'bco');
     this.buildAbil(); this.tut = 0; this.hint('');
-    if (STAGES[i].tutorial) { this.tut = 1; this.hint('Drag from your HQ to a grey outpost to capture it'); this.showHand(); }
+    if (SG.tutorial) { this.tut = 1; this.hint('Drag from your HQ to a grey outpost to capture it'); this.showHand(); }
     else this.hint('Your bases earn $ credits: tap a base → ▲ UPGRADE, or tap the $ counter.', 4500);
   }
   showHand() {
@@ -2590,8 +2688,8 @@ class UI {
     this.handAnim = { a: hq, b: t }; this.show('#hand');
   }
   buildAbil() {
-    const g = this.G, defs = [['hero', 'Hero', 'Drop a hero tank'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base']];
-    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}" data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_1', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
+    const g = this.G, defs = [['hero', 'Hero', 'Drop a hero tank'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
+    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_1', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
     const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
     $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
@@ -2599,15 +2697,17 @@ class UI {
       if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
       const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
+      if (k.startsWith('sp') && !g.spHeld(k)) { AUD.sfxPlay('click'); this.msg(`Retake the ${FAC[+k.slice(2)].name} HQ to use ${HQSP[+k.slice(2)].name}`, 'bad'); return; }
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? 'Capture a Sat Uplink to charge the Lance' : 'Still recharging', ''); return; }
-      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? 'Tap a target: your hero rolls out from the nearest base' : 'Tap an enemy base to strike', 2500); this.updAbil();
+      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? 'Tap a target: your hero rolls out from the nearest base' : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
+    $('#abil').classList.toggle('many', $('#abil').children.length > 4);
     this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); };
   }
   updAbil() {
     const g = this.G;
     $('#abil').querySelectorAll('.ab:not(.res)').forEach(b => {
-      const k = b.dataset.k, a = g.ab[k], lockd = k === 'lance' && !g.ups?.[1];
+      const k = b.dataset.k, a = g.ab[k], lockd = (k === 'lance' && !g.ups?.[1]) || (k.startsWith('sp') && !g.spHeld(k));
       b.querySelector('.cd').style.setProperty('--p', `${(lockd ? 1 : a.cd / a.max) * 100}%`);
       b.classList.toggle('ready', a.cd <= 0 && !lockd && this.V.armed !== k); b.classList.toggle('armed', this.V.armed === k); b.classList.toggle('lock', lockd);
       b.querySelector('.sec').textContent = lockd ? '🔒' : a.cd > 0 ? Math.ceil(a.cd) : '';
@@ -2680,6 +2780,7 @@ class UI {
       <label>Effects<input type="range" id="sF" min="0" max="1" step=".05" value="${v.sfx}"><span id="vF">${Math.round(v.sfx * 100)}</span></label>
       <label>Graphics<button class="tgl ${this.V.gfx === 'high' ? 'on' : ''}" id="sG">${this.V.gfx === 'high' ? 'High' : 'Performance'}</button><span></span></label>
       <label>Radio voice<button class="tgl ${AUD.voice ? 'on' : ''}" id="sV">${AUD.voice ? 'On' : 'Off'}</button><span></span></label>
+      <label>Fog of war<button class="tgl ${store.get('fog', true) !== false ? 'on' : ''}" id="sF">${store.get('fog', true) !== false ? 'On' : 'Off'}</button><span style="font:600 11px 'Chakra Petch';color:#6b685c">Enemy garrisons and troops hidden until scouted (Op 3+)</span></label>
       <label>Difficulty<button class="tgl on" id="sD">${diffNow().name}</button><span id="sDd" style="font:600 11px 'Chakra Petch';color:#6b685c">${diffNow().desc}</span></label>
       <label>Campaign<button class="tgl" id="sU">Unlock all ops</button><span></span></label></div>
       <div class="row"><button class="btn go" id="sOk">Done</button></div>`);
@@ -2687,6 +2788,7 @@ class UI {
     $('#sF').oninput = e => { AUD.init(); AUD.setVol('sfx', +e.target.value); $('#vF').textContent = Math.round(e.target.value * 100); AUD.sfxPlay('cannon'); };
     $('#sG').onclick = e => { const q = this.V.gfx === 'high' ? 'perf' : 'high'; this.V.setQuality(q); e.target.classList.toggle('on', q === 'high'); e.target.textContent = q === 'high' ? 'High' : 'Performance'; };
     $('#sV').onclick = e => { AUD.voice = !AUD.voice; AUD.save(); e.target.classList.toggle('on', AUD.voice); e.target.textContent = AUD.voice ? 'On' : 'Off'; if (AUD.voice) AUD.say('Radio check', 'rc'); };
+    $('#sF').onclick = e => { const on = store.get('fog', true) === false; store.set('fog', on); e.target.textContent = on ? 'On' : 'Off'; e.target.classList.toggle('on', on); AUD.sfxPlay('click'); };
     $('#sD').onclick = e => { const d = (store.get('diff', 1) + 1) % 3; store.set('diff', d); e.target.textContent = DIFF[d].name; $('#sDd').textContent = DIFF[d].desc + (this.V.active ? ' (next battle)' : ''); AUD.sfxPlay('click'); };
     $('#sU').onclick = e => { this.prog.unlocked = STAGES.length; store.set('progress', this.prog); e.target.textContent = 'All ops unlocked'; e.target.classList.add('on'); };
     $('#sOk').onclick = () => { AUD.sfxPlay('click'); fromPause ? this.pause() : this.closeModal(); };
@@ -2750,7 +2852,26 @@ class UI {
     }));
     $('#armDone').onclick = () => { AUD.sfxPlay('click'); this.closeModal(); };
   }
+  cqResult(win, stars, st) {
+    const P = this.prog, q = this.conq, si = q.st.si, t = Math.floor(st.time);
+    const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * si) * (this.G.D ? this.G.D.funds : 1)); P.funds = (P.funds || 0) + earn;
+    const mGain = meritFor(win, stars, si); P.merit = (P.merit || 0) + mGain; const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P);
+    this.cqAfter(win); const C = this.cq(), g = C.regs.find(x => x.id === q.rid), news = C.log.slice(-3);
+    const head = q.defend ? (win ? 'REGION HELD' : 'REGION LOST') : (win ? 'CONQUERED' : 'REPULSED');
+    this.modal(`<div class="res"><div class="tag" style="text-align:center">Conquest · ${g.name}</div>
+      <h2 style="color:${win ? '#2f9a25' : '#cf2b35'}">${head}</h2>
+      <div class="bigstars">${[1, 2, 3].map(k => STAR(k <= stars).replace('<svg', `<svg class="${k <= stars ? 'on' : ''}" style="animation-delay:${k * .25}s"`)).join('')}</div>
+      <div class="stats"><div><b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><span>Time</span></div><div><b>${st.captured}</b><span>Bases captured</span></div><div><b>${C.regs.filter(x => x.owner === 1).length}/${C.regs.length}</b><span>World held</span></div></div>
+      <div class="cqnews">${news.map(n => `<div>${n}</div>`).join('')}</div>
+      <div class="earn">+${earn} war funds · +${mGain} Merit</div>
+      ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>PROMOTED · ${rankName(rk)}</b><small>Upgrade caps +2</small></div></div>` : ''}
+      <div class="row"><button class="btn alt" id="rArm">Armory</button><button class="btn go" id="rWar">War map</button></div></div>`);
+    const back = () => { this.V.active = false; this.hide('#hud'); this.G.load(0, true); this.V.idle = true; AUD.setMode('menu'); this.closeModal(); this.conquest(); };
+    $('#rWar').onclick = () => { AUD.sfxPlay('click'); back(); };
+    $('#rArm').onclick = () => { AUD.sfxPlay('click'); back(); this.armory(); };
+  }
   result(win, stars, st) {
+    if (this.conq) return this.cqResult(win, stars, st);
     const i = this.G.si, P = this.prog;
     if (win) { P.stars[i] = Math.max(P.stars[i] || 0, stars); P.unlocked = Math.max(P.unlocked, Math.min(STAGES.length, i + 2)); store.set('progress', P); }
     const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * i) * (this.G.D ? this.G.D.funds : 1)); P.funds = (P.funds || 0) + earn;
@@ -2772,6 +2893,128 @@ class UI {
   }
 }
 
+// ---------- Conquest: a strategic war map of regions held by the three warlords ----------
+// Hex board (pointy-top, odd rows shifted). Each region has a terrain, a perk, an owner, and launches a generated battle.
+const CQ_COLS = 6, CQ_ROWS = 8, CQ_R = 30;
+const CQ_LAND = [            // 1 = land region, 0 = sea (row strings, west to east)
+  '011110', '111111', '111111', '111111', '011111', '111111', '111110', '011110'];
+const CQ_NAMES = ['Frostmere', 'Ashen Wastes', 'Pale Spire', 'Glass Moor', 'Hollow Crown', 'Nightfall', 'Wraithmark', 'Stormvault', 'Crystal Reach', 'Veil Coast',
+  'Iron Gate', 'Red Quarry', 'Bloodford', 'Cinder Vale', 'Thornfield', 'Rust Hills', 'Ember March', 'Skull Ridge', 'Dune Sea', 'Gilded Oasis',
+  'Sun Forge', 'Mirage Flats', 'Copper Bay', 'Oilspring', 'Sandscar', 'Bronze Delta', 'Verdant Ford', 'Harbor Point', 'Long Valley', 'Greenmarch',
+  'Stonebridge', 'Falcon Rest', 'Southwatch', 'Lionsgate', 'Breakwater', 'Last Light', 'Tidewall', 'Highfield', 'Cobalt Isle', 'Fort Dawn', 'Coral Keep', 'Seastone',
+  'Windmere', 'Blackwater', 'Saltmarsh', 'Ridgeback', 'Amber Cliffs', 'Moonharbor'];
+const CQ_PERK = {
+  oil: { name: 'Oil Fields', ico: '🛢', key: 'inc', v: .06, txt: '+6% credit income' },
+  industry: { name: 'Factories', ico: '🏭', key: 'prod', v: .05, txt: '+5% troop production' },
+  mines: { name: 'Gold Mines', ico: '⛏', key: 'cash', v: 60, txt: '+$60 starting credits' },
+  fortress: { name: 'Fortress', ico: '🏰', key: 'fort', v: .05, txt: '+5% base armour' },
+  academy: { name: 'War Academy', ico: '🎖', key: 'dmg', v: .04, txt: '+4% troop damage' },
+  capital: { name: 'Capital', ico: '★', key: 'all', v: .06, txt: '+6% income, production, armour & damage' },
+};
+const CQ_POOL = { oil: { refinery: 2, barracks: 1.6, tower: .9, factory: .9, airfield: .8 }, industry: { factory: 2, barracks: 1.6, tower: .9, refinery: .8, airfield: .9 },
+  mines: { barracks: 2, refinery: 1.3, tower: 1, factory: 1, airfield: .8 }, fortress: { tower: 2, barracks: 1.6, obelisk: 1, factory: .9, refinery: .7 },
+  academy: { barracks: 2.2, airfield: 1.4, tower: 1, factory: 1, refinery: .8 }, capital: { barracks: 2, tower: 1.4, factory: 1.2, refinery: 1, airfield: 1, obelisk: 1, uplink: .5 } };
+
+function cqNew() {
+  const regs = []; let id = 0;
+  for (let r = 0; r < CQ_ROWS; r++) for (let c = 0; c < CQ_COLS; c++) if (CQ_LAND[r][c] === '1') {
+    let owner = 0;
+    if (r <= 1) owner = 4; else if (r >= 6) owner = (c >= 2 && c <= 3 && r === 7) || (c >= 2 && c <= 3 && r === 6) ? 1 : 0;
+    else owner = c <= 2 ? 2 : 3;
+    if (r === 4 && (c === 2 || c === 3)) owner = 0; if (r === 5 && (c === 2 || c === 3)) owner = 0;
+    regs.push({ id: id, r, c, owner, name: CQ_NAMES[id % CQ_NAMES.length], perk: ['oil', 'industry', 'mines', 'fortress', 'academy'][(r * 7 + c * 3 + id) % 5], wins: 0 }); id++;
+  }
+  // capitals: one per warlord at the far edge of their realm, the player's at the south
+  const cap = (f, pick) => { const L = regs.filter(x => x.owner === f).sort(pick)[0]; if (L) { L.perk = 'capital'; L.cap = f; } };
+  cap(4, (a, b) => a.r - b.r || Math.abs(a.c - 2.5) - Math.abs(b.c - 2.5)); cap(2, (a, b) => a.c - b.c || Math.abs(a.r - 4) - Math.abs(b.r - 4)); cap(3, (a, b) => b.c - a.c || Math.abs(a.r - 4) - Math.abs(b.r - 4));
+  cap(1, (a, b) => b.r - a.r || Math.abs(a.c - 2.5) - Math.abs(b.c - 2.5));
+  return { v: 1, regs, turn: 0, threat: null, log: ['The world war begins. Take the warlords’ lands one region at a time.'], sel: null, done: false };
+}
+const cqXY = g => { const w = Math.sqrt(3) * CQ_R; return [24 + w / 2 + g.c * w + (g.r % 2 ? w / 2 : 0), 34 + CQ_R + g.r * CQ_R * 1.5]; };
+const cqAdj = (a, b) => { if (a === b) return false; const dr = b.r - a.r; if (Math.abs(dr) > 1) return false; if (dr === 0) return Math.abs(b.c - a.c) === 1;
+  const off = a.r % 2 ? [0, 1] : [-1, 0]; return b.c - a.c === off[0] || b.c - a.c === off[1]; };
+const cqHex = (x, y, r) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 180 * (60 * k - 30); return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+
+Object.assign(UI.prototype, {
+  cq() { let C = store.get('conquest', null); if (!C || !C.regs) { C = cqNew(); store.set('conquest', C); } return C; },
+  cqSave(C) { store.set('conquest', C); },
+  cqBonus(C) { const B = { inc: 0, prod: 0, cash: 0, fort: 0, dmg: 0 };
+    for (const g of C.regs) if (g.owner === 1) { const P = CQ_PERK[g.perk]; if (P.key === 'all') { B.inc += P.v; B.prod += P.v; B.fort += P.v; B.dmg += P.v; } else B[P.key] += P.v; }
+    B.inc = Math.min(B.inc, .6); B.prod = Math.min(B.prod, .5); B.fort = Math.min(B.fort, .45); B.dmg = Math.min(B.dmg, .4); B.cash = Math.min(B.cash, 900); return B; },
+  // battle for a region: difficulty grows with how much of the world you already hold and how deep the region sits in enemy land
+  cqStage(C, g, defend) {
+    const mine = C.regs.filter(x => x.owner === 1).length, attacker = defend ? defend : g.owner;
+    const near = C.regs.filter(x => cqAdj(x, g) && x.owner > 1 && x.owner !== attacker).map(x => x.owner);
+    const lead = attacker > 1 ? attacker : (near[0] || 2 + (g.id % 3));
+    const enemies = [lead, ...[...new Set(near)].filter(f => f !== lead)].slice(0, 1 + Math.min(2, Math.floor(mine / 6)));
+    const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0))));
+    const tag = CQ_PERK[g.perk];
+    return { name: g.name, seed: 5000 + g.id * 31 + (g.wins + (C.turn || 0)) * 7, si: eq, n: Math.min(46, Math.round(20 + eq * .8 + (g.cap ? 4 : 0))), size: Math.min(1.75, .95 + eq * .03),
+      enemies, pool: Object.assign({ uplink: .4 }, CQ_POOL[g.perk]), feature: null, garr: Math.round(8 + eq * .5 + (g.cap ? 4 : 0)), par: 300 + eq * 12,
+      ai: { think: Math.max(2, 3 - eq * .03), aggr: .38 + eq * .008, prod: .85 + eq * .006, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
+      defend: defend ? 2 : 0, bonus: this.cqBonus(C), enemyCitadel: g.cap && eq >= 9,
+      brief: defend ? `${FAC[defend].name} forces are invading ${g.name}. Hold the region or lose its ${tag.name}.` : `${g.name} · ${tag.name}. ${attacker > 1 ? `Held by the ${FAC[attacker].name}.` : 'Unclaimed land: take it before the warlords do.'}${g.cap ? ' A warlord capital: expect their best.' : ''}` };
+  },
+  conquest() {
+    const C = this.cq(); AUD.setMode('menu'); this.hide('#scrTitle', '#scrCamp', '#hud', '#labels'); this.show('#scrConq'); this.V.active = false;
+    const cnt = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }; C.regs.forEach(g => cnt[g.owner]++); const total = C.regs.length;
+    const owned = new Set(C.regs.filter(g => g.owner === 1).map(g => g.id));
+    const front = g => g.owner !== 1 && C.regs.some(o => o.owner === 1 && cqAdj(o, g));
+    const W = 24 * 2 + Math.sqrt(3) * CQ_R * (CQ_COLS + .5), H = 34 + CQ_R * 1.5 * CQ_ROWS + CQ_R + 10;
+    const fill = f => f === 0 ? '#cfc8b4' : FAC[f].css;
+    let svg = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" id="cqSvg"><defs><pattern id="cqw" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q3.5-3 7 0t7 0" fill="none" stroke="#ffffff22" stroke-width="1.2"/></pattern></defs><rect width="100%" height="100%" fill="#1b5e7a"/><rect width="100%" height="100%" fill="url(#cqw)"/>`;
+    for (let r = 0; r < CQ_ROWS; r++) for (let c = 0; c < CQ_COLS; c++) if (CQ_LAND[r][c] === '0') { const [x, y] = cqXY({ r, c }); svg += `<polygon points="${cqHex(x, y, CQ_R - 1)}" fill="#ffffff10"/>`; }
+    for (const g of C.regs) { const [x, y] = cqXY(g), thr = C.threat && C.threat.rid === g.id, sel = C.sel === g.id, fr = front(g);
+      svg += `<g class="cqh ${fr ? 'front' : ''} ${thr ? 'thr' : ''} ${sel ? 'sel' : ''}" data-id="${g.id}"><polygon points="${cqHex(x, y, CQ_R - 1.2)}" fill="${fill(g.owner)}" stroke="${sel ? '#ffd23f' : '#1d2219'}" stroke-width="${sel ? 4 : 2}"/>
+        <text x="${x}" y="${y - 3}" class="pi">${CQ_PERK[g.perk].ico}</text><text x="${x}" y="${y + 13}" class="nm">${g.name.split(' ')[0]}</text>${thr ? `<text x="${x + 14}" y="${y - 12}" class="sw">⚔</text>` : ''}</g>`; }
+    svg += `</svg>`;
+    const bar = [1, 2, 3, 4, 0].map(f => `<i style="flex:${cnt[f] || .001};background:${fill(f)}"></i>`).join('');
+    const faces = [2, 3, 4].map(f => `<div class="wl ${cnt[f] ? '' : 'out'}" style="--c:${FAC[f].css}">${por(FAC[f].key)}<b>${cnt[f]}</b></div>`).join('');
+    const S = C.regs.find(g => g.id === C.sel);
+    let panel = `<div class="cqp hint">Tap a region next to your territory to attack it. Each region you hold adds its bonus to every Conquest battle.</div>`;
+    if (C.threat) { const T = C.regs.find(g => g.id === C.threat.rid); panel = `<div class="cqp thr"><b>⚔ ${T.name} is under attack by the ${FAC[C.threat.f].name}!</b><span>Defend it now, or it falls after your next battle.</span><button class="btn go" id="cqDef">Defend ${T.name}</button></div>`; }
+    if (S && !(C.threat && C.threat.rid === S.id)) { const P = CQ_PERK[S.perk], can = front(S) && !C.done;
+      const st = can ? this.cqStage(C, S) : null;
+      panel = `<div class="cqp"><div class="h"><b>${S.name}</b><em style="background:${fill(S.owner)}">${S.owner === 1 ? 'Yours' : S.owner ? FAC[S.owner].name : 'Unclaimed'}</em></div>
+        <span>${P.ico} ${P.name}: ${P.txt}${S.cap ? ' · warlord capital' : ''}</span>
+        ${st ? `<span class="foes">vs ${st.enemies.map(f => `<i style="--c:${FAC[f].css}">${por(FAC[f].key)}</i>`).join('')} · threat ${'▮'.repeat(Math.min(5, 1 + Math.floor(st.si / 6)))}${'▯'.repeat(Math.max(0, 4 - Math.floor(st.si / 6)))}</span><button class="btn go" id="cqGo">Attack ${S.name}</button>` : S.owner === 1 ? '<span>Held by you. Its bonus is active.</span>' : '<span class="dim">Not adjacent to your territory yet.</span>'}</div>`; }
+    const B = this.cqBonus(C);
+    $('#scrConq').innerHTML = `<div class="bar"><button class="ico" id="cqBack" aria-label="Back">◀</button><h2>Conquest</h2><div class="stars-total">${cnt[1]}/${total}</div></div>
+      <div class="cqtop"><div class="terr">${bar}</div><div class="wls"><div class="wl me" style="--c:${FAC[1].css}">${por('vanguard')}<b>${cnt[1]}</b></div>${faces}</div>
+      <div class="bon">Your lands: +${Math.round(B.inc * 100)}% income · +${Math.round(B.prod * 100)}% production · +${Math.round(B.fort * 100)}% armour · +${Math.round(B.dmg * 100)}% damage · +$${B.cash}</div></div>
+      <div class="cqmap">${svg}</div>${panel}<div class="cqlog">${C.log.slice(-3).reverse().map(l => `<div>${l}</div>`).join('')}</div>
+      <div class="row cqrow"><button class="btn alt" id="cqArm">Armory</button><button class="btn alt" id="cqReset">New war</button></div>`;
+    $('#scrConq').querySelectorAll('.cqh').forEach(e => e.addEventListener('click', () => { AUD.sfxPlay('click'); C.sel = +e.dataset.id; this.cqSave(C); this.conquest(); }));
+    $('#cqBack').onclick = () => { AUD.sfxPlay('click'); this.hide('#scrConq'); this.title(); };
+    $('#cqArm').onclick = () => { AUD.sfxPlay('click'); this.armory(); };
+    $('#cqReset').onclick = () => { if (!confirm('Start a new world war? Your Conquest map resets (campaign, Armory and ranks are kept).')) return; this.cqSave(cqNew()); this.conquest(); };
+    if ($('#cqGo')) $('#cqGo').onclick = () => { AUD.init(); AUD.sfxPlay('click'); this.cqLaunch(C, S, 0); };
+    if ($('#cqDef')) $('#cqDef').onclick = () => { AUD.init(); AUD.sfxPlay('click'); const T = C.regs.find(g => g.id === C.threat.rid); this.cqLaunch(C, T, C.threat.f); };
+    if (C.done) this.msg('The world is yours, Commander. Start a new war to play again.', 'good');
+  },
+  cqLaunch(C, g, defend) {
+    const st = this.cqStage(C, g, defend); this.conq = { rid: g.id, defend, st };
+    this.hide('#scrConq'); this.start(st);
+  },
+  // after a Conquest battle: update the map, then the warlords take their turn
+  cqAfter(win) {
+    const C = this.cq(), q = this.conq; this.conq = null; if (!q) return; const g = C.regs.find(x => x.id === q.rid); C.turn = (C.turn || 0) + 1; const L = C.log;
+    if (q.defend) { if (win) L.push(`Turn ${C.turn}: ${g.name} held against the ${FAC[q.defend].name}.`); else { g.owner = q.defend; L.push(`Turn ${C.turn}: ${g.name} fell to the ${FAC[q.defend].name}.`); } C.threat = null; }
+    else { if (C.threat) { const T = C.regs.find(x => x.id === C.threat.rid); if (T.owner === 1) { T.owner = C.threat.f; L.push(`Turn ${C.turn}: undefended, ${T.name} fell to the ${FAC[C.threat.f].name}.`); } C.threat = null; }
+      if (win) { const was = g.owner; g.owner = 1; g.wins++; L.push(`Turn ${C.turn}: ${g.name} conquered${was > 1 ? ` from the ${FAC[was].name}` : ''}. ${CQ_PERK[g.perk].txt}.`); if (g.cap && was > 1) L.push(`The ${FAC[was].name} capital has fallen!`); }
+      else L.push(`Turn ${C.turn}: the assault on ${g.name} failed.`); }
+    // warlords expand into unclaimed land and strike at your border
+    for (const f of [2, 3, 4]) { const mine = C.regs.filter(x => x.owner === f); if (!mine.length) continue;
+      const free = C.regs.filter(x => x.owner === 0 && mine.some(m => cqAdj(m, x))); if (free.length && Math.random() < .3) { const t = free[(Math.random() * free.length) | 0]; t.owner = f; L.push(`The ${FAC[f].name} seized ${t.name}.`); } }
+    if (!C.threat && Math.random() < Math.min(.65, .35 + C.turn * .02)) {
+      const opts = []; for (const m of C.regs.filter(x => x.owner === 1)) for (const e of C.regs) if (e.owner > 1 && cqAdj(e, m)) opts.push([m, e.owner]);
+      if (opts.length) { const [t, f] = opts[(Math.random() * opts.length) | 0]; C.threat = { rid: t.id, f }; L.push(`⚔ The ${FAC[f].name} are invading ${t.name}!`); } }
+    if (C.regs.every(x => x.owner === 1)) { C.done = true; L.push('The whole world flies your flag. Conquest complete!'); }
+    if (!C.regs.some(x => x.owner === 1)) { const home = C.regs.find(x => x.cap === 1); home.owner = 1; L.push('Driven to the sea, you regroup at your capital.'); }
+    C.sel = q.defend ? C.sel : g.id; this.cqSave(C);
+  },
+});
+
 // ---------- Boot + main loop ----------
 {
   let V, G, U;
@@ -2780,7 +3023,7 @@ class UI {
     await loadAssets(p => { $('#loadMsg').textContent = `Loading Blender models… ${Math.round(p * 100)}%`; $('#loadBar').style.width = Math.max(4, p * 100) + '%'; });
     V.kit = new UnitKit(V.scene); G = new Game(V); V.game = G; U = new UI(V, G);
   } catch (e) { $('#loadMsg').textContent = 'Could not start: ' + e.message; throw e; }
-  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase };
+  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj };
   U.title();
   { const L = $('#loading'); L.classList.add('out'); setTimeout(() => L.remove(), 600); }
   let last = performance.now(), time = 0, hudT = 0, fs = last;
