@@ -246,6 +246,16 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 @keyframes pin{from{scale:.85;opacity:0}}
 .panel h2{font-size:28px}
 .panel .tag{font-size:12px;color:#5b6152;text-transform:uppercase;letter-spacing:.08em}
+.vs{display:flex;align-items:center;gap:8px;margin:12px 0 10px;padding:10px;border:2px solid #1d2219;border-radius:16px;background:linear-gradient(135deg,#2b3324,#1d2219)}
+.vs .foes{flex:1;display:flex;gap:6px;justify-content:space-around;min-width:0}
+.vs .side{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+.vs .side .por{width:72px;height:72px;border-radius:14px;border:3px solid var(--c);background-color:#fff;box-shadow:0 0 0 2px #1d2219,0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.vs.n3 .side .por{width:58px;height:58px}.vs.n2 .foes .side .por{width:66px;height:66px}
+.vs .side b{font:400 13px 'Black Ops One',sans-serif;color:var(--c);letter-spacing:.02em;line-height:1}.vs .side small{font:600 10px 'Chakra Petch',sans-serif;color:#c9c2a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px}
+.vs .vsx{font:400 22px 'Black Ops One',sans-serif;color:#ffd23f;text-shadow:0 2px 0 #000;flex:none}
+.fq{margin:6px 0;padding:6px 10px;border-left:5px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 10%,#fff);font:600 13.5px/1.35 'Chakra Petch',sans-serif;color:#2b2a24}
+.fq em{display:block;font:700 11px 'Chakra Petch',sans-serif;font-style:normal;color:#6b685c;margin-top:2px}.fq.me{margin-bottom:12px}
+.fq .trait{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:6px;background:var(--c);color:#fff;font:600 11px 'Chakra Petch',sans-serif;font-style:normal}.fq .trait b{font-weight:700}
 .brief{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
 .brief .por{width:96px;height:96px;border-radius:16px;border:3px solid #1d2219;background-color:#fff;flex:none}
 .quote{font-size:15px;line-height:1.45}
@@ -311,7 +321,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "2.5", "date": "16 Dec 2026 10:34", "notes": "Armory overhaul: Command Rank, 14 upgrade lines up to Lv 20, three new special units unlocked by rank"};
+const BUILD = {"v": "2.6", "date": "16 Dec 2026 15:28", "notes": "Tougher enemies (Veteran default), unique faction looks and doctrines, 3-way briefings, Naval Yards and Sub Pens from Op 10, smooth hero drops"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -365,6 +375,10 @@ const BT = {
               desc: 'Launches gunships. Fast, fly over everything and immune to Guard Towers.' },
   obelisk:  { name: 'Prism Obelisk', prod: .25,  cap: 35,  def: 1.4, unit: 'inf',  range: 1.7, rof: .65, dmg: 3, air: true, value: 1.8, r: .45,
               desc: 'Charges a searing beam that deletes three troops per shot, ground or air.' },
+  naval:    { name: 'Naval Yard',    prod: .6,   cap: 80,  def: 1.3, unit: 'inf',  range: 2.2, rof: .9, dmg: 2, air: false, value: 2.6, r: .62, sea: true, bomb: { range: 5.2, every: 7.5, kill: 6, n: 3 },
+              desc: 'Floating dockyard. Its destroyer shells enemy bases in range and its marines cross water at full speed.' },
+  subpen:   { name: 'Sub Pen',       prod: .4,   cap: 55,  def: 1.6, unit: 'inf',  value: 2.4, r: .58, sea: true, torp: { range: 8, every: 11, kill: 10, n: 2 },
+              desc: 'Hidden submarine bunker. Fires torpedo salvos at distant enemy bases; its crews move fast over water.' },
   uplink:   { name: 'Sat Uplink',    prod: .3,   cap: 40,  def: 1.0, unit: 'inf',  value: 2.6, r: .5,
               desc: 'Hold one to charge the Orbital Lance, a strike that vaporises most of a garrison.' },
 };
@@ -455,7 +469,8 @@ const STAGES = [
     ai: { think: 2.08, aggr: 0.59, prod: 1.014, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
     brief: 'The final war. The whole world map, three armies, one Commander. Make it eternal.' },
 ];
-const CODEX = { barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
+if (STAGES[9]) STAGES[9].intel.unshift('naval'); if (STAGES[10]) STAGES[10].intel.unshift('subpen');
+const CODEX = { naval: 'naval', subpen: 'subpen', barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
 const HERO_INFO = {
   1: ['Juggernaut', 'Vanguard quad-track super-tank: twin long cannons, missile pods and enough armour to stroll through tower fire.'],
   2: ['Hellfang', 'Crimson reverse-jointed walker with a flamethrower arm and an autocannon. Burns through garrisons.'],
@@ -463,6 +478,8 @@ const HERO_INFO = {
   4: ['Tripod', 'Spectre crystal-cored walker striding on three stilts. Nobody knows what is inside.'] };
 const codexImg = (k, cls = '') => `<img class="cdx ${cls}" src="assets/codex/${k}.webp" alt="" loading="lazy">`;
 const INTEL = {
+  naval: ['naval', 'Naval Yard', BT.naval.desc],
+  subpen: ['subpen', 'Sub Pen', BT.subpen.desc],
   barracks: ['barracks', 'Barracks', 'Each base trains troops automatically. Bigger numbers win fights.'],
   tower: ['tower', 'Guard Tower', BT.tower.desc],
   airstrike: ['air', 'Airstrike unlocked', 'Call bombers on any enemy base to wipe 40% of its garrison. 40 second cooldown.'],
@@ -684,9 +701,11 @@ class WarAudio {
     if (!this.ok('say_' + (key || text), 4000) || !this.ok('say', 1200)) return;
     try {
       this.sfxPlay('radio');
-      const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = .55; u.volume = .9;
-      const vs = speechSynthesis.getVoices(); const v = vs.find(v => /en-(US|GB)/.test(v.lang) && /female|samantha|karen|zira|serena|google uk english female/i.test(v.name)) || vs.find(v => /^en/.test(v.lang)); if (v) u.voice = v;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      // speech runs after the current frame has been drawn (iOS can block the main thread inside speak())
+      setTimeout(() => { try {
+        const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = .55; u.volume = .9;
+        if (this.vox === undefined) { const vs = speechSynthesis.getVoices(); if (vs.length) this.vox = vs.find(v => /en-(US|GB)/.test(v.lang) && /female|samantha|karen|zira|serena|google uk english female/i.test(v.name)) || vs.find(v => /^en/.test(v.lang)) || null; }
+        if (this.vox) u.voice = this.vox; if (speechSynthesis.speaking) speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { } }, 120);
     } catch (e) { }
   }
 }
@@ -817,7 +836,7 @@ const stadium = (len, r, n = 6) => { const p = []; for (let i = 0; i <= n; i++) 
 const sandRing = (r, p, x = 0, z = 0, y = .12) => { const t = mk(new THREE.TorusGeometry(r, .04, 5, 22), MAT.sand, x, y, z, p); t.rotation.x = Math.PI / 2; t.scale.z = .65; return t; };
 function clean(geo) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.morphAttributes = {}; g.clearGroups(); return g; }
 function mg(...list) { return mergeGeometries(list.map(([g, m]) => { const c = clean(g); if (m) c.applyMatrix4(m); return c; })); }
-const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), typeof s === 'number' ? new THREE.Vector3(s, s, s) : s);
+const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), typeof s === 'number' ? new THREE.Vector3(s, s, s) : Array.isArray(s) ? new THREE.Vector3(...s) : s);
 function mergeStatic(g, keep, top = true) {
   if (top) for (const k of keep) if (k && !k.isMesh && k.parent) mergeStatic(k, new Set([...keep].filter(o => o !== k)), false);
   g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), buckets = new Map(), rm = [];
@@ -889,7 +908,50 @@ async function loadAssets(onProgress) {
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.geometry.userData.shared = true; } });
     ASSET[n] = g.scene; onProgress?.(++done / ASSET_NAMES.length);
   }));
+  buildSeaAssets();
   EMBG.length = 0; EMB.forEach(t => { const c = t.clone(); c.flipY = false; c.needsUpdate = true; EMBG.push(c); });
+}
+
+// ---------- Sea bases (procedural, same material-name conventions as the Blender kit so faction paint applies) ----------
+function buildSeaAssets() {
+  const M = {}; const mat = (n, c, r = .7, m = .1) => M[n] || (M[n] = Object.assign(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), { name: n }));
+  const TR = mat('TRIM', 0x47c23a), TR2 = mat('TRIM2', 0x2a6a22), GL = mat('GLOW', 0x47c23a), CON = mat('concrete', 0xc4bfb1, .9), CON2 = mat('concrete2', 0x9c978a, .9), DK = mat('dark', 0x3a3f3a, .6, .3), MET = mat('metal', 0x8d959b, .45, .5), HZ = mat('hazard', 0xe8c13a, .6), PL = mat('plank', 0x9a7550, .85), GLS = mat('GLASS', 0x9fd8ff, .2), WH = mat('white', 0xeeeae0, .6);
+  const add = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, name) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); if (name) o.name = name; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), C = (a, b, h, n = 12, open, t0, tl) => new THREE.CylinderGeometry(a, b, h, n, 1, open, t0, tl);
+  // Naval Yard: octagonal floating dock, pier, crane and a docked destroyer whose forward gun shells the coast
+  const N = new THREE.Group(); N.name = 'naval';
+  add(N, C(.62, .66, .09, 8), CON, 0, .045); add(N, C(.6, .6, .012, 8), CON2, 0, .095);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; add(N, C(.035, .035, .07, 8), HZ, Math.cos(a) * .58, .13, Math.sin(a) * .58); }
+  add(N, B(.95, .03, .2), PL, -.02, .11, -.3); add(N, B(.9, .018, .02), TR, -.02, .13, -.2);
+  const ship = new THREE.Group(); ship.position.set(0, .1, .14); N.add(ship);
+  const hull = new THREE.Shape(); hull.moveTo(-.46, -.08); hull.lineTo(.36, -.08); hull.lineTo(.52, 0); hull.lineTo(.36, .08); hull.lineTo(-.46, .08); hull.lineTo(-.46, -.08);
+  const hg = new THREE.ExtrudeGeometry(hull, { depth: .13, bevelEnabled: false }); hg.rotateX(Math.PI / 2); hg.translate(0, .13, 0);
+  add(ship, hg, MET); add(ship, B(.9, .02, .162), TR, -.02, .005, 0);
+  add(ship, B(.3, .1, .12), WH, -.12, .18, 0); add(ship, B(.16, .07, .1), WH, -.08, .26, 0); add(ship, B(.15, .02, .102), GLS, -.04, .27, 0);
+  add(ship, C(.022, .03, .22, 8), DK, -.14, .34, 0); add(ship, B(.12, .012, .012), MET, -.14, .42, 0, 0, 0, 0, 'spin_300');
+  add(ship, C(.012, .012, .02, 6), GL, -.14, .46, 0);
+  add(ship, C(.03, .036, .09, 8), DK, -.3, .2, 0); add(ship, C(.024, .03, .06, 8), DK, -.3, .27, 0);
+  const tur = new THREE.Group(); tur.position.set(.24, .17, 0); ship.add(tur); add(tur, C(.06, .07, .06, 10), TR2, 0, 0, 0); add(tur, C(.012, .012, .2, 6), DK, .1, .01, 0, 0, 0, Math.PI / 2);
+  const mz = new THREE.Object3D(); mz.name = 'muzzle'; mz.position.set(.44, .27, .14); N.add(mz);
+  const crane = new THREE.Group(); crane.position.set(-.42, .1, -.32); N.add(crane);
+  add(crane, B(.06, .5, .06), HZ, 0, .25, 0); add(crane, B(.5, .04, .05), HZ, .18, .5, 0); add(crane, B(.1, .06, .08), TR, -.05, .48, 0); add(crane, C(.004, .004, .2, 4), DK, .38, .38, 0);
+  add(N, B(.14, .1, .1), CON2, .4, .15, -.32); add(N, B(.15, .02, .11), TR, .4, .21, -.32); add(N, B(.09, .07, .09), PL, .22, .145, -.32);
+  ASSET.naval = N;
+  // Sub Pen: half-submerged concrete arch bunker with a surfaced submarine and missile hatches
+  const S = new THREE.Group(); S.name = 'subpen';
+  add(S, B(1.2, .09, .9), CON, 0, .045, 0); add(S, B(1.16, .014, .86), CON2, 0, .096, 0);
+  const arch = C(.34, .34, .62, 16, false, -Math.PI / 2, Math.PI); arch.rotateZ(Math.PI / 2); arch.rotateY(Math.PI / 2);
+  add(S, arch, CON, -.2, .1, -.15); add(S, B(.62, .36, .04), DK, -.2, .2, .17);
+  add(S, B(.64, .04, .05), TR, -.2, .42, .17); add(S, B(.06, .06, .06), GL, -.2, .44, .2);
+  const sub = new THREE.Group(); sub.position.set(-.2, .07, .26); S.add(sub);
+  const cap = new THREE.CapsuleGeometry(.075, .62, 6, 12); cap.rotateZ(Math.PI / 2); cap.scale(1, .8, 1);
+  add(sub, cap, DK, 0, .04, .0); add(sub, B(.7, .012, .02), TR, 0, .1, 0);
+  add(sub, B(.14, .12, .06), DK, .04, .15, 0); add(sub, B(.142, .02, .062), TR2, .04, .2, 0); add(sub, C(.006, .006, .12, 4), MET, .08, .26, 0); add(sub, C(.01, .01, .01, 6), GL, .08, .32, 0);
+  add(sub, B(.03, .1, .006), DK, -.4, .06, 0);
+  for (let i = 0; i < 3; i++) { add(S, C(.05, .05, .02, 12), MET, .3, .105, -.28 + i * .2); add(S, C(.035, .035, .022, 12), HZ, .3, .11, -.28 + i * .2); }
+  add(S, B(.16, .14, .16), CON2, .38, .17, .25); add(S, B(.17, .02, .17), TR, .38, .25, .25); add(S, C(.01, .01, .14, 4), MET, .42, .33, .25); add(S, B(.12, .012, .012), MET, .42, .4, .25, 0, 0, 0, 'spin_250');
+  const mz2 = new THREE.Object3D(); mz2.name = 'muzzle'; mz2.position.set(.3, .15, -.08); S.add(mz2);
+  ASSET.subpen = S;
 }
 const EMBG = [];
 const GLBMAT = {};
@@ -957,6 +1019,41 @@ function buildHero(fac) {
 }
 const _qa = new THREE.Quaternion(), _ax = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
 function localRot(o, axis, a) { o.quaternion.copy(o.userData.q0).multiply(_qa.setFromAxisAngle(_ax[axis], a)); }
+
+// ---------- Faction identity: each army gets its own silhouette parts and proportions on the shared troop rigs ----------
+// [faction, kind, part the piece rides on, material, geometry, matrix in model space]
+const FSCALE = { inf: { 1: [1, 1, 1], 2: [1.14, 1.04, 1.12], 3: [1.06, .96, 1.06], 4: [.9, 1.14, .9] }, tank: { 1: [1, 1, 1], 2: [1.12, 1.06, 1.08], 3: [1.1, .94, 1.06], 4: [.94, .96, 1.1] }, air: { 1: [1, 1, 1], 2: [1.08, 1, 1.08], 3: [1.1, .96, 1], 4: [.96, 1, 1.06] } };
+function accDefs() {
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), C = (r1, r2, h, n = 8) => new THREE.CylinderGeometry(r1, r2, h, n), O = r => new THREE.OctahedronGeometry(r, 0), T = (R, r) => new THREE.TorusGeometry(R, r, 6, 20), K = (r, h) => new THREE.ConeGeometry(r, h, 6), PI = Math.PI;
+  return [
+    // Vanguard: radio packs and antennas, rotor skids - disciplined regular army
+    [1, 'inf', 'body', 'dark', B(.085, .095, .05), M4(0, .2, -.095)], [1, 'inf', 'body', 'dark', C(.004, .004, .16, 4), M4(.03, .31, -.1)],
+    [1, 'tank', 'turret', 'dark', C(.005, .005, .2, 4), M4(-.06, .34, -.08)], [1, 'tank', 'hull', 'dark', B(.2, .03, .05), M4(0, .14, -.15)],
+    [1, 'air', 'body', 'dark', B(.012, .012, .34), M4(.09, .0, 0)], [1, 'air', 'body', 'dark', B(.012, .012, .34), M4(-.09, .0, 0)],
+    // Crimson Brotherhood: horned helmets, spiked pauldrons, capes; ram-plough tanks with exhaust stacks; spiked gunships
+    [2, 'inf', 'body', 'bone', K(.018, .085), M4(.055, .36, .01, 0, 0, -.55)], [2, 'inf', 'body', 'bone', K(.018, .085), M4(-.055, .36, .01, 0, 0, .55)],
+    [2, 'inf', 'body', 'dark', B(.06, .035, .075), M4(.088, .245, 0, 0, 0, -.3)], [2, 'inf', 'body', 'dark', B(.06, .035, .075), M4(-.088, .245, 0, 0, 0, .3)],
+    [2, 'inf', 'body', 'tint', B(.13, .17, .012), M4(0, .19, -.088, .12)],
+    [2, 'tank', 'hull', 'dark', B(.29, .075, .025), M4(0, .09, .2, -.35)], ...[-.09, 0, .09].map(x => [2, 'tank', 'hull', 'bone', K(.018, .07), M4(x, .09, .235, PI / 2)]),
+    [2, 'tank', 'hull', 'dark', C(.018, .022, .12), M4(.085, .19, -.15)], [2, 'tank', 'hull', 'dark', C(.018, .022, .12), M4(-.085, .19, -.15)],
+    [2, 'tank', 'turret', 'bone', K(.02, .08), M4(.08, .3, .02, 0, 0, -.6)], [2, 'tank', 'turret', 'bone', K(.02, .08), M4(-.08, .3, .02, 0, 0, .6)],
+    [2, 'air', 'body', 'dark', C(.028, .028, .14, 6), M4(.19, .1, .03, PI / 2)], [2, 'air', 'body', 'dark', C(.028, .028, .14, 6), M4(-.19, .1, .03, PI / 2)],
+    [2, 'air', 'body', 'dark', B(.4, .016, .05), M4(0, .1, .03)], [2, 'air', 'body', 'bone', K(.03, .12), M4(0, .1, .24, PI / 2)],
+    // Amber Syndicate: wide-brim hats and bedrolls; sand-skirted tanks hauling fuel drums; cargo stub-wings
+    [3, 'inf', 'body', 'sand', C(.1, .1, .012, 12), M4(0, .335, 0)], [3, 'inf', 'body', 'sand', C(.05, .06, .045, 10), M4(0, .36, 0)],
+    [3, 'inf', 'body', 'leather', C(.03, .03, .15, 8), M4(0, .27, -.095, 0, 0, PI / 2)], [3, 'inf', 'body', 'leather', B(.02, .2, .015), M4(0, .2, .078, 0, 0, .7)],
+    [3, 'tank', 'hull', 'sand', B(.012, .06, .34), M4(.145, .075, 0)], [3, 'tank', 'hull', 'sand', B(.012, .06, .34), M4(-.145, .075, 0)],
+    [3, 'tank', 'hull', 'leather', C(.028, .028, .07, 10), M4(.06, .17, -.165)], [3, 'tank', 'hull', 'leather', C(.028, .028, .07, 10), M4(-.06, .17, -.165)],
+    [3, 'tank', 'turret', 'sand', B(.1, .03, .1), M4(0, .33, -.08)],
+    [3, 'air', 'body', 'sand', B(.48, .018, .08), M4(0, .08, -.02)], [3, 'air', 'body', 'leather', C(.03, .03, .1, 8), M4(.2, .05, -.02, PI / 2)], [3, 'air', 'body', 'leather', C(.03, .03, .1, 8), M4(-.2, .05, -.02, PI / 2)],
+    // Spectre Collective: glowing visors, crystal spines and halos; hover tanks on light pads; ring-drives on gunships
+    [4, 'inf', 'body', 'glow', B(.13, .022, .02), M4(0, .31, .075)], [4, 'inf', 'body', 'glow', O(.04), M4(0, .3, -.1, 0, 0, 0, [1, 2.2, 1])],
+    [4, 'inf', 'body', 'glow', T(.06, .006), M4(0, .41, 0, PI / 2)],
+    ...[[.1, .11], [-.1, .11], [.1, -.11], [-.1, -.11]].map(([x, z]) => [4, 'tank', 'hull', 'glow', C(.05, .035, .018, 12), M4(x, .035, z)]),
+    [4, 'tank', 'turret', 'glow', O(.05), M4(0, .34, -.06, 0, 0, 0, [.6, 2, 1])], [4, 'tank', 'hull', 'dark', B(.26, .02, .3), M4(0, .055, 0)],
+    [4, 'air', 'body', 'glow', T(.21, .011), M4(0, .12, -.04, PI / 2)], [4, 'air', 'body', 'glow', O(.05), M4(0, -.01, .02, 0, 0, 0, [1, 1.8, 1])],
+  ];
+}
 // ---------- Instanced troop kit built from the Blender unit models ----------
 class UnitKit {
   constructor(scene) {
@@ -982,19 +1079,31 @@ class UnitKit {
       }
       this.U[kind] = parts;
     }
+    // faction add-ons: one instanced mesh per (faction, kind, part, material); placed with the part's own transform
+    const am = { dark: new THREE.MeshStandardMaterial({ color: 0x33372f, roughness: .7, metalness: .3 }), bone: new THREE.MeshStandardMaterial({ color: 0xe9e1c8, roughness: .5 }), sand: new THREE.MeshStandardMaterial({ color: 0xd4b27a, roughness: .85 }), leather: new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: .8 }) };
+    const gm = f => new THREE.MeshStandardMaterial({ color: FAC[f].hex, emissive: FAC[f].hex, emissiveIntensity: 1.6, roughness: .3 });
+    const grp = {}; for (const [f, kind, pn0, mcls, geo, mtx] of accDefs()) { const pn = kind === 'air' && pn0 === 'body' ? Object.keys(this.U.air).find(k => k.startsWith('body')) : pn0; const P = this.U[kind][pn]; if (!P) continue;
+      const g = clean(geo); g.applyMatrix4(new THREE.Matrix4().makeTranslation(-P.off.x, -P.off.y, -P.off.z).multiply(mtx)); const key = `${f}|${kind}|${pn}|${mcls}`; (grp[key] ||= []).push(g); }
+    this.A = {}; for (const key in grp) { const [f, kind, pn, mcls] = key.split('|'); const m = new THREE.InstancedMesh(mergeGeometries(grp[key]), mcls === 'glow' ? gm(+f) : mcls === 'tint' ? mats.tint : am[mcls], cap[kind]);
+      m.castShadow = mcls !== 'glow'; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); ((this.A[`${f}|${kind}|${pn}`]) ||= []).push({ m, cls: mcls === 'tint' ? 'tint' : 'fixed' }); }
+    this.fac = 1; this.fsv = [1, 1, 1];
     this.S = 1.4; this.M = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.v = new THREE.Vector3(); this.sv = new THREE.Vector3(1.4, 1.4, 1.4); this.one = new THREE.Vector3(1, 1, 1);
     this.col = new THREE.Color(); this.col2 = new THREE.Color(); this.qa = new THREE.Quaternion();
   }
-  begin() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.count = 0; }
-  base(x, y, z, ry, rx = 0, rz = 0, sy = 1) { const k = 1 / Math.sqrt(sy); this.sv.set(1.4 * k, 1.4 * sy, 1.4 * k); this.e.set(rx, ry, rz, 'YXZ'); this.q.setFromEuler(this.e); this.v.set(x, y, z); this.M.compose(this.v, this.q, this.sv); return this.M; }
+  begin() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.count = 0; for (const k in this.A) for (const { m } of this.A[k]) m.count = 0; }
+  base(x, y, z, ry, rx = 0, rz = 0, sy = 1) { const k = 1 / Math.sqrt(sy), f = this.fsv; this.sv.set(1.4 * k * f[0], 1.4 * sy * f[1], 1.4 * k * f[2]); this.e.set(rx, ry, rz, 'YXZ'); this.q.setFromEuler(this.e); this.v.set(x, y, z); this.M.compose(this.v, this.q, this.sv); return this.M; }
   part(kind, name, axis, ang, color, color2, zang = 0) {
     const P = this.U[kind][name]; if (!P) return;
     this.qa.copy(P.q0); if (zang) this.qa.multiply(_qa.setFromAxisAngle(_ax.z, zang)); if (axis) this.qa.multiply(_qa.setFromAxisAngle(_ax[axis], ang));
     this.L.compose(P.off, this.qa, this.one); this.R.multiplyMatrices(this.M, this.L);
     for (const { m, cls } of P.meshes) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color); else if (cls === 'tint2') m.setColorAt(i, color2); }
+    const A = this.A[`${this.fac}|${kind}|${name}`]; if (A) for (const { m, cls } of A) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color2); }
   }
+  showAll() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.visible = true; for (const k in this.A) for (const { m } of this.A[k]) m.visible = true; }
+  setFac(kind, fac) { this.fac = fac; this.fsv = FSCALE[kind][fac] || FSCALE[kind][1]; }
   // Clash-style poses: 'run' (bouncy squash & stretch), 'charge' (sprint, arm thrown forward), 'cheer' (jumping, arms up)
   soldier(x, y, z, ry, ph, fac, rocket, pose = 'run', t = 0) {
+    this.setFac('inf', fac);
     this.col.setHex(FAC[fac].hex).multiplyScalar(.95); this.col2.setHex(FAC[fac].hex).offsetHSL(0, -.05, -.18);
     let sw = 0, jump = 0, sy = 1, lean = .1, aL, aR, zL = 0, zR = 0;
     if (pose === 'cheer') { const j = Math.abs(Math.sin(t * 7 + ph)); jump = j * .07; sy = 1 + (j - .45) * .16; lean = -.08;
@@ -1015,14 +1124,17 @@ class UnitKit {
     this.base(x, y + jump, z, ry); this.part('inf', 'legL', 'x', sw, this.col, this.col2); this.part('inf', 'legR', 'x', -sw, this.col, this.col2);
   }
   tankAt(x, y, z, ry, try_, fac, pitch = 0) {
+    this.setFac('tank', fac); const hov = fac === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, .25).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.55);
-    this.base(x, y, z, ry, pitch + Math.sin(performance.now() * .009 + x * 7) * .03); this.part('tank', 'gear'); this.part('tank', 'hull', null, 0, this.col, this.col2); this.part('tank', 'turret', 'y', try_ - ry, this.col, this.col2);
+    this.base(x, y, z, ry, pitch + Math.sin(performance.now() * .009 + x * 7) * .03); if (!hov) this.part('tank', 'gear'); this.part('tank', 'hull', null, 0, this.col, this.col2); this.part('tank', 'turret', 'y', try_ - ry, this.col, this.col2);
   }
   heliAt(x, y, z, ry, rot, tilt, fac) {
+    this.setFac('air', fac);
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, .15).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.6);
     this.base(x, y, z, ry, tilt); this.part('air', 'body', null, 0, this.col, this.col2); this.part('air', 'rotor', 'y', rot); this.part('air', 'trot', 'x', rot * 2.3);
   }
-  end() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+  end() { const up = m => { m.visible = m.count > 0; if (!m.count) return; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; };
+    for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) up(m); for (const k in this.A) for (const { m } of this.A[k]) up(m); }
 }
 
 // ---------- VFX: particle sprites, tracers, shockwave rings, beams ----------
@@ -1174,9 +1286,14 @@ function genMap(st, portrait) {
     const c = neutrals.filter(b => b.owner === 0 && b.type !== 'uplink').sort((a, b) => dist(a, h) - dist(b, h))[0];
     if (c) { c.owner = h.owner; c.type = 'barracks'; c.count = 10; }
   }
+  // from Op 10 the war goes to sea: coastal neutrals become Naval Yards and Sub Pens sitting out on the water
+  if (si >= 9) { const nSea = si >= 18 ? 4 : si >= 13 ? 3 : 2;
+    const cand = B.filter(b => b.owner === 0 && b.type !== 'uplink').sort((a, b) => Math.max(Math.abs(b.x) / hw, Math.abs(b.z) / hh * .8) - Math.max(Math.abs(a.x) / hw, Math.abs(a.z) / hh * .8));
+    const pick = []; for (const c of cand) { if (pick.length >= nSea) break; if (pick.every(p => dist(p, c) > 3.2)) pick.push(c); }
+    pick.forEach((b, k) => { b.type = k % 2 ? 'subpen' : 'naval'; b.sea = true; }); }
   const maxD = 19;
   for (const b of B) {
-    if (b.owner === 0) b.count = Math.round(3 + st.garr * (.25 + .75 * dist(b, P) / maxD) + R() * 4 + ((b.type === 'tower' || b.type === 'obelisk') ? 5 : 0) + (b.type === 'uplink' ? 6 : 0));
+    if (b.owner === 0) b.count = Math.round(3 + st.garr * (.25 + .75 * dist(b, P) / maxD) + R() * 4 + ((b.type === 'tower' || b.type === 'obelisk') ? 5 : 0) + (b.type === 'uplink' ? 6 : 0) + (b.sea ? 6 : 0));
     else if (b.type === 'hq') b.count = b.owner === 1 ? 22 + Math.max(0, si) * 2 : 18 + Math.round(Math.max(0, si) * 1.2);
   }
   // road network: minimum spanning tree + a few loops
@@ -1220,10 +1337,11 @@ class Terrain {
     const B = map.bases, L = map.links;
     const field = (x, z) => {
       let v = -1, dn = 99, dl = 99;
-      for (const b of B) { const d = Math.hypot(x - b.x, z - b.z); if (d < dn) dn = d; v = Math.max(v, 1 - d / 2.2); }
+      for (const b of B) { if (b.sea) continue; const d = Math.hypot(x - b.x, z - b.z); if (d < dn) dn = d; v = Math.max(v, 1 - d / 2.2); }
       for (const [i, j, w] of L) { const sd = segDist(x, z, B[i].x, B[i].z, B[j].x, B[j].z); if (sd < dl) dl = sd; v = Math.max(v, .7 - sd / w); }
       for (const [ix, iz, r] of map.islets) v = Math.max(v, .5 - Math.hypot(x - ix, z - iz) / r);
       v += (noise(x * .28 + 5, z * .28) - .5) * 1.0 + (noise(x * 1.1, z * 1.1) - .5) * .26;
+      for (const b of B) if (b.sea) v = Math.min(v, Math.hypot(x - b.x, z - b.z) / 1.05 - 1.2);   // open water around sea bases
       v = Math.max(v, 1 - dn / 1.1);
       return [v, dn, dl];
     };
@@ -1458,6 +1576,8 @@ class Terrain {
 
 // ---------- Battle simulation: bases, squads, towers, AI, support powers ----------
 const ICON = {
+  naval: 'M2 15h20l-3 5H5zM6 14V9h6v5zm7 0v-3h5v3zM8 8V4h2v4z',
+  subpen: 'M3 13a9 3.5 0 0 1 18 0 9 3.5 0 0 1-18 0zM10 9V6h4v3zM13 6V3h1v3z',
   hq: 'M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9L3.5 8.2l5.9-.8z',
   barracks: 'M2 20v-6a10 8 0 0 1 20 0v6h-6v-5h-8v5z',
   tower: 'M5 21v-8h2V9h10v4h2v8zM10 9V4h1v5zm3 0V4h1v5z',
@@ -1486,6 +1606,17 @@ const RESERVE = {   // special units bought in the Armory between missions; high
   carrier: { name: 'Strike Carrier', unit: 'air', n: 32, mult: 1.7, spd: 1.3, cost: 420, rank: 7, say: 'Carrier group launching', desc: '32 strike craft · ignore terrain, 70% harder' },
 };
 // ---- Armory: Command Rank grows with campaign stars; each rank raises upgrade caps and unlocks new lines ----
+// ---- difficulty: how hard the enemy commanders play. Recruit = the original balance ----
+// ---- faction doctrines: each army fights differently (dmg = field + siege power, spd = march speed, inc = credit income) ----
+const TRAIT = { 1: { dmg: 1, spd: 1, inc: 1, tag: 'Balanced', txt: 'Balanced doctrine' }, 2: { dmg: 1.25, spd: .9, inc: 1, tag: 'Brutal', txt: 'Hit 25% harder · march 10% slower' },
+  3: { dmg: .92, spd: 1, inc: 1.35, tag: 'Oil money', txt: '+35% credit income · 8% weaker troops' }, 4: { dmg: .92, spd: 1.25, inc: 1, tag: 'Phase drives', txt: 'Move 25% faster · 8% weaker troops' } };
+const pow = q => (q.mult || 1) * (TRAIT[q.owner] || TRAIT[1]).dmg;
+const DIFF = [
+  { name: 'Recruit', think: 1, aggr: 0, prod: 1, inc: .6, spend: .35, gunOp: 6, artOp: 5, big: 12, hero: 110, lance: 95, cash: 1, funds: 1, desc: 'Relaxed enemies · original balance' },
+  { name: 'Veteran', think: .8, aggr: .1, prod: 1.1, inc: .85, spend: .55, gunOp: 3, artOp: 3, big: 9, hero: 85, lance: 78, cash: 1.3, funds: 1.25, desc: 'Faster, richer, coordinated enemies · +25% war funds' },
+  { name: 'Elite', think: .64, aggr: .2, prod: 1.22, inc: 1.1, spend: .75, gunOp: 0, artOp: 1, big: 6, hero: 65, lance: 62, cash: 1.7, funds: 1.6, desc: 'Ruthless commanders who gang up and fortify · +60% war funds' },
+];
+const diffNow = () => DIFF[clamp(store.get('diff', 1), 0, 2)];
 const RANKS = ['Recruit', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Major', 'Colonel', 'Brigadier', 'General', 'Field Marshal'];
 const RANK_STARS = [0, 4, 9, 15, 22, 30, 39, 48, 58, 68];
 const ARM = {
@@ -1536,11 +1667,14 @@ class Game {
     this.map = genMap(st, this.V.portrait());
     this.terrain = new Terrain(this.root, this.map); this.terrain.fxRef = this.fx;
     this.facs = [1, ...st.enemies];
+    // heroes are built before the battle (model clone + outline + shader compile) so a hero drop never stalls a frame
+    this.heroPool = {}; if (!demo) { for (const f of this.facs) this.poolHero(f, true); if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); for (const f in this.heroPool) this.heroPool[f].forEach(h => h.visible = false);
+      this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${f}.webp`; im.decode && im.decode().catch(() => { }); return im; }); }
     this.bases = this.map.bases.map((b, i) => this.makeBase(b, i));
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
     this.squads = []; this.party = []; this.flights = []; this.strikes = []; this.shells = []; this.seenHero = {}; this.time = 0; this.over = false; this.sid = 0; this.heat = 0; this.checkT = 0;
-    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); this.cash = [0, ECON.start + 25 * (pk.chest || 0), ECON.start, ECON.start, ECON.start]; this.res = demo ? {} : { ...(this.resSrc || {}) };
+    this.stats = { sent: 0, captured: 0, lost: 0, killed: 0, spent: 0 }; const pk = this.perk = demo ? {} : (this.perkSrc || {}); const D = this.D = diffNow(); this.cash = [0, ECON.start + 25 * (pk.chest || 0), ECON.start * D.cash, ECON.start * D.cash, ECON.start * D.cash]; this.res = demo ? {} : { ...(this.resSrc || {}) };
     const un = st.unlock || [];
     this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 } };
     { const A = this.ab, f = k => 1 - .04 * this.pk(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
@@ -1577,7 +1711,7 @@ class Game {
   capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)) * (b.owner === 1 ? 1 + .04 * this.pk('recruit') : 1); }
   defOf(b) { return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1) * (b.owner === 1 ? 1 + .05 * this.pk('fort') : 1); }
   unitOf(b) { return b.unitT || b.def.unit; }
-  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.owner === 1 ? 1 + .05 * this.pk('income') : 1); }
+  incomeOf(b) { return b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.owner === 1 ? 1 + .05 * this.pk('income') : 1) * (TRAIT[b.owner] || TRAIT[1]).inc; }
   // price of an upgrade, or 0 when it is not available on this base right now
   price(b, kind, arg) { const v = this.price0(b, kind, arg); return b.owner === 1 && v ? Math.round(v * (1 - .03 * this.pk('eng'))) : v; }
   price0(b, kind, arg) {
@@ -1652,13 +1786,16 @@ class Game {
   }
   spawnSquad(from, to, n, unit) {
     const dx = to.x - from.x, dz = to.z - from.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, U = UNIT[unit];
-    const sq = { id: this.sid++, owner: from.owner, unit, U, n, x: from.x + ux * Math.max(.4, from.def.r * BS * (unit === 'hero' ? 1.25 : .62)), z: from.z + uz * Math.max(.4, from.def.r * BS * (unit === 'hero' ? 1.25 : .62)), ux, uz, to, from, ph: Math.random() * 6, yaw: Math.atan2(ux, uz), vis: Math.min(U.maxVis, Math.ceil(n / U.per)), lat: (Math.random() - .5) * .14, dust: 0 }; this.squads.push(sq);
+    const sq = { marine: !!from.def.sea, id: this.sid++, owner: from.owner, unit, U, n, x: from.x + ux * Math.max(.4, from.def.r * BS * (unit === 'hero' ? 1.25 : .62)), z: from.z + uz * Math.max(.4, from.def.r * BS * (unit === 'hero' ? 1.25 : .62)), ux, uz, to, from, ph: Math.random() * 6, yaw: Math.atan2(ux, uz), vis: Math.min(U.maxVis, Math.ceil(n / U.per)), lat: (Math.random() - .5) * .14, dust: 0 }; this.squads.push(sq);
     if (unit === 'air' && from.owner === 1) AUD.sfxPlay('plane');
     return sq;
   }
+  poolHero(f, show) { const h = buildHero(f); h.position.set(0, -60, 0); h.visible = !!show; this.root.add(h); (this.heroPool[f] = this.heroPool[f] || []).push(h); }
+  takeHero(f) { const L = this.heroPool && this.heroPool[f]; let h = L && L.pop(); if (!h) { h = buildHero(f); this.root.add(h); }
+    h.visible = true; const root = this.root; setTimeout(() => { if (this.root === root && !this.over) this.poolHero(f, false); }, 3000); return h; }
   spawnHero(owner, to) {
     const src = this.bases.filter(b => b.owner === owner && b !== to).sort((a, b) => Math.hypot(a.x - to.x, a.z - to.z) - Math.hypot(b.x - to.x, b.z - to.z))[0]; if (!src) return null;
-    const s = this.spawnSquad(src, to, 25 + (owner === 1 ? 2 * this.pk('hero') : 0), 'hero'); s.lat = 0; s.delay = 1.05; s.drop = 0; s.hero = buildHero(owner); s.hero.rotation.order = 'YXZ'; s.hero.rotation.y = s.yaw; s.hero.position.set(s.x, src.y + 5, s.z); this.root.add(s.hero);
+    const s = this.spawnSquad(src, to, 25 + (owner === 1 ? 2 * this.pk('hero') : 0), 'hero'); s.lat = 0; s.delay = 1.05; s.drop = 0; s.hero = this.takeHero(owner); s.hero.rotation.order = 'YXZ'; s.hero.rotation.y = s.yaw; s.hero.position.set(s.x, src.y + 5, s.z); this.root.add(s.hero);
     s.firstSeen = !this.seenHero[owner]; if (!this.demo) this.emit('banner', owner); this.seenHero[owner] = true;
     this.fx.ring(src.x, src.y + .15, src.z, FAC[owner].hex, .3, 1.4, .7);
     if (!this.demo) { if (owner === 1) { AUD.say(`${HERO[1]} deployed`, 'hd'); this.emit('msg', `${HERO[1]} rolling out`, 'good'); } else { AUD.sfxPlay('alarm'); AUD.say(`Warning. Enemy hero ${HERO[owner]} sighted`, 'eh'); this.emit('msg', `Enemy hero sighted: ${HERO[owner]}`, 'bad'); } }
@@ -1676,10 +1813,10 @@ class Game {
       if (b.hitT > 0) b.hitT -= dt;
       if (!b.owner) continue;
       if (b.stun > 0) { b.stun -= dt; continue; }
-      const ai = b.owner !== 1 || this.demo ? st.ai.prod : 1;
+      const ai = b.owner !== 1 || this.demo ? st.ai.prod * (this.demo ? 1 : this.D.prod) : 1;
       const r = this.prodOf(b) * (1 + BT.refinery.boost * ref[b.owner]) * ai, cap = this.capOf(b);
       if (b.count < cap) b.count = Math.min(cap, b.count + r * dt); else b.count = Math.max(cap, b.count - dt * 1.5);
-      if (!this.demo) this.cash[b.owner] += this.incomeOf(b) * dt * (b.owner === 1 ? 1 : .6 * ai);
+      if (!this.demo) this.cash[b.owner] += this.incomeOf(b) * dt * (b.owner === 1 ? 1 : this.D.inc * ai);
     }
     // dispatch queues
     for (const b of this.bases) {
@@ -1702,18 +1839,18 @@ class Game {
       if (d < s.to.def.r * BS * .62) { this.arrive(s); continue; }
       s.charge = s.unit === 'inf' && d < 1.05;
       s.ux = dx / d; s.uz = dz / d; s.yaw = Math.atan2(s.ux, s.uz);
-      const sp = s.U.speed * (s.U.air ? 1 : (T.heightAt(s.x, s.z) < 0 ? .8 : 1));
-      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? 1 + .04 * (this.perk.move || 0) : 1); s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
+      const sp = s.U.speed * (s.U.air ? 1 : (T.heightAt(s.x, s.z) < 0 ? (s.marine ? 1.3 : .8) : 1));
+      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? 1 + .04 * (this.perk.move || 0) : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
     }
     // head-on clashes
     for (let i = 0; i < S.length; i++) { const a = S[i]; if (a.n <= 0) continue;
       for (let j = i + 1; j < S.length; j++) { const b = S[j]; if (b.n <= 0 || a.owner === b.owner || a.U.air !== b.U.air) continue;
         if (Math.abs(a.x - b.x) < .36 && Math.abs(a.z - b.z) < .36) {
-          const m = Math.min(a.n, b.n); a.n -= m; b.n -= m; this.heat += .04;
+          const pa = pow(a), pb = pow(b), A = a.n * pa, B2 = b.n * pb, n0a = a.n, n0b = b.n; if (A >= B2) { a.n -= B2 / pa; b.n = 0; } else { b.n -= A / pb; a.n = 0; } const m = Math.min(n0a, n0b), la = n0a - a.n, lb = n0b - b.n; this.heat += .04;
           const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.U.air ? 1.05 : Math.max(0, T.heightAt(mx, mz))) + .12;
           this.fx.sparks(mx, my, mz, 0xffd070, 6); this.fx.puff(mx, my, mz, .35, .2); AUD.sfxPlay('rifle', .7);
           if (a.U.air) this.fx.explosion(mx, my, mz, .5);
-          if (a.owner === 1) this.stats.killed += m; if (b.owner === 1) this.stats.killed += m;
+          if (a.owner === 1) this.stats.killed += lb; if (b.owner === 1) this.stats.killed += la;
           if (a.n <= 0) break;
         } } }
     // towers / HQ guns / obelisks
@@ -1755,10 +1892,10 @@ class Game {
       else { const was = a.cd; a.cd = Math.max(0, a.cd - dt); if (was > 0 && a.cd <= 0 && !this.demo) AUD.sfxPlay('ready'); } }
     this.updFlights(dt); this.updStrikes(dt);
     // AI
-    for (const A of this.ai) { A.t -= dt; if (A.t <= 0) { A.t = st.ai.think * (.7 + Math.random() * .6); this.think(A.f); }
-      if ((this.demo || this.si >= 2) && !this.over) { A.hero += dt; if (A.hero > 110) { A.hero = Math.random() * 15; const mine = this.bases.filter(b => b.owner === A.f);
+    for (const A of this.ai) { A.t -= dt; if (A.t <= 0) { A.t = st.ai.think * this.D.think * (.7 + Math.random() * .6); this.think(A.f); }
+      if ((this.demo || this.si >= 2) && !this.over) { A.hero += dt; if (A.hero > this.D.hero) { A.hero = Math.random() * 15; const mine = this.bases.filter(b => b.owner === A.f);
           const tg = this.bases.filter(b => b.owner !== A.f && (this.demo || b.owner === 1 || Math.random() < .3)).sort((a, b) => Math.min(...mine.map(m => Math.hypot(m.x - a.x, m.z - a.z))) - Math.min(...mine.map(m => Math.hypot(m.x - b.x, m.z - b.z))))[0]; if (tg && mine.length) this.spawnHero(A.f, tg); } }
-      if (st.ai.lance && ups[A.f] > 0 && !(this.demo && A.f === 1)) { A.lance += dt; if (A.lance > 95) { A.lance = 0; this.aiLance(A.f); } } }
+      if (st.ai.lance && ups[A.f] > 0 && !(this.demo && A.f === 1)) { A.lance += dt; if (A.lance > this.D.lance) { A.lance = 0; this.aiLance(A.f); } } }
     // heat / music intensity
     this.heat = Math.max(0, this.heat - dt * .25);
     const tot = this.power(); const share = tot[1] / (tot.reduce((a, b) => a + b, 0) - tot[0] || 1);
@@ -1772,7 +1909,7 @@ class Game {
     const b = s.to; s.done = true;
     if (b.owner === s.owner) { b.count += s.n; this.fx.dust(b.x, b.y + .1, b.z); }
     else {
-      const eff = s.n * s.U.siege * (s.mult || 1) * (s.owner === 1 ? 1 + .06 * (this.perk.fire || 0) : 1) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
+      const eff = s.n * s.U.siege * pow(s) * (s.owner === 1 ? 1 + .06 * (this.perk.fire || 0) : 1) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
       this.fx.sparks(b.x + (Math.random() - .5) * .3, b.y + .3, b.z + (Math.random() - .5) * .3, 0xffc070, 4); AUD.sfxPlay('hit', .5);
       if (b.owner === 1 && !this.demo && this.underT <= 0) { this.underT = 14; this.emit('msg', 'Our base is under attack', 'bad'); AUD.say('Our base is under attack', 'ua'); }
       if (b.count < 0) { b.count = -b.count * this.defOf(b) / s.U.siege; this.capture(b, s.owner); }
@@ -1814,13 +1951,13 @@ class Game {
   // ---- AI commander ----
   think(f) {
     const mine = this.bases.filter(b => b.owner === f); if (!mine.length) return;
-    const st = this.st, aggr = st.ai.aggr, B = this.bases, S = this.squads;
+    const st = this.st, aggr = st.ai.aggr + (f === 1 || this.demo ? 0 : this.D.aggr), B = this.bases, S = this.squads;
     const incoming = (b, hostile) => S.reduce((s, q) => q.to === b && (hostile ? q.owner !== b.owner : q.owner === f) ? s + q.n * (hostile ? q.U.siege / this.defOf(b) : 1) : s, 0);
     // 0) spend credits: turrets on the front line, levels on the HQ/high-value bases, the odd tank factory
-    if (!this.demo && this.cash[f] > 55 && Math.random() < .35) {
+    if (!this.demo && this.cash[f] > 55 && Math.random() < (f === 1 ? .35 : this.D.spend)) {
       const front = b => Math.min(...B.filter(o => o.owner !== f).map(o => Math.hypot(o.x - b.x, o.z - b.z)));
       const byFront = [...mine].sort((x, y) => front(x) - front(y)), wish = [];
-      for (const b of byFront.slice(0, 2)) { if (!b.gun || (f !== 1 && this.si >= 6) || f === 1) wish.push([b, 'gun']); if (b.lv >= 2 && (f === 1 || (this.si >= 5 && b === byFront[0]))) wish.push([b, Math.random() < .5 ? 'art' : 'bar']); if (b.lv >= 3 && S.some(q => q.owner !== f && q.U.air)) wish.push([b, 'dome']); if (b.gun && S.some(q => q.owner !== f && q.U.air)) wish.push([b, 'flak']); }
+      for (const b of byFront.slice(0, 2)) { if (!b.gun || (f !== 1 && this.si >= this.D.gunOp) || f === 1) wish.push([b, 'gun']); if (b.lv >= 2 && (f === 1 || (this.si >= this.D.artOp && b === byFront[0]))) wish.push([b, Math.random() < .5 ? 'art' : 'bar']); if (b.lv >= 3 && S.some(q => q.owner !== f && q.U.air)) wish.push([b, 'dome']); if (b.gun && S.some(q => q.owner !== f && q.U.air)) wish.push([b, 'flak']); }
       const hv = [...mine].sort((x, y) => y.def.value - x.def.value)[0]; wish.push([hv, 'lv']);
       if (st.unlock?.includes('air') || mine.length > 3) wish.push([mine[(Math.random() * mine.length) | 0], 'train', Math.random() < .7 ? 'tank' : 'air']);
       const pick = wish.filter(([b, k, a]) => { const c = this.price(b, k, a); return c && c <= this.cash[f]; });
@@ -1837,7 +1974,7 @@ class Game {
     }
     // 2) attack the best value target we can afford (periodic grand offensives pool more bases)
     const A = this.ai.find(a => a.f === f), rivals = Math.max(1, this.st.enemies.filter(e => e !== f && this.alive(e)).length + (f === 1 ? 0 : 1) - 1 || 1);
-    A.off = (A.off || 0) + 1; const big = A.off % 12 === 0;
+    A.off = (A.off || 0) + 1; const big = A.off % (f === 1 ? 12 : this.D.big) === 0;
     let best = null;
     for (const t of B) {
       if (t.owner === f) continue;
@@ -1872,6 +2009,15 @@ class Game {
   // ---- base defences: howitzer (Lv2), electric barrier (Lv2), missile dome (Lv3) ----
   defences(dt, S) {
     const T = this.terrain; this.shells = this.shells || [];
+    // sea bases: the destroyer shells, the sub pen fires torpedoes, at the nearest enemy-held base in range
+    for (const b of this.bases) { if (!b.owner || b.stun > 0 || !b.def.sea) continue; const W = b.def.bomb || b.def.torp;
+      b.ncd = (b.ncd ?? 4) - dt; if (b.ncd > 0) continue; let best = null, bd = W.range;
+      for (const t of this.bases) if (t.owner > 0 && t.owner !== b.owner && t.count > 1) { const d = Math.hypot(t.x - b.x, t.z - b.z); if (d < bd) { bd = d; best = t; } }
+      if (!best) { b.ncd = 1.5; continue; } b.ncd = W.every; const mz = b.M.A.muzzle, ox = b.x + mz.x * BS, oz = b.z + mz.z * BS, oy = b.y + mz.y * BS, torp = !!b.def.torp;
+      for (let k = 0; k < W.n; k++) this.shells.push({ kind: torp ? 'torp' : 'nav', x0: ox, y0: torp ? .02 : oy, z0: oz, tx: best.x + (Math.random() - .5) * .3, tz: best.z + (Math.random() - .5) * .3, ty: best.y + .2, t: -k * (torp ? .35 : .22), dur: torp ? 1.5 + bd * .08 : .9 + bd * .07, owner: b.owner, arc: torp ? .12 : 1.2 + bd * .12, base: best, kill: W.kill / W.n });
+      if (!torp) { this.fx.muzzle(new THREE.Vector3(ox, oy, oz), 0xffb060, .5); AUD.sfxPlay('howitzer', .6); } else AUD.sfxPlay('missile', .5);
+      if (best.owner === 1 && !this.demo && !(this.navWarn > this.time)) { this.navWarn = (this.time || 0) + 20; this.emit('msg', torp ? 'Torpedoes inbound!' : 'Naval bombardment on our base', 'bad'); }
+      if (b.owner === 1 && !this.demo && !(this.navOk > this.time)) { this.navOk = (this.time || 0) + 30; this.emit('msg', torp ? 'Sub pen: torpedoes away' : 'Naval yard shelling the enemy', 'good'); } }
     for (const b of this.bases) {
       if (!b.owner || b.stun > 0 || !b.add) continue; const A = b.add;
       if (A.art) {   // lobs a shell at the biggest ground squad in range; splash hits everything near the impact
@@ -1900,12 +2046,15 @@ class Game {
       sh.t += dt; if (sh.t < 0) continue; const u = Math.min(1, sh.t / sh.dur);
       if (sh.kind === 'missile' && sh.target) { sh.tx = sh.target.x; sh.tz = sh.target.z; sh.ty = 1.05; }
       const x = lerp(sh.x0, sh.tx, u), z = lerp(sh.z0, sh.tz, u), y = lerp(sh.y0, sh.ty, u) + Math.sin(u * Math.PI) * sh.arc;
-      if (!sh.m) { sh.m = mk(sh.kind === 'shell' ? new THREE.SphereGeometry(.05, 8, 6) : new THREE.ConeGeometry(.03, .14, 6), sh.kind === 'shell' ? MAT.dark : MAT.red, 0, 0, 0, this.root); }
+      if (!sh.m) { const G = this.shellGeo || (this.shellGeo = { ball: new THREE.SphereGeometry(.05, 8, 6), cone: new THREE.ConeGeometry(.03, .14, 6), torp: new THREE.CapsuleGeometry(.03, .14, 3, 6) }); sh.m = mk(sh.kind === 'shell' || sh.kind === 'nav' ? G.ball : sh.kind === 'torp' ? G.torp : G.cone, sh.kind === 'shell' || sh.kind === 'nav' ? MAT.dark : sh.kind === 'torp' ? MAT.dark : MAT.red, 0, 0, 0, this.root); }
       const px = sh.m.position.x, py = sh.m.position.y, pz = sh.m.position.z; sh.m.position.set(x, y, z);
+      if (sh.kind === 'torp') { sh.m.lookAt(x + (x - px), y, z + (z - pz)); sh.m.rotateX(Math.PI / 2); if (Math.random() < .7) this.fx.smoke.emit(x, .03, z, { vy: .2, life: .5, s0: .06, s1: .18, r: .85, g: .95, b: 1, a: .7, drag: 2 }); }
       if (sh.kind === 'missile') { sh.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); sh.m.rotateX(Math.PI / 2); this.fx.add.emit(x, y, z, { vy: .1, life: .25, s0: .07, s1: .02, r: 1, g: .7, b: .3 }); }
       if (Math.random() < .6) this.fx.puff(x, y, z, .25, .1);
       if (u >= 1) { sh.done = true; this.root.remove(sh.m);
-        if (sh.kind === 'shell') { this.fx.explosion(sh.tx, sh.ty + .05, sh.tz, .8); this.fx.ring(sh.tx, sh.ty + .05, sh.tz, 0xffa040, .1, .7, .4); AUD.sfxPlay('boom', .5); this.heat += .05;
+        if (sh.kind === 'nav' || sh.kind === 'torp') { const t = sh.base; this.fx.explosion(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 1.1 : .8); this.fx.ring(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 0x9fe0ff : 0xffa040, .1, .8, .45); AUD.sfxPlay('boom', .5); this.heat += .05;
+          if (t.owner > 0 && t.owner !== sh.owner) { t.count = Math.max(0, t.count - sh.kill / this.defOf(t)); t.hitT = .3; t.jig = .3; } }
+        else if (sh.kind === 'shell') { this.fx.explosion(sh.tx, sh.ty + .05, sh.tz, .8); this.fx.ring(sh.tx, sh.ty + .05, sh.tz, 0xffa040, .1, .7, .4); AUD.sfxPlay('boom', .5); this.heat += .05;
           for (const s of S) if (s.n > 0 && s.owner !== sh.owner && !s.U.air && Math.hypot(s.x - sh.tx, s.z - sh.tz) < .6) s.n -= 7 * s.U.armor; }
         else { const s = sh.target; this.fx.explosion(sh.tx, 1.05, sh.tz, .55); if (s && s.n > 0) s.n -= 3 * s.U.armor; }
       }
@@ -1997,7 +2146,7 @@ class Game {
       if (s.hero) { const H = s.hero, P = H.userData, h = Math.max(0, T.heightAt(s.x, s.z));
         if (s.drop < .6) { s.drop += dt; const u = Math.min(1, s.drop / .6); H.position.set(s.x, h + 5 * (1 - u * u), s.z); H.scale.set(.85, 1.25, .85);
           if (u >= 1) { s.landT = 0; this.fx.ring(s.x, h + .05, s.z, 0xc9a26b, .2, 1.9, .7, .9); this.fx.ring(s.x, h + .05, s.z, FAC[s.owner].hex, .2, 1.3, .5, .9); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; this.fx.smoke.emit(s.x, h + .05, s.z, { vx: Math.cos(a) * 2.2, vy: .3, vz: Math.sin(a) * 2.2, life: .9, s0: .15, s1: .45, r: .8, g: .72, b: .58, a: .8, drag: 3 }); }
-            this.fx.shake(.4); AUD.sfxPlay('boom'); if (s.owner === 1 || s.firstSeen) this.V.punch(s.x, s.z, .3, 1.2); }
+            this.fx.shake(.22); AUD.sfxPlay('boom'); }
           continue; }
         if (s.landT !== undefined && s.landT < 1) { s.landT += dt; const t = s.landT, q = 1 - .35 * Math.exp(-t * 5) * Math.cos(t * 18); H.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); } else H.scale.set(1, 1, 1);
         const hm = Math.max(h, (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) + Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / 2); H.position.set(s.x, H.position.y > 0 && s.landT > .2 ? H.position.y + (hm - H.position.y) * Math.min(1, dt * 10) : hm, s.z); let dy = s.yaw - H.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); H.rotation.y += dy * Math.min(1, dt * 6);
@@ -2340,10 +2489,12 @@ class UI {
   brief(i) {
     const s = STAGES[i], f = s.enemies[0]; AUD.setMode('brief');
     this.modal(`<div class="tag">Operation ${i + 1} of ${STAGES.length}</div><h2>${s.name}</h2>
-      <div class="brief">${por(FAC[f].key)}<div class="quote">“${FAC[f].quote}”<em>${FAC[f].cmd}, ${FAC[f].name}</em></div></div>
-      <div class="brief">${por('vanguard')}<div class="quote">${s.brief}<em>${FAC[1].cmd}, Vanguard Coalition</em></div></div>
+      <div class="vs n${s.enemies.length}"><div class="side me" style="--c:${FAC[1].css}">${por('vanguard')}<b>${FAC[1].name.split(' ')[0]}</b><small>You</small></div><div class="vsx">VS</div>
+        <div class="foes">${s.enemies.map(e => `<div class="side" style="--c:${FAC[e].css}">${por(FAC[e].key)}<b>${FAC[e].name.split(' ')[0]}</b><small>${FAC[e].cmd.split(' ').slice(-1)[0]}</small></div>`).join('')}</div></div>
+      ${s.enemies.map(e => `<div class="fq" style="--c:${FAC[e].css}">“${FAC[e].quote}”<em>${FAC[e].cmd}, ${FAC[e].name}</em><i class="trait"><b>${TRAIT[e].tag}:</b> ${TRAIT[e].txt}</i></div>`).join('')}
+      <div class="fq me" style="--c:${FAC[1].css}">${s.brief}<em>${FAC[1].cmd}, Vanguard Coalition</em></div>
       <div class="tag">New intel</div><div class="intel">${s.intel.map(k => { const [ic, t, d] = INTEL[k]; return `<div>${CODEX[k] ? codexImg(CODEX[k]) : ico(ic)}<div><b>${t}</b><span>${d}</span></div></div>`; }).join('')}${i >= 2 ? s.enemies.map(f => `<div>${codexImg('h_' + f)}<div><b>Enemy hero: ${HERO_INFO[f][0]}</b><span>${HERO_INFO[f][1]}</span></div></div>`).join('') : ''}</div>
-      <div class="obj"><b>Objective:</b> eliminate ${s.enemies.map(f => FAC[f].name).join(' and ')}. Win under ${Math.floor(s.par / 60)}:${String(s.par % 60).padStart(2, '0')} for 3 stars.</div>
+      <div class="obj"><b>${diffNow().name}:</b> ${diffNow().desc}. <b>Objective:</b> eliminate ${s.enemies.map(f => FAC[f].name).join(' and ')}. Win under ${Math.floor(s.par / 60)}:${String(s.par % 60).padStart(2, '0')} for 3 stars.</div>
       <div class="row"><button class="btn alt" id="bBack">Back</button><button class="btn go" id="bGo">Deploy</button></div>`);
     $('#bBack').onclick = () => { AUD.sfxPlay('click'); this.closeModal(); AUD.setMode('menu'); };
     $('#bGo').onclick = () => { AUD.sfxPlay('click'); this.start(i); };
@@ -2395,7 +2546,7 @@ class UI {
   banner(f) {
     const old = $('#heroBanner'); old?.remove();
     const d = document.createElement('div'); d.id = 'heroBanner'; d.className = f === 1 ? 'mine' : 'foe'; d.style.setProperty('--c', FAC[f].css);
-    d.innerHTML = `${codexImg('h_' + f)}<div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
+    d.innerHTML = `<img class="cdx" src="assets/codex/h_${f}.webp" alt=""><div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
   hint(t, ms) { clearTimeout(this.hT); const h = $('#hint'); if (!t) { h.classList.add('hide'); return; } h.textContent = t; h.classList.remove('hide'); if (ms) this.hT = setTimeout(() => h.classList.add('hide'), ms); }
@@ -2455,12 +2606,14 @@ class UI {
       <label>Effects<input type="range" id="sF" min="0" max="1" step=".05" value="${v.sfx}"><span id="vF">${Math.round(v.sfx * 100)}</span></label>
       <label>Graphics<button class="tgl ${this.V.gfx === 'high' ? 'on' : ''}" id="sG">${this.V.gfx === 'high' ? 'High' : 'Performance'}</button><span></span></label>
       <label>Radio voice<button class="tgl ${AUD.voice ? 'on' : ''}" id="sV">${AUD.voice ? 'On' : 'Off'}</button><span></span></label>
+      <label>Difficulty<button class="tgl on" id="sD">${diffNow().name}</button><span id="sDd" style="font:600 11px 'Chakra Petch';color:#6b685c">${diffNow().desc}</span></label>
       <label>Campaign<button class="tgl" id="sU">Unlock all ops</button><span></span></label></div>
       <div class="row"><button class="btn go" id="sOk">Done</button></div>`);
     $('#sM').oninput = e => { AUD.init(); AUD.setVol('music', +e.target.value); $('#vM').textContent = Math.round(e.target.value * 100); };
     $('#sF').oninput = e => { AUD.init(); AUD.setVol('sfx', +e.target.value); $('#vF').textContent = Math.round(e.target.value * 100); AUD.sfxPlay('cannon'); };
     $('#sG').onclick = e => { const q = this.V.gfx === 'high' ? 'perf' : 'high'; this.V.setQuality(q); e.target.classList.toggle('on', q === 'high'); e.target.textContent = q === 'high' ? 'High' : 'Performance'; };
     $('#sV').onclick = e => { AUD.voice = !AUD.voice; AUD.save(); e.target.classList.toggle('on', AUD.voice); e.target.textContent = AUD.voice ? 'On' : 'Off'; if (AUD.voice) AUD.say('Radio check', 'rc'); };
+    $('#sD').onclick = e => { const d = (store.get('diff', 1) + 1) % 3; store.set('diff', d); e.target.textContent = DIFF[d].name; $('#sDd').textContent = DIFF[d].desc + (this.V.active ? ' (next battle)' : ''); AUD.sfxPlay('click'); };
     $('#sU').onclick = e => { this.prog.unlocked = STAGES.length; store.set('progress', this.prog); e.target.textContent = 'All ops unlocked'; e.target.classList.add('on'); };
     $('#sOk').onclick = () => { AUD.sfxPlay('click'); fromPause ? this.pause() : this.closeModal(); };
   }
@@ -2525,7 +2678,7 @@ class UI {
   result(win, stars, st) {
     const i = this.G.si, P = this.prog;
     if (win) { P.stars[i] = Math.max(P.stars[i] || 0, stars); P.unlocked = Math.max(P.unlocked, Math.min(STAGES.length, i + 2)); store.set('progress', P); }
-    const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * i)); P.funds = (P.funds || 0) + earn;
+    const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * i) * (this.G.D ? this.G.D.funds : 1)); P.funds = (P.funds || 0) + earn;
     const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P); if (rankUp) setTimeout(() => { AUD.sfxPlay('ready'); AUD.say(`Promoted to ${RANKS[rk]}`, 'rank'); }, 1600);
     const t = Math.floor(st.time), last = i === STAGES.length - 1;
     this.modal(`<div class="res"><div class="tag" style="text-align:center">Operation ${i + 1} · ${STAGES[i].name}</div>
@@ -2552,7 +2705,7 @@ class UI {
     await loadAssets(p => { $('#loadMsg').textContent = `Loading Blender models… ${Math.round(p * 100)}%`; $('#loadBar').style.width = Math.max(4, p * 100) + '%'; });
     V.kit = new UnitKit(V.scene); G = new Game(V); V.game = G; U = new UI(V, G);
   } catch (e) { $('#loadMsg').textContent = 'Could not start: ' + e.message; throw e; }
-  window.__ID = { V, G, U, AUD, STAGES, MAT };
+  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase };
   U.title();
   { const L = $('#loading'); L.classList.add('out'); setTimeout(() => L.remove(), 600); }
   let last = performance.now(), time = 0, hudT = 0, fs = last;
