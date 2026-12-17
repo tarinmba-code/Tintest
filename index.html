@@ -237,7 +237,8 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 
 
 .cqp{margin:8px 0;padding:10px 12px;border-radius:14px;background:#f4efe0;color:#1d2219;border:2px solid #1d2219;font:600 13px 'Chakra Petch',sans-serif;display:flex;flex-direction:column;gap:6px}
-.cqp.hint{background:#0009;color:#e8e2d0;border-color:#ffffff33}.cqp.thr{background:#ffe1dd;border-color:#cf2b35}.cqp .dim{color:#7a7768}
+.cqp.hint{background:#0009;color:#e8e2d0;border-color:#ffffff33}.cqp.thr{background:#ffe1dd;border-color:#cf2b35}.cqp .str{font:700 12px 'Chakra Petch',sans-serif;color:#8a1f12}.cqp .str b{font-size:14px}
+.cqp .dim{color:#7a7768}
 .cqp .h{display:flex;align-items:center;gap:8px}.cqp .h b{font:400 20px 'Black Ops One',sans-serif;flex:1}.cqp .h em{font-style:normal;color:#fff;padding:2px 8px;border-radius:999px;font:700 11px 'Chakra Petch',sans-serif;text-shadow:0 1px 0 #0006}
 .cqp .foes{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.cqp .foes i .por{width:28px;height:28px;border-radius:7px;border:2px solid var(--c);background-color:#fff;display:inline-block;vertical-align:middle}
 .cqlog{font:600 11.5px 'Chakra Petch',sans-serif;color:#d8d2bf;margin:4px 2px 8px}.cqlog div{padding:2px 0;border-bottom:1px solid #ffffff14}
@@ -365,7 +366,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.3", "date": "17 Dec 2026 18:29", "notes": "Conquest war map rebuilt as a real 3D continent: coastlines, mountains, forests, deserts, irregular regions"};
+const BUILD = {"v": "3.4", "date": "17 Dec 2026 19:05", "notes": "Conquest: deeper enemy lands start with more bases; warlord capitals are fortified strongholds"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1475,7 +1476,13 @@ function genMap(st, portrait) {
     const pick = []; for (const c of cand) { if (pick.length >= nSea) break; if (pick.every(p => dist(p, c) > 3.2)) pick.push(c); }
     pick.forEach((b, k) => { b.type = k % 2 ? 'subpen' : 'naval'; b.sea = true; }); }
   // later operations: enemy commanders already hold a wider territory around their HQs when the battle starts
-  if (si >= 4) { const hqs = B.filter(b => b.owner > 1 && b.type === 'hq'), want = Math.max(0, Math.floor((si - 3) / 2.2) - 2), free = B.filter(b => b.owner === 0 && !b.sea).length;
+  // Conquest: territory follows the strategic map: the deeper the region in a warlord's realm, the more bases they start with
+  if (st.extraBy) { const hqs = B.filter(b => b.owner > 1 && b.type === 'hq'), free = B.filter(b => b.owner === 0 && !b.sea).length, cap = Math.floor(free * .6);
+    let left = { ...st.extraBy }, given = 0;
+    for (let round = 0; round < 20 && given < cap; round++) for (const h of hqs) { if (!(left[h.owner] > 0) || given >= cap) continue;
+      const c = B.filter(b => b.owner === 0 && !b.sea && b.type !== 'uplink' && dist(b, P) > 3.6).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (!c) continue;
+      c.owner = h.owner; c.count = Math.round(8 + si * .5 + R() * 5 + (st.capitalOf === h.owner ? 6 : 0)); c.fort = st.capitalOf === h.owner; left[h.owner]--; given++; } }
+  else if (si >= 4) { const hqs = B.filter(b => b.owner > 1 && b.type === 'hq'), want = Math.max(0, Math.floor((si - 3) / 2.2) - 2), free = B.filter(b => b.owner === 0 && !b.sea).length;
     const per = Math.min(want, Math.floor(free * .34 / Math.max(1, hqs.length)));
     for (let k = 0; k < per; k++) for (const h of hqs) { const c = B.filter(b => b.owner === 0 && !b.sea && b.type !== 'uplink' && dist(b, P) > 4.2).sort((a, b) => dist(a, h) - dist(b, h))[0];
       if (c) { c.owner = h.owner; c.count = Math.round(8 + si * .5 + R() * 5); } } }
@@ -1890,6 +1897,9 @@ class Game {
       this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${f}.webp`; im.decode && im.decode().catch(() => { }); return im; }); }
     this.bases = this.map.bases.map((b, i) => this.makeBase(b, i));
     for (const b of this.bases) if (b.type === 'hq' && b.owner > 1) b.home = b.owner;
+    // a warlord capital: their HQ is a fully upgraded fortress, and the bases around it are fortified too
+    if (st.capitalOf) { for (const b of this.bases) if (b.owner === st.capitalOf && (b.type === 'hq' || this.map.bases[b.i] && this.map.bases[b.i].fort)) { const hq = b.type === 'hq';
+      b.lv = hq ? 3 : 2; b.gun = hq ? 2 : 1; b.shield = hq; b.art = hq; b.dome = hq; b.bar = hq; if (hq) b.count += 25; this.addons(b); if (b.add && b.add.tur) this.paintParts(b.add.tur, b.owner); } }
     this.fogOn = !demo && si >= 2 && store.get('fog', true) !== false; this.terrain.fogU.uFogOn.value = this.fogOn ? 1 : 0; if (this.fogOn) { this.terrain.fogD.fill(0); for (let k = 3; k < this.terrain.fogD.length; k += 4) this.terrain.fogD[k] = 255; this.updFog(); for (let i = 0; i < 4; i++) this.updFog(); }
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
@@ -3211,11 +3221,17 @@ Object.assign(UI.prototype, {
     const lead = attacker > 1 ? attacker : (near[0] || 2 + (g.id % 3));
     const enemies = [lead, ...[...new Set(near)].filter(f => f !== lead)].slice(0, 1 + Math.min(2, Math.floor(mine / 6)));
     const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0)))), tag = CQ_PERK[g.perk], bio = ['frozen', 'volcanic', 'desert', 'green'][cqWorld().regs[g.id].biome];
+    // how deep is this land in the enemy realm? hops from your border, and hops to the warlord's capital
+    const hops = from => { const D = new Map(from.map(x => [x.id, 0])), q = from.map(x => x.id); while (q.length) { const a = q.shift(); for (const b of cqWorld().adj[a]) if (!D.has(b)) { D.set(b, D.get(a) + 1); q.push(b); } } return D; };
+    const depth = defend || lead < 2 || g.owner !== lead ? 1 : Math.max(1, hops(C.regs.filter(x => x.owner !== lead)).get(g.id) ?? 1);   // how far inside the warlord's realm (1 = its frontier)
+    const capR = C.regs.find(x => x.cap === lead && x.owner === lead), capHops = capR ? (hops([capR]).get(g.id) ?? 9) : 9, isCap = !!(g.cap && g.owner === lead && lead > 1);
+    const leadExtra = defend ? 2 : attacker > 1 ? 2 + (depth - 1) * 2 + Math.max(0, 4 - capHops) + (isCap ? 4 : 0) : 1;
+    const extraBy = { [lead]: leadExtra }; enemies.slice(1).forEach(f => extraBy[f] = Math.max(1, Math.floor(leadExtra * .4)));
     return { name: g.name, seed: 5000 + g.id * 31 + (g.wins + (C.turn || 0)) * 7, si: eq, n: Math.min(46, Math.round(20 + eq * .8 + (g.cap ? 4 : 0))), size: Math.min(1.75, .95 + eq * .03),
-      enemies, pool: Object.assign({ uplink: .4 }, CQ_POOL[g.perk]), feature: null, garr: Math.round(8 + eq * .5 + (g.cap ? 4 : 0)), par: 300 + eq * 12,
+      enemies, pool: Object.assign({ uplink: .4 }, CQ_POOL[g.perk]), feature: null, garr: Math.round(8 + eq * .5 + (g.cap ? 4 : 0) + (defend ? 0 : (depth - 1) * 2)), par: 300 + eq * 12 + leadExtra * 10,
       ai: { think: Math.max(2, 3 - eq * .03), aggr: .38 + eq * .008, prod: .85 + eq * .006, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
-      defend: defend ? 2 : 0, bonus: this.cqBonus(C), enemyCitadel: g.cap && eq >= 9,
-      brief: defend ? `${FAC[defend].name} forces are invading ${g.name}. Hold the region or lose its ${tag.name}.` : `${g.name}, ${bio} lands · ${tag.name}. ${attacker > 1 ? `Held by the ${FAC[attacker].name}.` : 'Unclaimed land: take it before the warlords do.'}${g.cap ? ' A warlord capital: expect their best.' : ''}` };
+      defend: defend ? 2 : 0, bonus: this.cqBonus(C), enemyCitadel: g.cap && eq >= 9, extraBy, capitalOf: isCap ? lead : 0, depth, capHops, garrBonus: depth * 2,
+      brief: defend ? `${FAC[defend].name} forces are invading ${g.name}. Hold the region or lose its ${tag.name}.` : `${g.name}, ${bio} lands · ${tag.name}. ${attacker > 1 ? `Held by the ${FAC[attacker].name}: they start with ${2 + leadExtra} bases.` : 'Unclaimed land: take it before the warlords do.'}${isCap ? ` This is the ${FAC[lead].name} capital: a fully fortified HQ and their strongest garrisons.` : ''}` };
   },
   conquest() {
     this.cq(); AUD.setMode('menu'); this.hide('#scrTitle', '#scrCamp', '#hud', '#labels'); this.show('#scrConq'); this.V.active = false; this.cqOpen = true;
@@ -3239,7 +3255,7 @@ Object.assign(UI.prototype, {
     if (S && !(C.threat && C.threat.rid === S.id)) { const P = CQ_PERK[S.perk], can = front(S) && !C.done, st = can ? this.cqStage(C, S) : null, Rg = cqWorld().regs[S.id];
       panel = `<div class="cqp"><div class="h"><b>${S.name}</b><em style="background:${fill(S.owner)}">${S.owner === 1 ? 'Yours' : S.owner ? FAC[S.owner].name : 'Unclaimed'}</em></div>
         <span>${P.ico} ${P.name}: ${P.txt}${S.cap ? ' · warlord capital' : ''} · ${['frozen north', 'volcanic highlands', 'desert', 'green lowlands'][Rg.biome]}</span>
-        ${st ? `<span class="foes">vs ${st.enemies.map(f => `<i style="--c:${FAC[f].css}">${por(FAC[f].key)}</i>`).join('')} · threat ${'▮'.repeat(Math.min(5, 1 + Math.floor(st.si / 6)))}${'▯'.repeat(Math.max(0, 4 - Math.floor(st.si / 6)))}</span><button class="btn go" id="cqGo">Attack ${S.name}</button>` : S.owner === 1 ? '<span>Held by you. Its bonus is active.</span>' : '<span class="dim">Not bordering your territory yet.</span>'}</div>`; }
+        ${st ? `<span class="str">${st.capitalOf ? '🏰 CAPITAL FORTRESS · ' : ''}Enemy starts with <b>${2 + st.extraBy[st.enemies[0]]}</b> bases${st.enemies.length > 1 ? ` (+${st.enemies.slice(1).map(f => 2 + st.extraBy[f]).join(', ')} allied)` : ''} · ${st.depth > 1 ? `${st.depth} lands deep in their realm` : 'frontier land'}${st.capHops > 0 && st.capHops < 4 ? ` · ${st.capHops} from their capital` : ''}</span>`+`<span class="foes">vs ${st.enemies.map(f => `<i style="--c:${FAC[f].css}">${por(FAC[f].key)}</i>`).join('')} · threat ${'▮'.repeat(Math.min(5, 1 + Math.floor(st.si / 6)))}${'▯'.repeat(Math.max(0, 4 - Math.floor(st.si / 6)))}</span><button class="btn go" id="cqGo">Attack ${S.name}</button>` : S.owner === 1 ? '<span>Held by you. Its bonus is active.</span>' : '<span class="dim">Not bordering your territory yet.</span>'}</div>`; }
     $('#cqBot').innerHTML = panel + log;
     if ($('#cqGo')) $('#cqGo').onclick = () => { AUD.init(); AUD.sfxPlay('click'); this.cqLaunch(C, S, 0); };
     if ($('#cqDef')) $('#cqDef').onclick = () => { AUD.init(); AUD.sfxPlay('click'); const T = C.regs.find(g => g.id === C.threat.rid); this.cqLaunch(C, T, C.threat.f); };
