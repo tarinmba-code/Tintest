@@ -207,23 +207,35 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 
 <style>
 
-#scrConq{background:#0f1410 url(assets/keyart.webp) center 40%/cover no-repeat;overflow-y:auto;color:#fff;display:block;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 16px)}
-#scrConq::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#0b1220f2 0%,#0f1a12e0 40%,#0c120cee 100%);pointer-events:none}
-#scrConq>*{position:relative}
-#scrConq .bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}#scrConq .bar h2{flex:1;margin:0;color:#fff;text-shadow:0 3px 0 #000}
+#scrConq{background:#8fb8cf;overflow:hidden;color:#fff;display:block;padding:0}
+#scrConq.hide{display:none}
+#cqMap{position:absolute;inset:0}#cqMap canvas{display:block;width:100%;height:100%;touch-action:none}
+.cqlbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cql{position:absolute;left:0;top:0;display:flex;align-items:center;gap:3px;padding:2px 7px 2px 4px;border-radius:999px;background:#1d2219d9;border:1.5px solid #ffffff55;white-space:nowrap;font:700 10px 'Chakra Petch',sans-serif;color:#fff;box-shadow:0 2px 6px #0006}
+.cql i{font-style:normal;font-size:11px}.cql b{font-weight:700;letter-spacing:.02em}
+.cql.o1{border-color:#47c23a}.cql.o2{border-color:#ff5a5f}.cql.o3{border-color:#ffb020}.cql.o4{border-color:#b98cff}
+.cql.front{background:#3a2e08e8;border:2px solid #ffd23f;color:#ffe9a0}.cql.sel{transform-origin:center;background:#ffd23f;color:#1d2219;border-color:#fff}
+.cql.thr{background:#cf2b35;border-color:#fff;animation:cqthr .8s ease-in-out infinite alternate}@keyframes cqthr{to{box-shadow:0 0 14px #ff3b3b}}
+.cql.mini{padding:2px 3px;gap:0}.cql.mini b{display:none}
+.cql.cap b::after{content:" ★";color:#ffd23f}
+.cqui{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
+.cqui>*{pointer-events:auto}
+#scrConq .bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}#scrConq .bar h2{flex:1;margin:0;color:#fff;text-shadow:0 3px 0 #000,0 0 12px #0008}
 #scrConq .ico{background:#ffd23f;color:#1d2219;border-color:#ffd23f}
-#scrConq .stars-total{color:#ffd23f;background:#0008;border:2px solid #ffd23f88;padding:4px 10px;border-radius:999px;font:400 15px "Black Ops One"}
-.cqtop{background:#0009;border:2px solid #ffffff22;border-radius:14px;padding:8px 10px;margin-bottom:8px}
+#scrConq .btn.sm{padding:6px 10px;font-size:12px;min-height:0}
+.cqbot{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}.cqbot>*{pointer-events:auto}
+.cqbot .cqlog{background:#0009;border-radius:10px;padding:4px 8px;margin:4px 0 0}
+.cqtop .wl.tot b{color:#ffd23f}
+.cqtop{background:#0b1410c4;backdrop-filter:blur(3px);border:2px solid #ffffff22;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .cqtop .terr{display:flex;height:12px;border-radius:6px;overflow:hidden;border:2px solid #1d2219}.cqtop .terr i{display:block;min-width:0}
 .cqtop .wls{display:flex;gap:8px;justify-content:space-around;margin-top:8px}.cqtop .wl{display:flex;align-items:center;gap:5px}.cqtop .wl .por{width:34px;height:34px;border-radius:9px;border:2px solid var(--c);background-color:#fff}
 .cqtop .wl b{font:400 18px 'Black Ops One',sans-serif;color:var(--c);text-shadow:0 2px 0 #000}.cqtop .wl.out{opacity:.35;filter:grayscale(1)}
 .cqtop .bon{font:600 11px 'Chakra Petch',sans-serif;color:#cfe8c2;margin-top:6px;text-align:center}
-.cqmap{border-radius:14px;overflow:hidden;border:3px solid #1d2219;box-shadow:0 6px 18px #0008}.cqmap svg{display:block;width:100%;height:auto}
-.cqh{cursor:pointer}.cqh text{pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#1d2219;stroke-width:2.5px}
-.cqh .pi{font-size:14px;stroke:none}.cqh .nm{font:700 8.5px 'Chakra Petch',sans-serif;fill:#fff}.cqh .sw{font-size:16px;stroke:none}
-.cqh polygon{transition:filter .2s}.cqh:not(.front) polygon{filter:brightness(.82)}.cqh.front polygon{stroke:#ffd23f;stroke-dasharray:5 3}
-.cqh.thr polygon{animation:cqthr 1s ease-in-out infinite alternate}@keyframes cqthr{to{filter:brightness(1.35) drop-shadow(0 0 6px #ff3b3b)}}
-.cqh.sel polygon{filter:brightness(1.15) drop-shadow(0 0 6px #ffd23f)}
+
+
+
+
+
 .cqp{margin:8px 0;padding:10px 12px;border-radius:14px;background:#f4efe0;color:#1d2219;border:2px solid #1d2219;font:600 13px 'Chakra Petch',sans-serif;display:flex;flex-direction:column;gap:6px}
 .cqp.hint{background:#0009;color:#e8e2d0;border-color:#ffffff33}.cqp.thr{background:#ffe1dd;border-color:#cf2b35}.cqp .dim{color:#7a7768}
 .cqp .h{display:flex;align-items:center;gap:8px}.cqp .h b{font:400 20px 'Black Ops One',sans-serif;flex:1}.cqp .h em{font-style:normal;color:#fff;padding:2px 8px;border-radius:999px;font:700 11px 'Chakra Petch',sans-serif;text-shadow:0 1px 0 #0006}
@@ -353,7 +365,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.2", "date": "17 Dec 2026 00:07", "notes": "Sharper troops and heroes: reflections, rim light, panel detail, new hardware, hero auras and banners"};
+const BUILD = {"v": "3.3", "date": "17 Dec 2026 18:29", "notes": "Conquest war map rebuilt as a real 3D continent: coastlines, mountains, forests, deserts, irregular regions"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -2727,7 +2739,7 @@ class UI {
   modal(html) { $('#panel').innerHTML = html; this.show('#modal'); $('#panel').scrollTop = 0; const f = $('#panel').querySelector('.btn'); f?.focus({ preventScroll: true }); }
   closeModal() { this.hide('#modal'); }
   title() {
-    this.closeModal(); this.hide('#scrCamp', '#hud', '#scrConq'); this.show('#scrTitle', '#labels');
+    this.closeModal(); if (this.cqClose) this.cqClose(); this.hide('#scrCamp', '#hud', '#scrConq'); this.show('#scrTitle', '#labels');
     this.V.active = false; this.V.idle = true; this.V.sel = []; this.V.drawDrag();
     if (!this.G.demo || !this.G.root) this.G.load(0, true);
     AUD.setMode('menu'); $('#btnPlay').textContent = this.prog.unlocked > 1 ? 'Continue campaign' : 'Campaign';
@@ -2988,11 +3000,9 @@ class UI {
   }
 }
 
-// ---------- Conquest: a strategic war map of regions held by the three warlords ----------
-// Hex board (pointy-top, odd rows shifted). Each region has a terrain, a perk, an owner, and launches a generated battle.
-const CQ_COLS = 6, CQ_ROWS = 8, CQ_R = 30;
-const CQ_LAND = [            // 1 = land region, 0 = sea (row strings, west to east)
-  '011110', '111111', '111111', '111111', '011111', '111111', '111110', '011110'];
+// ---------- Conquest: a 3D relief continent split into irregular regions held by the three warlords ----------
+// The world is generated from a seed (heightfield → coastline, mountains, biomes → Voronoi regions with noisy borders),
+// so only ownership/perks are saved. Rendering uses its own small three.js renderer while the war map is open.
 const CQ_NAMES = ['Frostmere', 'Ashen Wastes', 'Pale Spire', 'Glass Moor', 'Hollow Crown', 'Nightfall', 'Wraithmark', 'Stormvault', 'Crystal Reach', 'Veil Coast',
   'Iron Gate', 'Red Quarry', 'Bloodford', 'Cinder Vale', 'Thornfield', 'Rust Hills', 'Ember March', 'Skull Ridge', 'Dune Sea', 'Gilded Oasis',
   'Sun Forge', 'Mirage Flats', 'Copper Bay', 'Oilspring', 'Sandscar', 'Bronze Delta', 'Verdant Ford', 'Harbor Point', 'Long Valley', 'Greenmarch',
@@ -3009,96 +3019,239 @@ const CQ_PERK = {
 const CQ_POOL = { oil: { refinery: 2, barracks: 1.6, tower: .9, factory: .9, airfield: .8 }, industry: { factory: 2, barracks: 1.6, tower: .9, refinery: .8, airfield: .9 },
   mines: { barracks: 2, refinery: 1.3, tower: 1, factory: 1, airfield: .8 }, fortress: { tower: 2, barracks: 1.6, obelisk: 1, factory: .9, refinery: .7 },
   academy: { barracks: 2.2, airfield: 1.4, tower: 1, factory: 1, refinery: .8 }, capital: { barracks: 2, tower: 1.4, factory: 1.2, refinery: 1, airfield: 1, obelisk: 1, uplink: .5 } };
+const BIOME = ['snow', 'volcanic', 'desert', 'grass'];   // north (Spectre), west (Crimson), east (Amber), south (Vanguard)
+
+// ---- world generation (deterministic) ----
+const CQW = { seed: 0, w: null };
+function cqWorld(seed = 7) {
+  if (CQW.w && CQW.seed === seed) return CQW.w;
+  const N = makeNoise(seed), N2 = makeNoise(seed + 11), N3 = makeNoise(seed + 23), R = rng(seed * 97 + 5);
+  const GW = 150, GH = 200, X0 = -5, Z0 = -6.67, DX = 10 / (GW - 1), DZ = 13.34 / (GH - 1), n = GW * GH;
+  const elev = new Float32Array(n), land = new Uint8Array(n), bio = new Uint8Array(n), wet = new Float32Array(n);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const x = X0 + i * DX, z = Z0 + j * DZ, k = j * GW + i;
+    const m = 1 - Math.hypot(x / 3.9, z / 5.35) + (N(x * .32 + 4, z * .32 - 2, 4) - .5) * .95 + (N(x * 1.1, z * 1.1, 3) - .5) * .22;
+    const h = m * .9 + (N2(x * .8, z * .8, 4) - .5) * .3 - .06;
+    const ridge = 1 - Math.abs(2 * N3(x * .45 + 7, z * .45 - 3, 4) - 1), mtn = Math.pow(ridge, 5) * smoothstep(.08, .4, h);
+    const ed = Math.min(1, Math.min(i, GW - 1 - i, j, GH - 1 - j) / 14);   // seabed falls away to the open ocean at the map edge
+    land[k] = h > 0 && ed > .3 ? 1 : 0; elev[k] = land[k] ? .035 + h * .18 + mtn * .42 : Math.max(-.56, Math.min(-.01, h * .9) * ed - .56 * (1 - ed));
+    wet[k] = N(x * .9 + 31, z * .9 + 7, 3);
+    const wz = z + (N2(x * .5 + 50, z * .5, 3) - .5) * 2.2, wx = x + (N3(x * .5, z * .5 + 40, 3) - .5) * 1.8;   // biomes with noisy frontiers
+    bio[k] = wz < -2.3 ? 0 : wz > 2.4 ? 3 : wx < 0 ? 1 : 2;
+  }
+  const idx = (i, j) => j * GW + i, X = i => X0 + i * DX, Z = j => Z0 + j * DZ;
+  const seeds = []; for (let t = 0; t < 6000 && seeds.length < 40; t++) { const i = (R() * GW) | 0, j = (R() * GH) | 0; if (!land[idx(i, j)]) continue; const x = X(i), z = Z(j);
+    if (seeds.every(s => Math.hypot(s.x - x, s.z - z) > 1.32)) seeds.push({ x, z }); }
+  const reg = new Int16Array(n).fill(-1);   // Voronoi with domain-warped distance → irregular borders
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const k = idx(i, j); if (!land[k]) continue; const x = X(i), z = Z(j);
+    const wx = x + (N(x * 1.6 + 9, z * 1.6, 3) - .5) * .7, wz = z + (N2(x * 1.6, z * 1.6 + 9, 3) - .5) * .7; let b = 0, bd = 1e9;
+    for (let s = 0; s < seeds.length; s++) { const d = (seeds[s].x - wx) ** 2 + (seeds[s].z - wz) ** 2; if (d < bd) { bd = d; b = s; } } reg[k] = b; }
+  const stat = () => { const S = seeds.map(() => ({ c: 0, x: 0, z: 0, e: 0, b: [0, 0, 0, 0] })); for (let k = 0; k < n; k++) if (reg[k] >= 0) { const s = S[reg[k]], i = k % GW, j = (k / GW) | 0; s.c++; s.x += X(i); s.z += Z(j); s.e += elev[k]; s.b[bio[k]]++; } return S; };
+  let S = stat();
+  for (let s = 0; s < seeds.length; s++) if (S[s].c > 0 && S[s].c < 90) { const cnt = {}; for (let k = 0; k < n; k++) if (reg[k] === s) { const i = k % GW, j = (k / GW) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) continue; const r = reg[idx(ii, jj)]; if (r >= 0 && r !== s) cnt[r] = (cnt[r] || 0) + 1; } }
+    const to = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; if (!isNaN(to)) for (let k = 0; k < n; k++) if (reg[k] === s) reg[k] = to; }
+  S = stat(); const live = S.map((s, i) => s.c ? i : -1).filter(i => i >= 0), remap = new Int16Array(seeds.length).fill(-1); live.forEach((s, i) => remap[s] = i);
+  for (let k = 0; k < n; k++) if (reg[k] >= 0) reg[k] = remap[reg[k]];
+  const regs = live.map((s, i) => { const T = S[s]; return { id: i, x: T.x / T.c, z: T.z / T.c, cells: T.c, elev: T.e / T.c, biome: T.b.indexOf(Math.max(...T.b)) }; });
+  const adj = regs.map(() => new Set());
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const a = reg[idx(i, j)]; if (a < 0) continue;
+    for (const [di, dj] of [[1, 0], [0, 1]]) { const ii = i + di, jj = j + dj; if (ii >= GW || jj >= GH) continue; const b = reg[idx(ii, jj)]; if (b >= 0 && b !== a) { adj[a].add(b); adj[b].add(a); } } }
+  for (const g of regs) { let best = 1e9; for (let k = 0; k < n; k++) if (reg[k] === g.id) { const i = k % GW, j = (k / GW) | 0, d = (X(i) - g.x) ** 2 + (Z(j) - g.z) ** 2; if (d < best) { best = d; g.ax = X(i); g.az = Z(j); g.ay = elev[k]; } } }
+  // sea lanes so every island is reachable
+  const comp = () => { const seen = new Set([0]), q = [0]; while (q.length) for (const b of adj[q.pop()]) if (!seen.has(b)) { seen.add(b); q.push(b); } return seen; };
+  for (let guard = 0; guard < 20; guard++) { const S0 = comp(); if (S0.size === regs.length) break; let best = null;
+    for (const a of regs) if (!S0.has(a.id)) for (const b of regs) if (S0.has(b.id)) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (!best || d < best[2]) best = [a.id, b.id, d]; }
+    adj[best[0]].add(best[1]); adj[best[1]].add(best[0]); }
+  CQW.seed = seed; CQW.w = { GW, GH, X0, Z0, DX, DZ, elev, land, bio, wet, reg, regs, adj };
+  return CQW.w;
+}
+const cqAdj = (a, b) => { const W = cqWorld(); return a.id !== b.id && W.adj[a.id] && W.adj[a.id].has(b.id); };
 
 function cqNew() {
-  const regs = []; let id = 0;
-  for (let r = 0; r < CQ_ROWS; r++) for (let c = 0; c < CQ_COLS; c++) if (CQ_LAND[r][c] === '1') {
-    let owner = 0;
-    if (r <= 1) owner = 4; else if (r >= 6) owner = (c >= 2 && c <= 3 && r === 7) || (c >= 2 && c <= 3 && r === 6) ? 1 : 0;
-    else owner = c <= 2 ? 2 : 3;
-    if (r === 4 && (c === 2 || c === 3)) owner = 0; if (r === 5 && (c === 2 || c === 3)) owner = 0;
-    regs.push({ id: id, r, c, owner, name: CQ_NAMES[id % CQ_NAMES.length], perk: ['oil', 'industry', 'mines', 'fortress', 'academy'][(r * 7 + c * 3 + id) % 5], wins: 0 }); id++;
-  }
-  // capitals: one per warlord at the far edge of their realm, the player's at the south
-  const cap = (f, pick) => { const L = regs.filter(x => x.owner === f).sort(pick)[0]; if (L) { L.perk = 'capital'; L.cap = f; } };
-  cap(4, (a, b) => a.r - b.r || Math.abs(a.c - 2.5) - Math.abs(b.c - 2.5)); cap(2, (a, b) => a.c - b.c || Math.abs(a.r - 4) - Math.abs(b.r - 4)); cap(3, (a, b) => b.c - a.c || Math.abs(a.r - 4) - Math.abs(b.r - 4));
-  cap(1, (a, b) => b.r - a.r || Math.abs(a.c - 2.5) - Math.abs(b.c - 2.5));
-  return { v: 1, regs, turn: 0, threat: null, log: ['The world war begins. Take the warlords’ lands one region at a time.'], sel: null, done: false };
+  const W = cqWorld(); const regs = W.regs.map((r, i) => ({ id: r.id, owner: 0, name: CQ_NAMES[i % CQ_NAMES.length], perk: 'industry', wins: 0 }));
+  // starting realms: Spectre the frozen north, Crimson the volcanic west, Amber the eastern desert; Vanguard holds a southern foothold
+  W.regs.forEach((r, i) => { const g = regs[i]; g.owner = r.z < -2.35 ? 4 : r.z > 2.3 ? 0 : r.x < 0 ? 2 : 3;
+    g.perk = ({ 0: ['fortress', 'industry', 'mines'], 1: ['mines', 'industry', 'fortress'], 2: ['oil', 'oil', 'mines'], 3: ['academy', 'industry', 'oil'] })[r.biome][i % 3]; });
+  const byD = (x, z) => [...W.regs].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+  byD(0, 6).slice(0, 4).forEach(r => regs[r.id].owner = 1);
+  byD(0, .4).slice(0, 3).forEach(r => { if (regs[r.id].owner !== 1) regs[r.id].owner = 0; });
+  const cap = (f, pick) => { const L = W.regs.filter(r => regs[r.id].owner === f).sort(pick)[0]; if (L) { regs[L.id].perk = 'capital'; regs[L.id].cap = f; } };
+  cap(4, (a, b) => a.z - b.z); cap(2, (a, b) => a.x - b.x); cap(3, (a, b) => b.x - a.x); cap(1, (a, b) => b.z - a.z);
+  return { v: 2, seed: 7, regs, turn: 0, threat: null, log: ['The world war begins. Take the warlords’ lands one region at a time.'], sel: null, done: false };
 }
-const cqXY = g => { const w = Math.sqrt(3) * CQ_R; return [24 + w / 2 + g.c * w + (g.r % 2 ? w / 2 : 0), 34 + CQ_R + g.r * CQ_R * 1.5]; };
-const cqAdj = (a, b) => { if (a === b) return false; const dr = b.r - a.r; if (Math.abs(dr) > 1) return false; if (dr === 0) return Math.abs(b.c - a.c) === 1;
-  const off = a.r % 2 ? [0, 1] : [-1, 0]; return b.c - a.c === off[0] || b.c - a.c === off[1]; };
-const cqHex = (x, y, r) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 180 * (60 * k - 30); return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+
+// ---- 3D war map renderer ----
+const CQ_COL = { snow: [[.93, .95, .98], [.78, .83, .88]], volcanic: [[.42, .33, .3], [.25, .2, .19]], desert: [[.89, .76, .52], [.78, .6, .38]], grass: [[.45, .66, .32], [.24, .45, .2]] };
+class WarMap {
+  constructor(host, ui) {
+    this.ui = ui; this.W = cqWorld(); const W = this.W; this.host = host;
+    const R = this.renderer = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
+    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(R.domElement); R.domElement.className = 'cqgl';
+    const sc = this.scene = new THREE.Scene(); sc.background = new THREE.Color(0x8fb8cf); sc.fog = new THREE.Fog(0x8fb8cf, 16, 34);
+    sc.add(new THREE.HemisphereLight(0xdfefff, 0x4b5a3e, 1.15)); const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.position.set(-6, 10, 5); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 8, bottom: -8, near: 1, far: 30 }); sun.shadow.bias = -.0006; sc.add(sun);
+    this.cam = new THREE.PerspectiveCamera(36, 1, .1, 120); this.tgt = new THREE.Vector3(0, 0, .3); this.zoom = 1;
+    // terrain: one displaced grid with per-vertex colours (biome + elevation + owner tint + borders)
+    const g = new THREE.BufferGeometry(), NN = W.GW * W.GH, pos = new Float32Array(NN * 3), VS = this.VS = 1.25;
+    for (let j = 0; j < W.GH; j++) for (let i = 0; i < W.GW; i++) { const k = j * W.GW + i; pos[k * 3] = W.X0 + i * W.DX; pos[k * 3 + 1] = W.elev[k] * VS; pos[k * 3 + 2] = W.Z0 + j * W.DZ; }
+    const ind = []; for (let j = 0; j < W.GH - 1; j++) for (let i = 0; i < W.GW - 1; i++) { const a = j * W.GW + i, b = a + 1, c = a + W.GW, d = c + 1; ind.push(a, c, b, b, c, d); }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(ind); g.computeVertexNormals(); this.col = new Float32Array(NN * 3); g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
+    this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0 })); this.terrain.receiveShadow = true; this.terrain.castShadow = true; sc.add(this.terrain);
+    this.base = this.baseColours();
+    // ocean: animated water with depth tint over the seabed, extending to the horizon
+    const wm = this.water = new THREE.ShaderMaterial({ transparent: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 } }]),
+      vertexShader: `varying vec3 vW;\n#include <fog_pars_vertex>\nvoid main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+      fragmentShader: `uniform float uT; varying vec3 vW;\n#include <fog_pars_fragment>\nvoid main(){ float w = sin(vW.x*2.6+uT*.9+sin(vW.z*1.7))*sin(vW.z*2.3-uT*.7)*.5+.5; float w2 = sin((vW.x*.7+vW.z)*4.-uT*1.2)*.5+.5;
+        vec3 c = vec3(.07,.27,.4); c += vec3(.06,.08,.08)*pow(w*w2,4.);
+        gl_FragColor = vec4(c, .76);\n#include <fog_fragment>\n}` });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), wm); water.rotation.x = -Math.PI / 2; water.position.y = .012; sc.add(water);
+    const bed = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(.05, .19, .28), roughness: .92 })); bed.rotation.x = -Math.PI / 2; bed.position.y = -.7; sc.add(bed);
+    this.props(); this.clouds();
+    this.selRing = new THREE.Mesh(new THREE.TorusGeometry(.42, .03, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffd23f })); this.selRing.rotation.x = Math.PI / 2; this.selRing.visible = false; sc.add(this.selRing);
+    this.thrRing = new THREE.Mesh(new THREE.TorusGeometry(.5, .04, 8, 48), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true })); this.thrRing.rotation.x = Math.PI / 2; this.thrRing.visible = false; sc.add(this.thrRing);
+    this.labels = document.createElement('div'); this.labels.className = 'cqlbls'; host.appendChild(this.labels);
+    this.lbl = W.regs.map(() => { const d = document.createElement('div'); d.className = 'cql'; this.labels.appendChild(d); return d; });
+    this.input(); this.resize(); if (this.w < 640) { this.zoom = 1.75; const mine = this.ui.cq().regs.filter(r => r.owner === 1).map(r => W.regs[r.id]); if (mine.length) this.tgt.set(mine.reduce((a, r) => a + r.ax, 0) / mine.length, 0, mine.reduce((a, r) => a + r.az, 0) / mine.length - 1.2); } this.onR = () => this.resize(); addEventListener('resize', this.onR); this.t0 = performance.now(); this.loop();
+  }
+  baseColours() { // biome palette by elevation and moisture; beaches, rock and snow caps
+    const W = this.W, NN = W.GW * W.GH, out = new Float32Array(NN * 3);
+    for (let k = 0; k < NN; k++) { const e = W.elev[k]; let c;
+      if (!W.land[k]) { const d = Math.min(1, Math.pow(-e / .2, .8)); c = [.5 - d * .45, .68 - d * .49, .66 - d * .38]; }
+      else { const [a, b] = CQ_COL[BIOME[W.bio[k]]], m = W.wet[k]; c = [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m];
+        if (e < .07) c = c.map((v, i) => v + ([.92, .84, .62][i] - v) * (1 - e / .07) * .8);
+        const rock = smoothstep(.24, .38, e); c = c.map((v, i) => v + ([.5, .47, .44][i] - v) * rock);
+        const snow = smoothstep(.38, .48, e) + (W.bio[k] === 0 ? .25 : 0); c = c.map(v => v + (.97 - v) * Math.min(1, snow)); }
+      out.set(c, k * 3); }
+    return out;
+  }
+  paint(C, sel) { // owner tint + region borders, recomputed when ownership or selection changes
+    const W = this.W, NN = W.GW * W.GH, col = this.col, own = C.regs.map(r => r.owner), tint = [null, 1, 2, 3, 4].map(f => f ? new THREE.Color(FAC[f].hex) : null);
+    for (let k = 0; k < NN; k++) { let r = this.base[k * 3], g = this.base[k * 3 + 1], b = this.base[k * 3 + 2]; const id = W.reg[k];
+      if (id >= 0) { const T = tint[own[id]]; if (T) { const a = .5; r += (T.r - r) * a; g += (T.g - g) * a; b += (T.b - b) * a; }
+        const i = k % W.GW, j = (k / W.GW) | 0; let edge = false, realm = false;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= W.GW || jj >= W.GH) continue; const o2 = W.reg[jj * W.GW + ii]; if (o2 >= 0 && o2 !== id) { edge = true; if (own[o2] !== own[id]) realm = true; } }
+        if (edge) { const m = realm ? .25 : .62; r *= m; g *= m; b *= m; }
+        if (id === sel) { r = Math.min(1, r * 1.25 + .06); g = Math.min(1, g * 1.25 + .06); b = Math.min(1, b * 1.25 + .03); } }
+      col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b; }
+    this.terrain.geometry.attributes.color.needsUpdate = true;
+  }
+  props() { // forests, rocks, cacti and towns scattered by biome; instanced so the whole continent is a handful of draws
+    const W = this.W, R = rng(4242), trees = [], rocks = [], cacti = [], houses = [];
+    for (let t = 0; t < 9000; t++) { const i = (R() * W.GW) | 0, j = (R() * W.GH) | 0, k = j * W.GW + i; if (!W.land[k] || W.elev[k] > .3 || W.elev[k] < .05) continue;
+      const x = W.X0 + i * W.DX + (R() - .5) * W.DX, z = W.Z0 + j * W.DZ + (R() - .5) * W.DZ, y = W.elev[k] * this.VS, b = W.bio[k], wet = W.wet[k];
+      if ((b === 3 || b === 0) && wet > .48 && trees.length < 2400) trees.push([x, y, z, .6 + R() * .6, b]);
+      else if (b === 2 && R() < .25 && cacti.length < 500) cacti.push([x, y, z, .6 + R() * .5]);
+      else if (b === 1 && R() < .3 && rocks.length < 700) rocks.push([x, y, z, .5 + R() * .9]); }
+    for (const r of W.regs) { const RR = rng(r.id * 13 + 1); for (let h = 0; h < 6; h++) { const a = RR() * 6.28, d = .08 + RR() * .2; houses.push([r.ax + Math.cos(a) * d, r.ay * this.VS, r.az + Math.sin(a) * d, .7 + RR() * .6, RR() * 3]); } }
+    const D = new THREE.Object3D(), inst = (geo, mat, list, f) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)); list.forEach((p, i) => { f(D, p); D.updateMatrix(); m.setMatrixAt(i, D.matrix); }); m.count = list.length; m.castShadow = true; m.receiveShadow = true; this.scene.add(m); return m; };
+    const vc = (geo, f) => { const a = new Float32Array(geo.attributes.position.count * 3); for (let i = 0; i < geo.attributes.position.count; i++) a.set(f(geo.attributes.position.getY(i)), i * 3); geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo; };
+    const tg = vc(mergeGeometries([new THREE.ConeGeometry(.05, .16, 6).translate(0, .13, 0), new THREE.CylinderGeometry(.012, .014, .06, 5).translate(0, .03, 0)].map(x => x.toNonIndexed())), y => y > .055 ? [.16, .36, .16] : [.35, .24, .14]);
+    const treeM = inst(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }), trees, (D, p) => { D.position.set(p[0], p[1], p[2]); D.scale.setScalar(p[3]); D.rotation.set(0, p[0] * 9, 0); });
+    trees.forEach((p, i) => treeM.setColorAt(i, p[4] === 0 ? new THREE.Color(.75, .88, .82) : new THREE.Color(1, 1, 1))); if (treeM.instanceColor) treeM.instanceColor.needsUpdate = true;
+    inst(new THREE.DodecahedronGeometry(.045, 0), new THREE.MeshStandardMaterial({ color: 0x5a4a42, roughness: .95, flatShading: true }), rocks, (D, p) => { D.position.set(p[0], p[1] + .005, p[2]); D.scale.set(p[3] * .55, p[3] * .4, p[3] * .55); D.rotation.set(p[0], p[2], 0); });
+    inst(new THREE.CylinderGeometry(.012, .014, .1, 6).translate(0, .05, 0), new THREE.MeshStandardMaterial({ color: 0x5f8a3a, roughness: .8 }), cacti, (D, p) => { D.position.set(p[0], p[1], p[2]); D.scale.setScalar(p[3]); D.rotation.set(0, 0, 0); });
+    const hg = vc(mergeGeometries([new THREE.BoxGeometry(.06, .05, .06).translate(0, .025, 0), new THREE.ConeGeometry(.052, .04, 4).rotateY(Math.PI / 4).translate(0, .07, 0)].map(x => x.toNonIndexed())), y => y > .05 ? [.62, .24, .18] : [.92, .88, .8]);
+    inst(hg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), houses, (D, p) => { D.position.set(p[0], p[1], p[2]); D.scale.setScalar(p[3]); D.rotation.set(0, p[4], 0); });
+    // capital citadels: a tower with a faction banner (recoloured as capitals change hands)
+    this.caps = {}; const stone = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: .8 }), roofM = new THREE.MeshStandardMaterial({ color: 0x6b2c22 });
+    for (const r of W.regs) { const t = new THREE.Group(); t.position.set(r.ax + .15, r.ay * this.VS, r.az - .1);
+      const tw = new THREE.Mesh(new THREE.CylinderGeometry(.05, .065, .24, 8), stone); tw.position.y = .12; tw.castShadow = true; t.add(tw);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(.07, .09, 8), roofM); roof.position.y = .285; t.add(roof);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .14, 4), stone); pole.position.y = .4; t.add(pole);
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(.09, .055).translate(.045, 0, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide })); flag.position.set(0, .44, 0); t.add(flag);
+      t.visible = false; t.userData.flag = flag; this.scene.add(t); this.caps[r.id] = t; }
+  }
+  clouds() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const tex = new THREE.CanvasTexture(c);
+    this.cl = []; const R = rng(99); for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: .16 + R() * .12, depthWrite: false, fog: false })); s.position.set((R() - .5) * 12, 1.6 + R() * .8, (R() - .5) * 15); s.scale.setScalar(1.4 + R() * 1.6); this.scene.add(s); this.cl.push(s); } }
+  input() { // tap to select, drag to pan, pinch / wheel to zoom
+    const el = this.renderer.domElement, pts = new Map(); let moved = 0, last = null, pinch = 0;
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.zoom = clamp(this.zoom * d / pinch, 1, 3.2); pinch = d; moved = 99; return; }
+      const dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy); last = [e.clientX, e.clientY];
+      if (moved > 8) { const k = 14 / (Math.min(this.h, this.w * 1.6) * this.zoom); this.tgt.x = clamp(this.tgt.x - dx * k, -4, 4); this.tgt.z = clamp(this.tgt.z - dy * k, -5.5, 5.5); } });
+    const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (moved < 8 && pts.size === 0) this.pick(e.clientX, e.clientY); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', e => pts.delete(e.pointerId));
+    el.addEventListener('wheel', e => { e.preventDefault(); this.zoom = clamp(this.zoom * (e.deltaY < 0 ? 1.1 : .9), 1, 3.2); }, { passive: false });
+  }
+  pick(cx, cy) { const r = this.renderer.domElement.getBoundingClientRect(), v = new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
+    const ray = new THREE.Raycaster(); ray.setFromCamera(v, this.cam); const h = ray.intersectObject(this.terrain)[0]; if (!h) return;
+    const W = this.W, i = Math.round((h.point.x - W.X0) / W.DX), j = Math.round((h.point.z - W.Z0) / W.DZ); if (i < 0 || j < 0 || i >= W.GW || j >= W.GH) return;
+    const id = W.reg[j * W.GW + i]; if (id >= 0 && this.onPick) this.onPick(id); }
+  resize() { const w = this.host.clientWidth || innerWidth, h = this.host.clientHeight || innerHeight; this.w = w; this.h = h; this.renderer.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  set(C) { const W = this.W, sel = C.sel ?? -1; this.paint(C, sel);
+    const front = g => g.owner !== 1 && C.regs.some(o => o.owner === 1 && cqAdj(o, g));
+    C.regs.forEach((g, i) => { const d = this.lbl[i], P = CQ_PERK[g.perk], thr = C.threat && C.threat.rid === g.id;
+      d.className = `cql o${g.owner}${front(g) ? ' front' : ''}${g.id === sel ? ' sel' : ''}${thr ? ' thr' : ''}${g.cap ? ' cap' : ''}`;
+      d.dataset.imp = (front(g) || g.id === sel || thr || g.cap || g.owner === 1) ? 1 : 0;
+      d.innerHTML = `<i>${thr ? '⚔' : P.ico}</i><b>${g.name}</b>`; const t = this.caps[g.id]; t.visible = !!g.cap; if (g.cap) t.userData.flag.material.color.set(g.owner ? FAC[g.owner].hex : 0xcfc8b4); });
+    const s = W.regs[sel]; this.selRing.visible = !!s; if (s) this.selRing.position.set(s.ax, s.ay * this.VS + .03, s.az);
+    const T = C.threat && W.regs[C.threat.rid]; this.thrRing.visible = !!T; if (T) this.thrRing.position.set(T.ax, T.ay * this.VS + .04, T.az); }
+  frame(t) { const a = this.w / this.h, d = Math.max(13.2 / .62, 10.4 / (.65 * a)) / this.zoom, c = this.cam; c.position.set(this.tgt.x, this.tgt.y + d * .86, this.tgt.z + d * .51); c.lookAt(this.tgt);
+    this.scene.fog.near = d * .95; this.scene.fog.far = d * 2.2;
+    this.water.uniforms.uT.value = t; for (const s of this.cl) { s.position.x += .0025; if (s.position.x > 7) s.position.x = -7; }
+    if (this.selRing.visible) this.selRing.scale.setScalar(1 + Math.sin(t * 4) * .06); if (this.thrRing.visible) { this.thrRing.scale.setScalar(1 + (t * .8 % 1) * .6); this.thrRing.material.opacity = 1 - (t * .8 % 1); }
+    for (const t2 of Object.values(this.caps)) if (t2.visible) t2.userData.flag.rotation.y = Math.sin(t * 3 + t2.position.x) * .35;
+    this.renderer.render(this.scene, c);
+    const v = new THREE.Vector3(); this.W.regs.forEach((r, i) => { v.set(r.ax, r.ay * this.VS + .12, r.az).project(c); const d = this.lbl[i]; const x = (v.x * .5 + .5) * this.w, y = (-v.y * .5 + .5) * this.h; d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; d.style.display = v.z < 1 ? '' : 'none'; d.classList.toggle('mini', d.dataset.imp !== '1' && this.zoom * this.w < 760); }); }
+  loop() { if (this.dead) return; requestAnimationFrame(() => this.loop()); this.frame((performance.now() - this.t0) / 1000); }
+  dispose() { this.dead = true; removeEventListener('resize', this.onR); this.renderer.dispose(); this.renderer.forceContextLoss(); this.host.innerHTML = ''; }
+}
 
 Object.assign(UI.prototype, {
-  cq() { let C = store.get('conquest', null); if (!C || !C.regs) { C = cqNew(); store.set('conquest', C); } return C; },
+  cq() { let C = store.get('conquest', null); if (!C || C.v !== 2 || !C.regs || C.regs.length !== cqWorld().regs.length) { const had = C && C.regs; C = cqNew(); if (had) C.log.push('The war map was redrawn as a real continent — a new world war begins.'); store.set('conquest', C); } return C; },
   cqSave(C) { store.set('conquest', C); },
   cqBonus(C) { const B = { inc: 0, prod: 0, cash: 0, fort: 0, dmg: 0 };
     for (const g of C.regs) if (g.owner === 1) { const P = CQ_PERK[g.perk]; if (P.key === 'all') { B.inc += P.v; B.prod += P.v; B.fort += P.v; B.dmg += P.v; } else B[P.key] += P.v; }
     B.inc = Math.min(B.inc, .6); B.prod = Math.min(B.prod, .5); B.fort = Math.min(B.fort, .45); B.dmg = Math.min(B.dmg, .4); B.cash = Math.min(B.cash, 900); return B; },
-  // battle for a region: difficulty grows with how much of the world you already hold and how deep the region sits in enemy land
   cqStage(C, g, defend) {
     const mine = C.regs.filter(x => x.owner === 1).length, attacker = defend ? defend : g.owner;
     const near = C.regs.filter(x => cqAdj(x, g) && x.owner > 1 && x.owner !== attacker).map(x => x.owner);
     const lead = attacker > 1 ? attacker : (near[0] || 2 + (g.id % 3));
     const enemies = [lead, ...[...new Set(near)].filter(f => f !== lead)].slice(0, 1 + Math.min(2, Math.floor(mine / 6)));
-    const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0))));
-    const tag = CQ_PERK[g.perk];
+    const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0)))), tag = CQ_PERK[g.perk], bio = ['frozen', 'volcanic', 'desert', 'green'][cqWorld().regs[g.id].biome];
     return { name: g.name, seed: 5000 + g.id * 31 + (g.wins + (C.turn || 0)) * 7, si: eq, n: Math.min(46, Math.round(20 + eq * .8 + (g.cap ? 4 : 0))), size: Math.min(1.75, .95 + eq * .03),
       enemies, pool: Object.assign({ uplink: .4 }, CQ_POOL[g.perk]), feature: null, garr: Math.round(8 + eq * .5 + (g.cap ? 4 : 0)), par: 300 + eq * 12,
       ai: { think: Math.max(2, 3 - eq * .03), aggr: .38 + eq * .008, prod: .85 + eq * .006, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
       defend: defend ? 2 : 0, bonus: this.cqBonus(C), enemyCitadel: g.cap && eq >= 9,
-      brief: defend ? `${FAC[defend].name} forces are invading ${g.name}. Hold the region or lose its ${tag.name}.` : `${g.name} · ${tag.name}. ${attacker > 1 ? `Held by the ${FAC[attacker].name}.` : 'Unclaimed land: take it before the warlords do.'}${g.cap ? ' A warlord capital: expect their best.' : ''}` };
+      brief: defend ? `${FAC[defend].name} forces are invading ${g.name}. Hold the region or lose its ${tag.name}.` : `${g.name}, ${bio} lands · ${tag.name}. ${attacker > 1 ? `Held by the ${FAC[attacker].name}.` : 'Unclaimed land: take it before the warlords do.'}${g.cap ? ' A warlord capital: expect their best.' : ''}` };
   },
   conquest() {
-    const C = this.cq(); AUD.setMode('menu'); this.hide('#scrTitle', '#scrCamp', '#hud', '#labels'); this.show('#scrConq'); this.V.active = false;
-    const cnt = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }; C.regs.forEach(g => cnt[g.owner]++); const total = C.regs.length;
-    const owned = new Set(C.regs.filter(g => g.owner === 1).map(g => g.id));
-    const front = g => g.owner !== 1 && C.regs.some(o => o.owner === 1 && cqAdj(o, g));
-    const W = 24 * 2 + Math.sqrt(3) * CQ_R * (CQ_COLS + .5), H = 34 + CQ_R * 1.5 * CQ_ROWS + CQ_R + 10;
-    const fill = f => f === 0 ? '#cfc8b4' : FAC[f].css;
-    let svg = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" id="cqSvg"><defs><pattern id="cqw" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q3.5-3 7 0t7 0" fill="none" stroke="#ffffff22" stroke-width="1.2"/></pattern></defs><rect width="100%" height="100%" fill="#1b5e7a"/><rect width="100%" height="100%" fill="url(#cqw)"/>`;
-    for (let r = 0; r < CQ_ROWS; r++) for (let c = 0; c < CQ_COLS; c++) if (CQ_LAND[r][c] === '0') { const [x, y] = cqXY({ r, c }); svg += `<polygon points="${cqHex(x, y, CQ_R - 1)}" fill="#ffffff10"/>`; }
-    for (const g of C.regs) { const [x, y] = cqXY(g), thr = C.threat && C.threat.rid === g.id, sel = C.sel === g.id, fr = front(g);
-      svg += `<g class="cqh ${fr ? 'front' : ''} ${thr ? 'thr' : ''} ${sel ? 'sel' : ''}" data-id="${g.id}"><polygon points="${cqHex(x, y, CQ_R - 1.2)}" fill="${fill(g.owner)}" stroke="${sel ? '#ffd23f' : '#1d2219'}" stroke-width="${sel ? 4 : 2}"/>
-        <text x="${x}" y="${y - 3}" class="pi">${CQ_PERK[g.perk].ico}</text><text x="${x}" y="${y + 13}" class="nm">${g.name.split(' ')[0]}</text>${thr ? `<text x="${x + 14}" y="${y - 12}" class="sw">⚔</text>` : ''}</g>`; }
-    svg += `</svg>`;
-    const bar = [1, 2, 3, 4, 0].map(f => `<i style="flex:${cnt[f] || .001};background:${fill(f)}"></i>`).join('');
-    const faces = [2, 3, 4].map(f => `<div class="wl ${cnt[f] ? '' : 'out'}" style="--c:${FAC[f].css}">${por(FAC[f].key)}<b>${cnt[f]}</b></div>`).join('');
-    const S = C.regs.find(g => g.id === C.sel);
-    let panel = `<div class="cqp hint">Tap a region next to your territory to attack it. Each region you hold adds its bonus to every Conquest battle.</div>`;
+    this.cq(); AUD.setMode('menu'); this.hide('#scrTitle', '#scrCamp', '#hud', '#labels'); this.show('#scrConq'); this.V.active = false; this.cqOpen = true;
+    if (!this.wm) { $('#scrConq').innerHTML = `<div id="cqMap"></div><div class="cqui"><div class="bar"><button class="ico" id="cqBack" aria-label="Back">◀</button><h2>Conquest</h2><button class="btn alt sm" id="cqArm">Armory</button><button class="btn alt sm" id="cqReset">New war</button></div><div class="cqtop" id="cqTop"></div></div><div class="cqbot" id="cqBot"></div>`;
+      this.wm = new WarMap($('#cqMap'), this); this.wm.onPick = id => { AUD.sfxPlay('click'); const C2 = this.cq(); C2.sel = id; this.cqSave(C2); this.cqRefresh(); };
+      $('#cqBack').onclick = () => { AUD.sfxPlay('click'); this.cqClose(); this.title(); };
+      $('#cqArm').onclick = () => { AUD.sfxPlay('click'); this.armory(); };
+      $('#cqReset').onclick = () => { if (!confirm('Start a new world war? Your Conquest map resets (campaign, Armory and ranks are kept).')) return; this.cqSave(cqNew()); this.cqRefresh(); }; }
+    this.cqRefresh();
+  },
+  cqClose() { this.cqOpen = false; if (this.wm) { this.wm.dispose(); this.wm = null; } this.hide('#scrConq'); },
+  cqRefresh() {
+    const C = this.cq(); this.wm.set(C); const cnt = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }; C.regs.forEach(g => cnt[g.owner]++); const total = C.regs.length;
+    const fill = f => f === 0 ? '#cfc8b4' : FAC[f].css, front = g => g.owner !== 1 && C.regs.some(o => o.owner === 1 && cqAdj(o, g)), B = this.cqBonus(C);
+    $('#cqTop').innerHTML = `<div class="terr">${[1, 2, 3, 4, 0].map(f => `<i style="flex:${cnt[f] || .001};background:${fill(f)}"></i>`).join('')}</div>
+      <div class="wls"><div class="wl me" style="--c:${FAC[1].css}">${por('vanguard')}<b>${cnt[1]}</b></div>${[2, 3, 4].map(f => `<div class="wl ${cnt[f] ? '' : 'out'}" style="--c:${FAC[f].css}">${por(FAC[f].key)}<b>${cnt[f]}</b></div>`).join('')}<div class="wl tot"><b>${cnt[1]}/${total}</b></div></div>
+      <div class="bon">Your lands: +${Math.round(B.inc * 100)}% income · +${Math.round(B.prod * 100)}% prod · +${Math.round(B.fort * 100)}% armour · +${Math.round(B.dmg * 100)}% dmg · +$${B.cash}</div>`;
+    const S = C.regs.find(g => g.id === C.sel), log = `<div class="cqlog">${C.log.slice(-2).reverse().map(l => `<div>${l}</div>`).join('')}</div>`;
+    let panel = `<div class="cqp hint">Drag to pan, pinch to zoom. Tap a land bordering yours (gold labels) to attack it.</div>`;
     if (C.threat) { const T = C.regs.find(g => g.id === C.threat.rid); panel = `<div class="cqp thr"><b>⚔ ${T.name} is under attack by the ${FAC[C.threat.f].name}!</b><span>Defend it now, or it falls after your next battle.</span><button class="btn go" id="cqDef">Defend ${T.name}</button></div>`; }
-    if (S && !(C.threat && C.threat.rid === S.id)) { const P = CQ_PERK[S.perk], can = front(S) && !C.done;
-      const st = can ? this.cqStage(C, S) : null;
+    if (S && !(C.threat && C.threat.rid === S.id)) { const P = CQ_PERK[S.perk], can = front(S) && !C.done, st = can ? this.cqStage(C, S) : null, Rg = cqWorld().regs[S.id];
       panel = `<div class="cqp"><div class="h"><b>${S.name}</b><em style="background:${fill(S.owner)}">${S.owner === 1 ? 'Yours' : S.owner ? FAC[S.owner].name : 'Unclaimed'}</em></div>
-        <span>${P.ico} ${P.name}: ${P.txt}${S.cap ? ' · warlord capital' : ''}</span>
-        ${st ? `<span class="foes">vs ${st.enemies.map(f => `<i style="--c:${FAC[f].css}">${por(FAC[f].key)}</i>`).join('')} · threat ${'▮'.repeat(Math.min(5, 1 + Math.floor(st.si / 6)))}${'▯'.repeat(Math.max(0, 4 - Math.floor(st.si / 6)))}</span><button class="btn go" id="cqGo">Attack ${S.name}</button>` : S.owner === 1 ? '<span>Held by you. Its bonus is active.</span>' : '<span class="dim">Not adjacent to your territory yet.</span>'}</div>`; }
-    const B = this.cqBonus(C);
-    $('#scrConq').innerHTML = `<div class="bar"><button class="ico" id="cqBack" aria-label="Back">◀</button><h2>Conquest</h2><div class="stars-total">${cnt[1]}/${total}</div></div>
-      <div class="cqtop"><div class="terr">${bar}</div><div class="wls"><div class="wl me" style="--c:${FAC[1].css}">${por('vanguard')}<b>${cnt[1]}</b></div>${faces}</div>
-      <div class="bon">Your lands: +${Math.round(B.inc * 100)}% income · +${Math.round(B.prod * 100)}% production · +${Math.round(B.fort * 100)}% armour · +${Math.round(B.dmg * 100)}% damage · +$${B.cash}</div></div>
-      <div class="cqmap">${svg}</div>${panel}<div class="cqlog">${C.log.slice(-3).reverse().map(l => `<div>${l}</div>`).join('')}</div>
-      <div class="row cqrow"><button class="btn alt" id="cqArm">Armory</button><button class="btn alt" id="cqReset">New war</button></div>`;
-    $('#scrConq').querySelectorAll('.cqh').forEach(e => e.addEventListener('click', () => { AUD.sfxPlay('click'); C.sel = +e.dataset.id; this.cqSave(C); this.conquest(); }));
-    $('#cqBack').onclick = () => { AUD.sfxPlay('click'); this.hide('#scrConq'); this.title(); };
-    $('#cqArm').onclick = () => { AUD.sfxPlay('click'); this.armory(); };
-    $('#cqReset').onclick = () => { if (!confirm('Start a new world war? Your Conquest map resets (campaign, Armory and ranks are kept).')) return; this.cqSave(cqNew()); this.conquest(); };
+        <span>${P.ico} ${P.name}: ${P.txt}${S.cap ? ' · warlord capital' : ''} · ${['frozen north', 'volcanic highlands', 'desert', 'green lowlands'][Rg.biome]}</span>
+        ${st ? `<span class="foes">vs ${st.enemies.map(f => `<i style="--c:${FAC[f].css}">${por(FAC[f].key)}</i>`).join('')} · threat ${'▮'.repeat(Math.min(5, 1 + Math.floor(st.si / 6)))}${'▯'.repeat(Math.max(0, 4 - Math.floor(st.si / 6)))}</span><button class="btn go" id="cqGo">Attack ${S.name}</button>` : S.owner === 1 ? '<span>Held by you. Its bonus is active.</span>' : '<span class="dim">Not bordering your territory yet.</span>'}</div>`; }
+    $('#cqBot').innerHTML = panel + log;
     if ($('#cqGo')) $('#cqGo').onclick = () => { AUD.init(); AUD.sfxPlay('click'); this.cqLaunch(C, S, 0); };
     if ($('#cqDef')) $('#cqDef').onclick = () => { AUD.init(); AUD.sfxPlay('click'); const T = C.regs.find(g => g.id === C.threat.rid); this.cqLaunch(C, T, C.threat.f); };
     if (C.done) this.msg('The world is yours, Commander. Start a new war to play again.', 'good');
   },
-  cqLaunch(C, g, defend) {
-    const st = this.cqStage(C, g, defend); this.conq = { rid: g.id, defend, st };
-    this.hide('#scrConq'); this.start(st);
-  },
-  // after a Conquest battle: update the map, then the warlords take their turn
+  cqLaunch(C, g, defend) { const st = this.cqStage(C, g, defend); this.conq = { rid: g.id, defend, st }; this.cqClose(); this.start(st); },
   cqAfter(win) {
     const C = this.cq(), q = this.conq; this.conq = null; if (!q) return; const g = C.regs.find(x => x.id === q.rid); C.turn = (C.turn || 0) + 1; const L = C.log;
     if (q.defend) { if (win) L.push(`Turn ${C.turn}: ${g.name} held against the ${FAC[q.defend].name}.`); else { g.owner = q.defend; L.push(`Turn ${C.turn}: ${g.name} fell to the ${FAC[q.defend].name}.`); } C.threat = null; }
     else { if (C.threat) { const T = C.regs.find(x => x.id === C.threat.rid); if (T.owner === 1) { T.owner = C.threat.f; L.push(`Turn ${C.turn}: undefended, ${T.name} fell to the ${FAC[C.threat.f].name}.`); } C.threat = null; }
       if (win) { const was = g.owner; g.owner = 1; g.wins++; L.push(`Turn ${C.turn}: ${g.name} conquered${was > 1 ? ` from the ${FAC[was].name}` : ''}. ${CQ_PERK[g.perk].txt}.`); if (g.cap && was > 1) L.push(`The ${FAC[was].name} capital has fallen!`); }
       else L.push(`Turn ${C.turn}: the assault on ${g.name} failed.`); }
-    // warlords expand into unclaimed land and strike at your border
     for (const f of [2, 3, 4]) { const mine = C.regs.filter(x => x.owner === f); if (!mine.length) continue;
       const free = C.regs.filter(x => x.owner === 0 && mine.some(m => cqAdj(m, x))); if (free.length && Math.random() < .3) { const t = free[(Math.random() * free.length) | 0]; t.owner = f; L.push(`The ${FAC[f].name} seized ${t.name}.`); } }
     if (!C.threat && Math.random() < Math.min(.65, .35 + C.turn * .02)) {
@@ -3135,7 +3288,7 @@ Object.assign(UI.prototype, {
     if (V.sel.length || V.ptr) V.drawDrag();
     hudT -= dt; if (hudT <= 0) { hudT = .1; U.hud(time); }
     U.handFrame(time); U.upFrame();
-    V.render(); V.govern(now - fs, !!(G.root && V.active && !U.paused && !U.upB)); fs = now;
+    if (!U.cqOpen) V.render(); V.govern(now - fs, !!(G.root && V.active && !U.paused && !U.upB)); fs = now;
   }
   requestAnimationFrame(frame);
 }
