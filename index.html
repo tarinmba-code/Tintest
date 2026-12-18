@@ -88,6 +88,19 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 #upg .sec{margin-top:8px;font:700 10px "Chakra Petch",sans-serif;letter-spacing:.14em;color:#7a7768;text-transform:uppercase}
 #upg .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
 #upg .row.one{grid-template-columns:1fr}
+.hlbl{position:absolute;left:0;top:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:2;white-space:nowrap}
+.hlbl b{font:400 11px "Black Ops One",sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 1px 0 #1d2219,0 0 3px #000}
+.hlbl .hp{position:relative;display:block;width:58px;height:8px;border:2px solid #1d2219;border-radius:5px;background:#1d2219;overflow:visible}
+.hlbl .hp em{display:block;height:100%;border-radius:3px;background:linear-gradient(#a8f585,#3fb950);transition:width .15s}
+.hlbl .hp .lv{position:absolute;right:-24px;top:-5px;font:700 9px 'Chakra Petch',sans-serif;font-style:normal;background:var(--c);border:1.5px solid #1d2219;border-radius:6px;padding:0 3px;color:#fff;line-height:14px}
+.hlbl.l3 .hp .lv{background:linear-gradient(#ffe27a,#e0a800);color:#1d2219}
+.hlbl.foe .hp{width:76px;height:9px}.hlbl.foe .hp em{background:linear-gradient(#ff9a86,#d73a2a)}.hlbl.foe b{color:#ffe2da}
+.hlbl.low .hp em{animation:hlow .5s steps(2) infinite}@keyframes hlow{50%{opacity:.35}}
+.ab.live::before{content:'';position:absolute;left:5px;right:5px;top:-9px;height:5px;border-radius:3px;border:1.5px solid #1d2219;background:linear-gradient(90deg,#4fd36a calc(var(--hp,1)*100%),#1d2219 0);z-index:3}
+.ab.k-hs1,.ab.k-hs2{background:#3a4a26}
+#upg{max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain}
+#upg .slots{display:inline-flex;gap:3px;vertical-align:-1px;margin:0 4px}#upg .slots i{width:12px;height:12px;border-radius:3px;border:2px solid #1d2219;background:#fff}#upg .slots i.on{background:#ffd23f}
+#upg button.u.up b{color:#2d5a1e}
 #upg button.u{border:2px solid #1d2219;border-radius:12px;background:#fff;padding:6px 4px 5px;font:700 12px "Chakra Petch",sans-serif;color:#1d2219;box-shadow:0 3px 0 #1d2219;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center}
 #upg button.u b{font:400 14px "Black Ops One",sans-serif}
 #upg button.u i{font-style:normal;color:#9a6a00;font-weight:700}
@@ -366,7 +379,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.4", "date": "17 Dec 2026 19:05", "notes": "Conquest: deeper enemy lands start with more bases; warlord capitals are fortified strongholds"};
+const BUILD = {"v": "3.5", "date": "18 Dec 2026 22:48", "notes": "Heroes you command (levels, Rally, Precision Strike, boss enemy heroes) + base build slots with visible Tesla coils, sniper towers, minefields, walls, oil pumps, hospitals, radar and Mk III guns"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -434,7 +447,7 @@ const UNIT = {
   inf:  { name: 'Infantry', speed: .95, per: 1, packet: 8,  armor: 1,  siege: 1,    air: false, maxVis: 8 },
   tank: { name: 'Battle tank', speed: .62, per: 4, packet: 12, armor: .5, siege: 1.25, air: false, maxVis: 3 },
   air:  { name: 'Gunship', speed: 1.55, per: 5, packet: 10, armor: .8, siege: 1, air: true, maxVis: 2 },
-  hero: { name: 'Hero', speed: .5, per: 25, packet: 25, armor: .2, siege: 1.5, air: false, maxVis: 0 },
+  hero: { name: 'Hero', speed: .7, per: 25, packet: 25, armor: .2, siege: 1.5, air: false, maxVis: 0 },
 };
 
 // ---------- Campaign ----------
@@ -572,7 +585,7 @@ const INTEL = {
   obelisk: ['obelisk', 'Prism Obelisk', BT.obelisk.desc],
   uplink: ['uplink', 'Sat Uplink', BT.uplink.desc],
   lance: ['lance', 'Orbital Lance', 'Hold an Uplink to charge it. Wipes 75% of a garrison and stuns the base. The enemy can use it too.'],
-  hero: ['hero', 'Hero: Juggernaut', 'Your twin-cannon super-tank. Worth 25 troops, hits bases 50% harder and shrugs off 80% of tower fire. 80 second cooldown. Enemy warlords field heroes from Op 3.'],
+  hero: ['hero', 'Hero: Juggernaut', 'Your commandable super-tank. Tap the Hero button, then any base: it guards your bases (+50% armour, +50% troops nearby) or assaults enemy ones. Levels up from kills: Lv 2 unlocks Precision Strike, Lv 3 Overdrive. Rally is ready from the start. If it falls it redeploys after a timer. Enemy heroes now fight with their own skills and drop big bounties.'],
   spectre: ['spectre', 'Spectre Collective', 'A third power joins the war. Expect obelisks everywhere and relentless pressure.'],
   final: ['hq', 'Three warlords', 'Crimson, Amber and Spectre all at once. Use every tool you have.'],
 };
@@ -1845,7 +1858,7 @@ const ARM = {
     plunder: { name: 'Plunder', per: 8, soft: .7, fx: '% capture bounty', base: 130, rank: 5, max: 45 },
   } },
   command: { name: 'Command', items: {
-    hero: { name: 'Hero Corps', per: 4, soft: .3, fx: '% hero cooldown, +2 hero troops/lv', neg: 1, base: 130, rank: 1, max: 35 },
+    hero: { name: 'Hero Corps', per: 4, soft: .3, fx: '% hero redeploy time, +4 hero armour/lv', neg: 1, base: 130, rank: 1, max: 35 },
     depot: { name: 'Supply Depot', per: 1, fx: ' slots per special unit', pre: '+', base: 160, rank: 2, max: 12 },
     air: { name: 'Air Command', per: 4, soft: .3, fx: '% Bomb & Drop cooldown', neg: 1, base: 140, rank: 3, max: 35 },
     elite: { name: 'Elite Training', per: 6, soft: .4, fx: '% special-unit size & power', base: 170, rank: 5, max: 45 },
@@ -1899,7 +1912,7 @@ class Game {
     for (const b of this.bases) if (b.type === 'hq' && b.owner > 1) b.home = b.owner;
     // a warlord capital: their HQ is a fully upgraded fortress, and the bases around it are fortified too
     if (st.capitalOf) { for (const b of this.bases) if (b.owner === st.capitalOf && (b.type === 'hq' || this.map.bases[b.i] && this.map.bases[b.i].fort)) { const hq = b.type === 'hq';
-      b.lv = hq ? 3 : 2; b.gun = hq ? 2 : 1; b.shield = hq; b.art = hq; b.dome = hq; b.bar = hq; if (hq) b.count += 25; this.addons(b); if (b.add && b.add.tur) this.paintParts(b.add.tur, b.owner); } }
+      b.lv = hq ? 3 : 2; b.gun = hq ? 3 : 1; b.walls = hq ? 2 : 1; b.tesla = hq; b.art = hq; b.dome = hq; if (!hq) { b.mines = true; b.mineN = 6; } if (hq) b.count += 25; this.addons(b); if (b.add && b.add.tur) this.paintParts(b.add.tur, b.owner); } }
     this.fogOn = !demo && si >= 2 && store.get('fog', true) !== false; this.terrain.fogU.uFogOn.value = this.fogOn ? 1 : 0; if (this.fogOn) { this.terrain.fogD.fill(0); for (let k = 3; k < this.terrain.fogD.length; k += 4) this.terrain.fogD[k] = 255; this.updFog(); for (let i = 0; i < 4; i++) this.updFog(); }
     const sh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), MAT.shadow, this.bases.length), m4 = new THREE.Matrix4();
     this.bases.forEach((b, i) => { const r = b.def.r * BS * 1.55; sh.setMatrixAt(i, m4.compose(new THREE.Vector3(b.x, b.y - .015, b.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r))); }); sh.renderOrder = 2; this.root.add(sh);
@@ -1909,6 +1922,7 @@ class Game {
     this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 }, sp2: { on: false, cd: 0, max: 70 }, sp3: { on: false, cd: 0, max: 60 }, sp4: { on: false, cd: 0, max: 80 } };
     { const A = this.ab, f = k => 1 - this.pe(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
     this.ai = (demo ? this.facs : st.enemies).map(f => ({ f, t: 2.5 + Math.random() * 2.5, lance: 0, hero: 20 + Math.random() * 30 }));
+    this.heroInit();
     this.firstSend = false; this.underT = 0;
     this.V.fitCamera(this.map);
   }
@@ -1916,7 +1930,7 @@ class Game {
     const def = BT[b.type], M = buildBase(b.type, b.owner);
     const y = Math.max(this.terrain.heightAt(b.x, b.z), .1);
     M.g.position.set(b.x, y - .02, b.z); M.g.scale.setScalar(BS); this.root.add(M.g);
-    const fr = rng(i * 97 + 5), o = { fire: [0, 1, 2].map(() => [(fr() - .5) * def.r * 1.1, .38 + fr() * .25, (fr() - .5) * def.r * .9]), i, x: b.x, z: b.z, y, type: b.type, def, owner: b.owner, count: b.count, M, queue: [], emitT: 0, lv: 1, unitT: null, gun: 0, flak: false, shield: false, art: false, bar: false, dome: false, tyaw: 0, tcd: 0, acd: 1, dcd: 0, ayaw: 0, cd: Math.random(), yaw: 0, stun: 0, shown: -1, hitT: 0, smokeT: Math.random() };
+    const fr = rng(i * 97 + 5), o = { fire: [0, 1, 2].map(() => [(fr() - .5) * def.r * 1.1, .38 + fr() * .25, (fr() - .5) * def.r * .9]), i, x: b.x, z: b.z, y, type: b.type, def, owner: b.owner, count: b.count, M, queue: [], emitT: 0, lv: 1, unitT: null, gun: 0, flak: false, shield: false, art: false, bar: false, dome: false, walls: 0, tesla: false, sniper: false, mines: false, pump: false, hosp: false, radar: false, mineN: 0, slot: {}, tyaw: 0, tcd: 0, acd: 1, dcd: 0, ayaw: 0, cd: Math.random(), yaw: 0, stun: 0, shown: -1, hitT: 0, smokeT: Math.random() };
     if (def.range) {
       const rm = new THREE.Mesh(new THREE.PlaneGeometry(def.range * 2, def.range * 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
         uniforms: { uC: { value: new THREE.Color(0xffffff) }, uOp: { value: b.type === 'hq' ? .3 : .6 }, uFill: { value: b.type === 'hq' ? .035 : .09 } }, transparent: true, depthTest: false, depthWrite: false,
@@ -2030,9 +2044,9 @@ class Game {
     s.firstSeen = !this.seenHero[owner]; if (!this.demo) this.emit('banner', owner); this.seenHero[owner] = true;
     this.fx.ring(src.x, src.y + .15, src.z, FAC[owner].hex, .3, 1.4, .7);
     if (!this.demo) { if (owner === 1) { AUD.say(`${HERO[1]} deployed`, 'hd'); this.emit('msg', `${HERO[1]} rolling out`, 'good'); } else { AUD.sfxPlay('alarm'); AUD.say(`Warning. Enemy hero ${HERO[owner]} sighted`, 'eh'); this.emit('msg', `Enemy hero sighted: ${HERO[owner]}`, 'bad'); } }
-    return s;
+    this.heroSetup(s, owner); return s;
   }
-  killHero(s, big) { if (!s.hero) return; const p = s.hero.position; this.fx.explosion(p.x, p.y + .2, p.z, big ? 1.8 : .9); if (big) { this.fx.shake(.25); AUD.sfxPlay('boom'); } this.root.remove(s.hero); s.hero.traverse(o => { if (o.geometry && o.material !== MAT.ink) o.geometry.dispose(); if (o.userData.ink) o.geometry.dispose(); }); s.hero = null; }
+  killHero(s, big) { if (!s.hero) return; this.heroDied(s); const p = s.hero.position; this.fx.explosion(p.x, p.y + .2, p.z, big ? 1.8 : .9); if (big) { this.fx.shake(.25); AUD.sfxPlay('boom'); } this.root.remove(s.hero); s.hero.traverse(o => { if (o.geometry && o.material !== MAT.ink) o.geometry.dispose(); if (o.userData.ink) o.geometry.dispose(); }); s.hero = null; }
   update(dt) {
     if (this.over && !this.demo) dt *= .3;
     this.time += dt; const T = this.terrain, st = this.st;
@@ -2046,7 +2060,7 @@ class Game {
       if (!b.owner) continue;
       if (b.stun > 0) { b.stun -= dt; continue; }
       const ai = b.owner !== 1 || this.demo ? st.ai.prod * (this.demo ? 1 : this.D.prod) : 1;
-      const r = this.prodOf(b) * (1 + BT.refinery.boost * ref[b.owner]) * ai, cap = this.capOf(b);
+      const r = this.prodOf(b) * (1 + BT.refinery.boost * ref[b.owner]) * ai * (b.hb || 1) + (b.hosp ? .6 : 0), cap = this.capOf(b);
       if (b.count < cap) b.count = Math.min(cap, b.count + r * dt); else b.count = Math.max(cap, b.count - dt * 1.5);
       if (!this.demo) this.cash[b.owner] += this.incomeOf(b) * dt * (b.owner === 1 ? 1 : this.D.inc * ai);
     }
@@ -2067,17 +2081,17 @@ class Game {
     for (const s of S) {
       if (s.n <= 0) continue;
       const dx = s.to.x - s.x, dz = s.to.z - s.z, d = Math.hypot(dx, dz);
-      if (s.delay > 0) { s.delay -= dt; continue; }
-      if (d < s.to.def.r * BS * .62) { this.arrive(s); continue; }
+      if (s.delay > 0) { s.delay -= dt; continue; } if (s.hero && (s.park || s.siege)) continue;
+      if (d < s.to.def.r * BS * (s.hero ? 1.1 : .62)) { if (s.hero) this.heroArrive(s); else this.arrive(s); continue; }
       s.charge = s.unit === 'inf' && d < 1.05;
       s.ux = dx / d; s.uz = dz / d; s.yaw = Math.atan2(s.ux, s.uz);
       const sp = s.U.speed * (s.U.air ? 1 : (T.heightAt(s.x, s.z) < 0 ? (s.marine ? 1.3 : .8) : 1));
-      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? 1 + this.pe('move') : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
+      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? (1 + this.pe('move')) * (this.rallyT > 0 ? 1.4 : 1) : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
     }
     // head-on clashes
     for (let i = 0; i < S.length; i++) { const a = S[i]; if (a.n <= 0) continue;
       for (let j = i + 1; j < S.length; j++) { const b = S[j]; if (b.n <= 0 || a.owner === b.owner || a.U.air !== b.U.air) continue;
-        if (Math.abs(a.x - b.x) < .36 && Math.abs(a.z - b.z) < .36) {
+        if (Math.abs(a.x - b.x) < .36 && Math.abs(a.z - b.z) < .36) { if (a.hero || b.hero) { this.heroClash(a, b); continue; }
           const pa = pow(a), pb = pow(b), A = a.n * pa, B2 = b.n * pb, n0a = a.n, n0b = b.n; if (A >= B2) { a.n -= B2 / pa; b.n = 0; } else { b.n -= A / pb; a.n = 0; } const m = Math.min(n0a, n0b), la = n0a - a.n, lb = n0b - b.n; this.heat += .04;
           const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.U.air ? 1.05 : Math.max(0, T.heightAt(mx, mz))) + .12;
           this.fx.sparks(mx, my, mz, 0xffd070, 6); this.fx.puff(mx, my, mz, .35, .2); AUD.sfxPlay('rifle', .7);
@@ -2105,17 +2119,17 @@ class Game {
     // upgrade turrets (and flak) on any base
     for (const b of this.bases) {
       if (!b.gun || !b.owner || b.stun > 0 || !b.add?.tur) continue;
-      const tp = b.add.turPos; b.tcd -= dt; let best = null, bd = UPG.gunRange;
-      for (const s of S) { if (s.n <= 0 || s.owner === b.owner || (s.U.air && !b.flak)) continue; const d = Math.hypot(s.x - tp.x, s.z - tp.z); if (d < bd) { bd = d; best = s; } }
+      const tp = b.add.turPos; b.tcd -= dt; let best = null, bd = UPG.gunRange * (b.radar ? 1.3 : 1);
+      for (const s of S) { if (s.n <= 0 || s.owner === b.owner || (s.U.air && !b.flak) || (s.cloak && !b.radar)) continue; const d = Math.hypot(s.x - tp.x, s.z - tp.z); if (d < bd) { bd = d; best = s; } }
       if (!best) continue;
       const want = Math.atan2(best.x - tp.x, best.z - tp.z); let dy = want - b.tyaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.tyaw += dy * Math.min(1, dt * 12);
       if (b.add.tur.A.head) b.add.tur.A.head.rotation.y = b.tyaw;
-      if (b.tcd > 0) continue; b.tcd = 1 / UPG.gunRof[b.gun]; best.n -= best.U.armor; this.heat += .02;
+      if (b.tcd > 0) continue; b.tcd = 1 / UPG.gunRof[b.gun]; best.n -= best.U.armor; if (best.hero) best.lastHit = b.owner; this.heat += .02;
       const from = new THREE.Vector3(tp.x + Math.sin(b.tyaw) * .2, b.y + .45, tp.z + Math.cos(b.tyaw) * .2), to = new THREE.Vector3(best.x, best.U.air ? 1.1 : Math.max(0, T.heightAt(best.x, best.z)) + .12, best.z);
       this.fx.bolt(from, to, best.U.air ? 0x9fe8ff : 0xffc860, 15, .045); this.fx.muzzle(from, 0xffd27a, .22); this.fx.sparks(to.x, to.y, to.z, 0xffd070, 3); AUD.sfxPlay('cannon', .45);
       if (best.n <= 0 && best.U.air) this.fx.explosion(best.x, 1.05, best.z, .7);
     }
-    this.defences(dt, S);
+    this.defences(dt, S); this.heroes(dt, S); this.defences2(dt, S);
     // cull dead squads
     let j = 0; for (const s of S) { if (s.n > 0.001 && !s.done) S[j++] = s; else { if (!s.done) this.fx.puff(s.x, Math.max(0, T.heightAt(s.x, s.z)) + .1, s.z, .4, .2); if (s.hero) this.killHero(s, !s.done); } } S.length = j;
     if (this.later.length) { for (const L of this.later) { L.t -= dt; if (L.t <= 0 && !L.done) { L.done = true; L.fn(); } } this.later = this.later.filter(L => !L.done); }
@@ -2127,7 +2141,7 @@ class Game {
     this.updFlights(dt); this.updStrikes(dt);
     // AI
     for (const A of this.ai) { A.t -= dt; if (A.t <= 0) { A.t = st.ai.think * this.D.think * (.7 + Math.random() * .6); this.think(A.f); }
-      if ((this.demo || this.si >= 2) && !this.over) { A.hero += dt; if (A.hero > this.D.hero) { A.hero = Math.random() * 15; const mine = this.bases.filter(b => b.owner === A.f);
+      if ((this.demo || this.si >= 2) && !this.over) { A.hero += dt; if (A.hero > this.D.hero && !this.heroOf(A.f)) { A.hero = Math.random() * 15; const mine = this.bases.filter(b => b.owner === A.f);
           const tg = this.bases.filter(b => b.owner !== A.f && (this.demo || b.owner === 1 || Math.random() < .3)).sort((a, b) => Math.min(...mine.map(m => Math.hypot(m.x - a.x, m.z - a.z))) - Math.min(...mine.map(m => Math.hypot(m.x - b.x, m.z - b.z))))[0]; if (tg && mine.length) this.spawnHero(A.f, tg); } }
       if (st.ai.lance && ups[A.f] > 0 && !(this.demo && A.f === 1)) { A.lance += dt; if (A.lance > this.D.lance) { A.lance = 0; this.aiLance(A.f); } } }
     // heat / music intensity
@@ -2143,7 +2157,7 @@ class Game {
     const b = s.to; s.done = true;
     if (b.owner === s.owner) { b.count += s.n; this.fx.dust(b.x, b.y + .1, b.z); }
     else {
-      const eff = s.n * s.U.siege * pow(s) * (s.owner === 1 ? 1 + this.pe('fire') + (this.cb.dmg || 0) : 1 + this.adapt) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
+      const eff = s.n * s.U.siege * pow(s) * (s.owner === 1 ? 1 + this.pe('fire') + (this.cb.dmg || 0) : 1 + this.adapt) * (s.owner === 1 && this.rallyT > 0 ? 1.3 : 1) / this.defOf(b); b.count -= eff; b.hitT = .3; b.jig = .3; this.heat += .03; b.dmgAcc = (b.dmgAcc || 0) + eff; b.dmg = Math.min(1.3, (b.dmg || 0) + eff / Math.max(8, b.count + eff) * 1.4);
       this.fx.sparks(b.x + (Math.random() - .5) * .3, b.y + .3, b.z + (Math.random() - .5) * .3, 0xffc070, 4); AUD.sfxPlay('hit', .5);
       if (b.owner === 1 && !this.demo && this.underT <= 0) { this.underT = 14; this.emit('msg', 'Our base is under attack', 'bad'); AUD.say('Our base is under attack', 'ua'); }
       if (b.count < 0) { b.count = -b.count * this.defOf(b) / s.U.siege; this.capture(b, s.owner); }
@@ -2152,7 +2166,7 @@ class Game {
   }
   capture(b, owner) {
     const prev = b.owner; b.owner = owner; b.queue.length = 0; b.stun = 0; this.paint(b); this.terrain.setOwner(b.i, owner);
-    b.gun = 0; b.flak = false; b.shield = false; b.art = b.bar = b.dome = false; this.addons(b); if (b.add.tur) this.paintParts(b.add.tur, owner);
+    b.gun = 0; b.flak = false; b.shield = false; b.art = b.bar = b.dome = false; b.walls = 0; b.tesla = b.sniper = b.mines = b.pump = b.hosp = b.radar = false; b.mineN = 0; this.addons(b); b.slot = {}; if (b.add.tur) this.paintParts(b.add.tur, owner);
     if (!this.demo && owner > 0) { const bounty = Math.round(b.def.value * ECON.bounty * (prev > 0 ? ECON.steal : 1) * (1 + .3 * (b.lv - 1)) * (owner === 1 ? 1 + this.pe('plunder') : 1)); this.cash[owner] += bounty; if (owner === 1) this.emit('cash', b, bounty); }
     this.fx.ring(b.x, b.y + .15, b.z, FAC[owner].hex, .3, 1.8, .8); this.fx.ring(b.x, b.y + .15, b.z, 0xffffff, .2, 1.1, .5, .6);
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; this.fx.add.emit(b.x, b.y + .3, b.z, { vx: Math.cos(a) * 2, vy: 1.5, vz: Math.sin(a) * 2, grav: -5, life: .7, s0: .1, s1: .05, r: 1, g: 1, b: .8, drag: 2 }); }
@@ -2195,6 +2209,8 @@ class Game {
       const front = b => Math.min(...B.filter(o => o.owner !== f).map(o => Math.hypot(o.x - b.x, o.z - b.z)));
       const byFront = [...mine].sort((x, y) => front(x) - front(y)), wish = [];
       for (const b of byFront.slice(0, 2)) { if (!b.gun || (f !== 1 && this.si >= this.D.gunOp) || f === 1) wish.push([b, 'gun']); if (b.lv >= 2 && (f === 1 || (this.si >= this.D.artOp && b === byFront[0]))) wish.push([b, Math.random() < .5 ? 'art' : 'bar']); if (b.lv >= 3 && S.some(q => q.owner !== f && q.U.air)) wish.push([b, 'dome']); if (b.gun && S.some(q => q.owner !== f && q.U.air)) wish.push([b, 'flak']); }
+      if (f !== 1 || this.demo) { const pref = { 2: ['walls', 'tesla', 'mines'], 3: ['mines', 'sniper', 'walls'], 4: ['radar', 'sniper', 'tesla'] }[f] || ['walls', 'sniper']; if (this.demo || this.si >= this.D.gunOp) for (const b of byFront.slice(0, 2)) { wish.push([b, pref[(Math.random() * pref.length) | 0]]); if (b.gun) wish.push([b, 'gun']); if (b.walls) wish.push([b, 'walls']); }
+        if (Math.random() < .3) wish.push([mine[(Math.random() * mine.length) | 0], f === 3 || Math.random() < .5 ? 'pump' : 'hosp']); }
       const hv = [...mine].sort((x, y) => y.def.value - x.def.value)[0]; wish.push([hv, 'lv']);
       if (st.unlock?.includes('air') || mine.length > 3) wish.push([mine[(Math.random() * mine.length) | 0], 'train', Math.random() < .7 ? 'tank' : 'air']);
       const pick = wish.filter(([b, k, a]) => { const c = this.price(b, k, a); return c && c <= this.cash[f]; });
@@ -2311,6 +2327,8 @@ class Game {
   }
   use(k, b) {
     if (RESERVE[k]) return this.deployReserve(k, b);
+    if (k === 'hs2') return this.heroStrike(b);
+    if (k === 'hero' && this.heroOf(1)) { const H = this.heroOf(1); if (!this.heroMove(H, b)) return false; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `${HERO[1]} moving to guard ${b.def.name}` : `${HERO[1]} moving to assault ${b.def.name}`, 'good'); return true; }
     if (!this.canUse(k, b)) return false;
     const a = this.ab[k]; a.cd = a.max;
     if (k === 'hero') { if (!this.spawnHero(1, b)) { a.cd = 0; return false; } }
@@ -2322,7 +2340,7 @@ class Game {
   // ---- fog of war: what the player can currently see ----
   updFog() {
     const T = this.terrain, N = T.fogN, V = T.fogV, D = T.fogD, cw = T.W / N, ch = T.H / N, src = [];
-    for (const b of this.bases) if (b.owner === 1) src.push([b.x, b.z, b.type === 'uplink' ? 7.5 : b.type === 'tower' || b.type === 'obelisk' ? 4.2 : b.def.sea ? 3.8 : 3.2 + .3 * (b.lv - 1)]);
+    for (const b of this.bases) if (b.owner === 1) src.push([b.x, b.z, (b.type === 'uplink' ? 7.5 : b.type === 'tower' || b.type === 'obelisk' ? 4.2 : b.def.sea ? 3.8 : 3.2 + .3 * (b.lv - 1)) + (b.radar ? 2.5 : 0)]);
     for (const q of this.squads) if (q.owner === 1) src.push([q.x, q.z, q.hero ? 2.6 : q.U.air ? 3.2 : q.unit === 'tank' ? 2.1 : 1.8]);
     V.fill(0);
     for (const [x, z, r] of src) { const i0 = Math.max(0, Math.floor((x - r - T.x0) / cw)), i1 = Math.min(N - 1, Math.ceil((x + r - T.x0) / cw)), j0 = Math.max(0, Math.floor((z - r - T.z0) / ch)), j1 = Math.min(N - 1, Math.ceil((z + r - T.z0) / ch));
@@ -2430,7 +2448,7 @@ class Game {
         const ph = s.ph * .5; if (P.turret) localRot(P.turret, 'y', Math.sin(time * 1.3 + s.id) * .35);
         if (s.owner === 2) { for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', Math.sin(o) * .45); localRot(kn, 'x', -Math.max(0, Math.sin(o + 1)) * .5); } P.body.position.y = P.bodyY + Math.abs(Math.cos(ph)) * .03; if (Math.random() < dt * 14) this.fx.add.emit(s.x + Math.sin(s.yaw) * .6, h + .62, s.z + Math.cos(s.yaw) * .6, { vx: Math.sin(s.yaw) * 1.4, vz: Math.cos(s.yaw) * 1.4, vy: .3, life: .35, s0: .1, s1: .28, r: 1, g: .45, b: .1, drag: 2 }); }
         else if (s.owner === 4) { P.legs.forEach(([hip, kn, i]) => { localRot(hip, 'z', Math.sin(ph * .8 + i * 2.1) * .18); localRot(kn, 'z', -Math.sin(ph * .8 + i * 2.1) * .12); }); P.body.position.y = P.bodyY + Math.sin(time * 2) * .04; localRot(P.body, 'y', time); }
-        else { s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
+        else { const mv = !(s.park || s.siege); if (mv) s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (mv && Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
         if (P.aura) { P.aura.rotation.z = time * .9; P.auraM.opacity = .65 + .2 * Math.sin(time * 3); }
         if (P.core) { P.core.rotation.y = time * 2; P.core.position.y += Math.sin(time * 3) * .0006; } if (P.rings) P.rings.forEach((r, i) => r.rotation.z = time * (i ? -1.4 : 1.1));
         if (P.flag) { const A = P.flag.geometry.attributes.position, b0 = P.flag0, w = P.flagW; for (let i = 0; i < A.count; i++) { const x = b0[i * 3], u = x / w; A.array[i * 3 + 2] = Math.sin(time * 7 + u * 6) * u * w * .22; A.array[i * 3 + 1] = b0[i * 3 + 1] - u * u * w * .06; } A.needsUpdate = true; }
@@ -2452,7 +2470,7 @@ class Game {
       }
     }
     for (const p of this.party) { const h = Math.max(0, T.heightAt(p.x, p.z)); K.soldier(p.x, h, p.z, Math.atan2(-p.x * .05, 1) + Math.sin(p.ph) * .18, p.ph, p.owner, p.rocket, 'cheer', p.t); }
-    K.end(); MAT.red.emissiveIntensity = (time * 1.3) % 1 < .5 ? 2.4 : .2;
+    K.end(); MAT.red.emissiveIntensity = (time * 1.3) % 1 < .5 ? 2.4 : .2; this.animAddons(dt, time);
     for (const b of this.bases) {
       const A = b.M.A;
       for (const [o, sp] of A.spin) o.rotation.y += dt * sp;
@@ -2476,6 +2494,400 @@ class Game {
     }
   }
 }
+
+// ---- v3.5 Phase 1: commandable heroes (levels, skills, passives) + slot-based base defences with visible weapons ----
+const HXP = [0, 0, 60, 160];            // xp needed to reach Lv 2 / Lv 3
+const HLV = [0, 1, 1.3, 1.7];           // damage / aura multiplier per hero level
+const HHP = [0, 1, 1.35, 1.8];          // max-hp multiplier per hero level
+const HSK = {
+  1: { pas: 'Command aura: your bases near the hero train +50% troops (Lv 3: +80%)', s1: ['Rally', 'All your troops +40% speed and +30% damage for 8 s', 30], s2: ['Strike', 'Precision Strike: shells wipe 40% of a garrison and stun it', 40] },
+  2: { pas: 'Dread aura: enemy troops near it wither', s1: ['Ground Slam', 'Flattens every squad next to it', 14], s2: ['Berserk', 'Doubles its siege damage for 6 s', 25] },
+  3: { pas: 'Bounty hunter: earns credits for every kill', s1: ['Rail Snipe', 'Long-range slug guts a base far away', 12], s2: ['Mine Drop', 'Seeds a minefield around its base', 30] },
+  4: { pas: 'Cloaked: turrets cannot see it without a Radar', s1: ['Phase Blink', 'Teleports straight to its target', 20], s2: ['Mind Control', 'Turns one of your squads to its side', 18] },
+};
+const SLOTK = ['gun', 'walls', 'tesla', 'sniper', 'mines', 'art', 'bar', 'dome', 'shield', 'pump', 'hosp', 'radar'];
+const ECON2 = { gun: [0, 70, 100, 150], walls: [0, 60, 90, 130], tesla: 130, sniper: 110, mines: 70, pump: 90, hosp: 100, radar: 90 };
+const NEEDLV = { tesla: 2, hosp: 2, art: 2, bar: 2, dome: 3 };
+const LANDK = { walls: 1, mines: 1, pump: 1 };
+const WALLDEF = [1, 1.2, 1.4, 1.65];
+UPG.gunRof[3] = 3.2;
+let P1M = null;
+const p1m = () => P1M || (P1M = {
+  sand: new THREE.MeshStandardMaterial({ color: 0xbfa877, roughness: .95 }),
+  conc: new THREE.MeshStandardMaterial({ color: 0xa6a69e, roughness: .85 }),
+  cap: new THREE.MeshStandardMaterial({ color: 0x6f716c, roughness: .8 }),
+  plate: new THREE.MeshStandardMaterial({ color: 0x4d555e, roughness: .38, metalness: .75 }),
+  copper: new THREE.MeshStandardMaterial({ color: 0xc27a43, roughness: .32, metalness: .85 }),
+  canvas: new THREE.MeshStandardMaterial({ color: 0xece6d6, roughness: .9 }),
+  cross: new THREE.MeshStandardMaterial({ color: 0xe0313a, emissive: 0xb01020, emissiveIntensity: .7 }),
+  disc: new THREE.MeshStandardMaterial({ color: 0x3b4034, roughness: .6, metalness: .4 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: .9 }),
+  dish: new THREE.MeshStandardMaterial({ color: 0xdfe4e8, roughness: .35, metalness: .5, side: THREE.DoubleSide }),
+  oil: new THREE.MeshStandardMaterial({ color: 0x1f2226, roughness: .5, metalness: .6 }),
+});
+
+Object.assign(Game.prototype, {
+  // ================= base slots =================
+  slotsOf(b) { return 2 + b.lv; },
+  usedSlots(b) { let n = 0; for (const k of SLOTK) if (b[k]) n++; return n; },
+  price0(b, kind, arg) {
+    if (kind === 'lv') return b.lv < 3 ? ECON.lv[b.lv + 1] : 0;
+    if (kind === 'train') return this.unitOf(b) === arg ? 0 : ECON.train[arg];
+    if (kind === 'flak') return b.gun && !b.flak ? ECON.flak : 0;
+    if (b.def.sea && LANDK[kind]) return 0;
+    const fresh = !b[kind]; if (fresh && this.usedSlots(b) >= this.slotsOf(b)) return 0;
+    if (kind === 'gun') return b.gun < 3 && (b.gun < 2 || b.lv >= 2) ? ECON2.gun[b.gun + 1] : 0;
+    if (kind === 'walls') return b.walls < 3 && (b.walls < 2 || b.lv >= 2) ? ECON2.walls[b.walls + 1] : 0;
+    if (!fresh || b.lv < (NEEDLV[kind] || 1)) return 0;
+    return ECON2[kind] || ECON[kind] || 0;
+  },
+  // why an upgrade can't be bought right now (for the sheet)
+  lockWhy(b, kind) {
+    if (b.def.sea && LANDK[kind]) return 'land bases only';
+    if (kind === 'flak') return b.gun ? '' : 'needs a gun';
+    if ((kind === 'gun' && b.gun === 2) || (kind === 'walls' && b.walls === 2)) return b.lv < 2 ? 'needs base Lv 2' : '';
+    if (!b[kind] && b.lv < (NEEDLV[kind] || 1)) return `needs base Lv ${NEEDLV[kind]}`;
+    if (!b[kind] && this.usedSlots(b) >= this.slotsOf(b)) return 'no free slot';
+    return '';
+  },
+  buy(b, kind, arg, owner = 1) {
+    const c = this.price(b, kind, arg); if (!c || b.owner !== owner || this.cash[owner] < c) return false;
+    this.cash[owner] -= c; if (owner === 1) this.stats.spent += c;
+    if (kind === 'lv') b.lv++; else if (kind === 'train') b.unitT = arg === b.def.unit ? null : arg;
+    else if (kind === 'gun' || kind === 'walls') b[kind]++; else if (kind === 'flak') b.flak = true; else b[kind] = true;
+    if (kind === 'mines') b.mineN = 6;
+    this.addons(b); b.bounceT = .35; this.fx.ring(b.x, b.y + .2, b.z, 0xffd23f, .3, 1.4, .6);
+    if (owner === 1 && !this.demo) { AUD.sfxPlay('ready'); this.emit('upgraded', b, kind, arg); }
+    return true;
+  },
+  defOf(b) {
+    return b.def.def * (1 + UPG.lvDef * (b.lv - 1)) * (b.shield ? UPG.shield : 1) * WALLDEF[b.walls || 0] * (b.heroAt ? (b.heroAt.lv >= 3 ? 1.8 : 1.5) : 1)
+      * (b.owner === 1 ? 1 + this.pe('fort') + (this.cb.fort || 0) : b.owner > 1 ? 1 + this.adapt : 1);
+  },
+  incomeOf(b) {
+    return (b.def.value * ECON.inc * (1 + .25 * (b.lv - 1)) * (b.pump ? 1.6 : 1) + (b.pump ? .35 : 0))
+      * (b.owner === 1 ? 1 + this.pe('income') + (this.cb.inc || 0) : 1) * (TRAIT[b.owner] || TRAIT[1]).inc;
+  },
+  // pads around the base: each standing weapon/building takes the next free pad (5 per base)
+  padAt(b, k) {
+    const S = b.slot || (b.slot = {}); if (S[k] === undefined) { const used = new Set(Object.values(S)); let i = 0; while (used.has(i)) i++; S[k] = i; }
+    const a = b.i * 2.3 + 1 + S[k] * TAU / 5, r = b.def.r * BS * .98; return [b.x + Math.cos(a) * r, b.z + Math.sin(a) * r, a];
+  },
+  // ================= visible add-ons =================
+  addons(b) {
+    const A = b.add || (b.add = {}), R = this.root, own = b.owner; b.slot = b.slot || {};
+    const tm = () => new THREE.MeshStandardMaterial({ color: FAC[own].hex, roughness: .45, metalness: .3 });
+    const drop = (key, sk) => { if (A[key]) { R.remove(A[key].g); A[key] = null; } if (sk) delete b.slot[sk]; };
+    const put = (sk, g, s = .85, face = true) => { const [x, z, a] = this.padAt(b, sk); g.position.set(x, b.y, z); if (face) g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a));
+      g.userData = { s: BS * s, pop: 0 }; g.scale.setScalar(.01); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); R.add(g); return g; };
+    // gun turret Mk I-III, barrels multiply with each mark; flak adds twin AA barrels
+    if (b.gun && (!A.tur || A.tur.mk !== b.gun || A.tur.flak !== !!b.flak)) { drop('tur'); A.tur = this.mkTurret(b, put); A.turPos = A.tur.g.position; }
+    if (!b.gun) drop('tur', 'gun');
+    if (b.shield && !A.dome) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: FAC[own].hex, transparent: true, opacity: .16, wireframe: true, depthWrite: false })); const r = b.def.r * BS * 1.5; m.scale.set(r, r * .75, r); m.position.set(b.x, b.y, b.z); R.add(m); A.dome = { g: m }; }
+    if (!b.shield && A.dome) drop('dome');
+    if (A.dome) A.dome.g.material.color.setHex(FAC[own].hex);
+    if (b.art && !A.art) {   // howitzer: turntable + long barrel that lobs shells
+      const g = new THREE.Group(), y = new THREE.Group(), t = tm(); g.add(y);
+      cyl(.17, .2, .07, 12, MAT.dark, 0, .035, 0, g); box(.24, .12, .3, t, 0, .13, 0, y); box(.06, .14, .16, MAT.metal, .13, .16, -.02, y); box(.06, .14, .16, MAT.metal, -.13, .16, -.02, y);
+      const bar = new THREE.Group(); bar.position.set(0, .2, .02); bar.rotation.x = -.62; y.add(bar); cyl(.032, .04, .56, 10, MAT.metal, 0, 0, .28, bar).rotation.x = Math.PI / 2; cyl(.05, .05, .07, 10, MAT.dark, 0, 0, .55, bar).rotation.x = Math.PI / 2;
+      put('art', g, .85, false); A.art = { g, yaw: y, tip: bar };
+    }
+    if (!b.art) drop('art', 'art');
+    if (b.dome && !A.dome2) {   // missile dome: 2x2 launch tubes + spinning radar
+      const g = new THREE.Group(), t = tm();
+      box(.34, .1, .34, MAT.dark, 0, .05, 0, g); box(.28, .12, .26, t, 0, .16, 0, g);
+      for (const [dx, dz] of [[-.07, -.05], [.07, -.05], [-.07, .07], [.07, .07]]) { const c = cyl(.045, .045, .22, 10, MAT.metal, dx, .32, dz, g); c.rotation.x = -.35; cyl(.03, .03, .02, 8, MAT.red, dx, .43, dz + .04, g); }
+      const rad2 = new THREE.Group(); rad2.position.set(.17, .3, -.14); g.add(rad2); cyl(.012, .012, .18, 6, MAT.metal, 0, 0, 0, rad2); const dish = mk(new THREE.SphereGeometry(.08, 12, 6, 0, TAU, 0, Math.PI / 2.4), p1m().dish, 0, .1, 0, rad2); dish.rotation.x = -1.2;
+      put('dome', g, .85); A.dome2 = { g, radar: rad2 };
+    }
+    if (!b.dome) drop('dome2', 'dome');
+    if (b.bar && !A.bar) {   // electric barrier: pylons with glowing tips + a flickering energy band
+      const g = new THREE.Group(), Rr = b.def.r * BS * 1.75, tip = new THREE.MeshStandardMaterial({ color: 0x9fe8ff, emissive: 0x4fc8ff, emissiveIntensity: 2.2 }); g.position.set(b.x, b.y, b.z);
+      const pts = []; for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, px = Math.cos(a) * Rr, pz = Math.sin(a) * Rr; cyl(.022, .03, .34, 6, MAT.dark, px, .17, pz, g); mk(new THREE.SphereGeometry(.045, 8, 6), tip, px, .36, pz, g); pts.push([px, pz]); }
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(Rr, Rr, .3, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0x6fd8ff, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); band.position.y = .18; g.add(band);
+      R.add(g); A.bar = { g, band, pts, R: Rr };
+    }
+    if (!b.bar) drop('bar');
+    // --- new in v3.5 ---
+    if (b.tesla && !A.tes) A.tes = this.mkTesla(tm(), put);
+    if (!b.tesla) drop('tes', 'tesla');
+    if (b.sniper && !A.snp) A.snp = this.mkSniper(tm(), put);
+    if (!b.sniper) drop('snp', 'sniper');
+    if (b.pump && !A.pmp) A.pmp = this.mkPump(tm(), put);
+    if (!b.pump) drop('pmp', 'pump');
+    if (b.hosp && !A.hsp) A.hsp = this.mkHosp(tm(), put);
+    if (!b.hosp) drop('hsp', 'hosp');
+    if (b.radar && !A.rdr) A.rdr = this.mkRadar(tm(), put);
+    if (!b.radar) drop('rdr', 'radar');
+    if (b.walls && (!A.wal || A.wal.lv !== b.walls)) { drop('wal'); A.wal = this.mkWalls(b, tm()); }
+    if (!b.walls) drop('wal');
+    if (b.mines && !A.min) { A.min = this.mkMines(b); }
+    if (!b.mines) drop('min');
+    if (A.min) this.setMines(b);
+    // turret range ring
+    if (b.ringG) { R.remove(b.ringG); b.ringG = null; }
+    if (b.gun) { const rr = UPG.gunRange * (b.radar ? 1.3 : 1), g = new THREE.Mesh(new THREE.RingGeometry(rr - .03, rr, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: FAC[own].hex, transparent: true, opacity: .35, depthTest: false })); g.position.set(A.turPos.x, .32, A.turPos.z); g.renderOrder = 3; R.add(g); b.ringG = g; }
+    // label badge: stars, gun mark, wall mark, and how many other systems are fitted
+    const used = this.usedSlots(b);
+    const st = '★'.repeat(b.lv - 1) + (used ? (b.lv > 1 ? ' ' : '') + '⛨' + used : '');
+    if (!b.lblB) { b.lblB = document.createElement('i'); b.lblB.className = 'bdg'; b.lbl.appendChild(b.lblB); }
+    b.lblB.textContent = st; b.lblB.style.display = st ? '' : 'none';
+    if (b.lblU !== this.unitOf(b)) { b.lblU = this.unitOf(b); b.lbl.firstChild.innerHTML = `<path d="${b.unitT ? ICON[b.unitT === 'tank' ? 'factory' : b.unitT === 'air' ? 'airfield' : 'barracks'] : ICON[b.type]}"/>`; }
+  },
+  mkTurret(b, put) {
+    const g = new THREE.Group(), head = new THREE.Group(), hx = FAC[b.owner].hex, t = new THREE.MeshStandardMaterial({ color: hx, roughness: .45, metalness: .3 }), t2 = t.clone(),
+      glow = new THREE.MeshStandardMaterial({ color: hx, emissive: hx, emissiveIntensity: 1.6 });
+    cyl(.2, .24, .07, 14, MAT.dark, 0, .035, 0, g); cyl(.15, .17, .07, 14, MAT.metal, 0, .1, 0, g); cyl(.158, .158, .02, 14, t2, 0, .14, 0, g);
+    head.position.y = .14; g.add(head);
+    box(.24, .12, .24, t, 0, .07, -.01, head); box(.18, .05, .16, MAT.dark, 0, .155, -.03, head); box(.05, .02, .05, glow, .06, .14, -.12, head);
+    const rows = b.gun >= 3 ? [[-.045, .045], [.045, .045], [-.045, .105], [.045, .105]] : b.gun === 2 ? [[-.05, .07], [.05, .07]] : [[0, .07]];
+    for (const [x, y] of rows) { cyl(.021, .026, .36, 8, MAT.metal, x, y, .27, head).rotation.x = Math.PI / 2; cyl(.031, .031, .05, 8, MAT.dark, x, y, .44, head).rotation.x = Math.PI / 2; }
+    if (b.gun >= 2) { box(.07, .09, .12, MAT.dark, .16, .07, -.05, head); cyl(.02, .02, .14, 6, MAT.metal, .16, .07, .06, head).rotation.x = Math.PI / 2; }
+    if (b.gun >= 3) { box(.035, .14, .27, t2, -.15, .075, .02, head); box(.035, .14, .27, t2, .15, .075, .02, head); box(.22, .03, .07, MAT.metal, 0, .175, .1, head); box(.06, .03, .06, glow, -.06, .195, -.08, head); }
+    if (b.flak) for (const x of [-.08, .08]) { const f = cyl(.014, .017, .22, 6, MAT.metal, x, .22, .03, head); f.rotation.x = -.75; }
+    put('gun', g, .72 + .08 * b.gun, false);
+    return { g, A: { head }, trim: t, trim2: t2, glow, emb: {}, mk: b.gun, flak: !!b.flak };
+  },
+  mkTesla(t, put) {
+    const g = new THREE.Group(), M = p1m(), zap = new THREE.MeshStandardMaterial({ color: 0xbff4ff, emissive: 0x52d4ff, emissiveIntensity: 2.4 });
+    cyl(.17, .21, .07, 10, MAT.dark, 0, .035, 0, g); cyl(.12, .14, .05, 10, t, 0, .09, 0, g); cyl(.035, .06, .5, 8, MAT.metal, 0, .35, 0, g);
+    for (let i = 0; i < 3; i++) mk(new THREE.TorusGeometry(.09 - i * .014, .019, 6, 18), M.copper, 0, .24 + i * .1, 0, g).rotation.x = Math.PI / 2;
+    for (const a of [0, 2.09, 4.19]) { const s = box(.024, .26, .024, MAT.dark, Math.cos(a) * .11, .2, Math.sin(a) * .11, g); s.rotation.set(Math.sin(a) * .3, 0, -Math.cos(a) * .3); }
+    const ball = mk(new THREE.SphereGeometry(.075, 14, 10), zap, 0, .66, 0, g); mk(new THREE.TorusGeometry(.1, .01, 4, 20), M.copper, 0, .66, 0, g).rotation.x = Math.PI / 2;
+    put('tesla', g, .9); return { g, ball, zap };
+  },
+  mkSniper(t, put) {
+    const g = new THREE.Group(), head = new THREE.Group(), M = p1m();
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const l = box(.028, .64, .028, M.wood, x * .085, .32, z * .085, g); l.rotation.set(-z * .08, 0, x * .08); }
+    for (const y of [.18, .4]) { box(.2, .018, .018, M.wood, 0, y, .085, g); box(.2, .018, .018, M.wood, 0, y, -.085, g); box(.018, .018, .2, M.wood, .085, y, 0, g); box(.018, .018, .2, M.wood, -.085, y, 0, g); }
+    box(.27, .035, .27, M.wood, 0, .64, 0, g);
+    for (const [x, z, w, d] of [[0, .12, .27, .03], [0, -.12, .27, .03], [.12, 0, .03, .27], [-.12, 0, .03, .27]]) box(w, .07, d, M.sand, x, .69, z, g);
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(.016, .17, .016, M.wood, x * .12, .78, z * .12, g);
+    const roof = mk(new THREE.ConeGeometry(.23, .13, 4), t, 0, .92, 0, g); roof.rotation.y = Math.PI / 4;
+    head.position.y = .7; g.add(head); box(.05, .05, .09, t, 0, .03, -.02, head);
+    cyl(.011, .011, .36, 6, MAT.dark, 0, .05, .2, head).rotation.x = Math.PI / 2; cyl(.019, .019, .08, 6, MAT.metal, 0, .085, .04, head).rotation.x = Math.PI / 2;
+    put('sniper', g, .85, false); return { g, head };
+  },
+  mkPump(t, put) {
+    const g = new THREE.Group(), beam = new THREE.Group(), M = p1m();
+    box(.4, .04, .16, MAT.dark, 0, .02, 0, g); cyl(.075, .075, .17, 12, M.oil, -.13, .12, -.1, g); cyl(.078, .078, .02, 12, t, -.13, .2, -.1, g);
+    for (const z of [-.045, .045]) { box(.024, .28, .024, MAT.metal, .02, .17, z, g); const br = box(.024, .3, .024, MAT.metal, -.06, .15, z, g); br.rotation.z = -.5; }
+    beam.position.set(.02, .31, 0); g.add(beam); box(.44, .035, .045, t, .02, 0, 0, beam);
+    box(.055, .14, .06, MAT.metal, .25, -.045, 0, beam); box(.08, .08, .08, MAT.dark, -.19, -.03, 0, beam);
+    cyl(.028, .034, .09, 8, MAT.metal, .26, .06, 0, g); cyl(.006, .006, .2, 4, MAT.dark, .27, .17, 0, g);
+    put('pump', g, .9); return { g, beam };
+  },
+  mkHosp(t, put) {
+    const g = new THREE.Group(), M = p1m(), geo = new THREE.CylinderGeometry(.15, .15, .36, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2);
+    mk(geo, M.canvas, 0, .075, 0, g); box(.37, .014, .03, t, 0, .226, 0, g);
+    for (const x of [.182, -.182]) { box(.006, .085, .026, M.cross, x, .1, 0, g); box(.006, .026, .085, M.cross, x, .1, 0, g); }
+    cyl(.007, .007, .34, 4, MAT.metal, -.13, .17, .17, g); box(.002, .07, .1, M.canvas, -.13, .3, .22, g); box(.003, .045, .015, M.cross, -.128, .3, .22, g); box(.003, .015, .045, M.cross, -.128, .3, .22, g);
+    box(.12, .02, .05, M.canvas, .1, .015, .17, g);   // stretcher
+    put('hosp', g, .95); return { g };
+  },
+  mkRadar(t, put) {
+    const g = new THREE.Group(), spin = new THREE.Group(), M = p1m();
+    box(.2, .08, .2, MAT.dark, 0, .04, 0, g); box(.15, .07, .15, t, 0, .115, 0, g); cyl(.02, .026, .32, 8, MAT.metal, 0, .3, 0, g);
+    spin.position.y = .45; g.add(spin);
+    const dish = mk(new THREE.SphereGeometry(.18, 16, 8, 0, TAU, 0, Math.PI / 3.2), M.dish, 0, 0, -.03, spin); dish.rotation.x = -1.25;
+    cyl(.006, .006, .17, 4, MAT.dark, 0, .02, .06, spin).rotation.x = -1.25 + Math.PI / 2; mk(new THREE.SphereGeometry(.018, 6, 4), MAT.red, 0, .05, .14, spin);
+    put('radar', g, .9); return { g, spin };
+  },
+  mkWalls(b, t) {
+    const lv = b.walls, M = p1m(), T = this.terrain, Rr = b.def.r * BS * 1.32, N = 16, g = new THREE.Group(), d = new THREE.Object3D(); g.position.set(b.x, 0, b.z);
+    const segW = TAU * Rr / N, gate = k => k % 8 === 3;   // two gates left open
+    const place = (im, i, w, y, rx = 0) => { const a = i / N * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr; d.position.set(x, Math.max(b.y - .05, T.heightAt(b.x + x, b.z + z)) + y, z); d.rotation.set(rx, -(a + Math.PI / 2), 0); d.scale.set(w, 1, 1); d.updateMatrix(); return d.matrix; };
+    const mkIM = (geo, mat, n) => { const im = new THREE.InstancedMesh(geo, mat, n); im.castShadow = true; im.receiveShadow = true; g.add(im); return im; };
+    const keep = []; for (let i = 0; i < N; i++) if (!gate(i)) keep.push(i);
+    if (lv === 1) {   // sandbags: two staggered rows of bags
+      const bag = new THREE.BoxGeometry(segW * .32, .055, .09), im = mkIM(bag, M.sand, keep.length * 5); let k = 0;
+      for (const i of keep) for (let j = 0; j < 5; j++) { const row = j < 3 ? 0 : 1, off = row ? (j - 3.5) * .33 : (j - 1) * .33, a = (i + .5 + off) / N * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr;
+        d.position.set(x, Math.max(b.y - .05, T.heightAt(b.x + x, b.z + z)) + .03 + row * .05, z); d.rotation.set(0, -(a + Math.PI / 2), 0); d.scale.set(1, 1, 1); d.updateMatrix(); im.setMatrixAt(k++, d.matrix); }
+    } else {          // concrete blocks (Lv 2) / armour plate with a faction stripe (Lv 3)
+      const h = lv === 2 ? .15 : .2, th = lv === 2 ? .09 : .065, wall = mkIM(new THREE.BoxGeometry(segW * .92, h, th), lv === 2 ? M.conc : M.plate, keep.length), cap = mkIM(new THREE.BoxGeometry(segW * .94, lv === 2 ? .025 : .03, th * (lv === 2 ? 1.3 : 1.2)), lv === 2 ? M.cap : t, keep.length);
+      keep.forEach((i, k) => { const a = (i + .5) / N * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr, y0 = Math.max(b.y - .05, T.heightAt(b.x + x, b.z + z));
+        d.position.set(x, y0 + h / 2, z); d.rotation.set(0, -(a + Math.PI / 2), 0); d.scale.set(1, 1, 1); d.updateMatrix(); wall.setMatrixAt(k, d.matrix);
+        d.position.y = y0 + (lv === 2 ? h + .01 : h * .62); d.updateMatrix(); cap.setMatrixAt(k, d.matrix); });
+      if (lv === 3) { const sp = mkIM(new THREE.ConeGeometry(.018, .07, 5), MAT.metal, keep.length * 2); let k = 0;
+        for (const i of keep) for (const o of [.3, .7]) { const a = (i + o) / N * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr; d.position.set(x, Math.max(b.y - .05, T.heightAt(b.x + x, b.z + z)) + h + .03, z); d.rotation.set(0, 0, 0); d.updateMatrix(); sp.setMatrixAt(k++, d.matrix); } }
+    }
+    g.userData = { s: 1, pop: 0 }; g.scale.setScalar(.01); this.root.add(g); return { g, lv };
+  },
+  mkMines(b) {
+    const g = new THREE.Group(), M = p1m(), n = 6, Rr = b.def.r * BS * 1.55, T = this.terrain, pts = []; g.position.set(b.x, 0, b.z);
+    const body = new THREE.InstancedMesh(new THREE.CylinderGeometry(.055, .065, .025, 10), M.disc, n), dot = new THREE.InstancedMesh(new THREE.SphereGeometry(.016, 6, 4), MAT.red, n);
+    body.receiveShadow = true; g.add(body, dot);
+    for (let i = 0; i < n; i++) { const a = i / n * TAU + b.i * .7 + .3, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr; pts.push([x, Math.max(0, T.heightAt(b.x + x, b.z + z)) + .012, z]); }
+    g.userData = { s: 1, pop: 0 }; g.scale.setScalar(.01); this.root.add(g); return { g, body, dot, pts, n };
+  },
+  setMines(b) {
+    const m = b.add?.min; if (!m) return; const d = new THREE.Object3D();
+    for (let i = 0; i < m.n; i++) { const on = i < (b.mineN || 0), [x, y, z] = m.pts[i]; d.position.set(x, y, z); d.scale.setScalar(on ? 1 : .001); d.updateMatrix(); m.body.setMatrixAt(i, d.matrix); d.position.y = y + .018; d.updateMatrix(); m.dot.setMatrixAt(i, d.matrix); }
+    m.body.instanceMatrix.needsUpdate = true; m.dot.instanceMatrix.needsUpdate = true;
+  },
+  animAddons(dt, time) {
+    for (const b of this.bases) { const A = b.add; if (!A) continue;
+      for (const k of ['tur', 'art', 'dome2', 'tes', 'snp', 'pmp', 'hsp', 'rdr', 'wal', 'min']) { const o = A[k]; if (!o) continue; const u = o.g.userData; if (u.s && u.pop < 1) { u.pop = Math.min(1, u.pop + dt * 2.4); const p = u.pop - 1, e = 1 + 2.70158 * p * p * p + 1.70158 * p * p; o.g.scale.setScalar(u.s * Math.max(.01, e)); } }
+      if (A.pmp) A.pmp.beam.rotation.z = Math.sin(time * 2.4 + b.i) * .28;
+      if (A.rdr) A.rdr.spin.rotation.y += dt * 1.8;
+      if (A.tes && b.owner) A.tes.zap.emissiveIntensity = 1.6 + Math.sin(time * 9 + b.i) * .7 + ((b.tcd2 || 0) > 1.2 ? 3 : 0);
+    }
+  },
+  zigzag(a, c, col = 0x8fe6ff) { let p = a; for (let i = 1; i <= 3; i++) { const q = i === 3 ? c : a.clone().lerp(c, i / 3).add(new THREE.Vector3((Math.random() - .5) * .25, (Math.random() - .5) * .2, (Math.random() - .5) * .25)); this.fx.beamTo(p, q, col, .035, .14); p = q; } },
+  // tesla coils, sniper towers, minefields
+  defences2(dt, S) {
+    const T = this.terrain, gy = s => Math.max(0, T.heightAt(s.x, s.z)) + .15;
+    for (const b of this.bases) {
+      if (!b.owner || !b.add) continue; const A = b.add, rk = b.radar ? 1.3 : 1;
+      if (b.mines) {
+        if ((b.mineN || 0) < 6) { b.mineT = (b.mineT || 0) + dt; if (b.mineT > 8) { b.mineT = 0; b.mineN = (b.mineN || 0) + 1; this.setMines(b); } }
+        if (b.mineN > 0) { const Rr = b.def.r * BS * 1.55;
+          for (const s of S) { if (b.mineN <= 0) break; if (s.n <= 0 || s.owner === b.owner || s.U.air || s.mined === b || s.delay > 0) continue; const d = Math.hypot(s.x - b.x, s.z - b.z); if (d > Rr + .2 || d < Rr - .5) continue;
+            s.mined = b; b.mineN--; const loss = s.hero ? 8 : Math.min(s.n * .45, 12) * (s.unit === 'tank' ? .7 : 1); s.n -= loss; if (s.hero) s.lastHit = b.owner; if (b.owner === 1) this.stats.killed += loss;
+            this.fx.explosion(s.x, gy(s) - .1, s.z, .85); this.fx.sparks(s.x, gy(s), s.z, 0xffa040, 6); AUD.sfxPlay('boom', .45); this.setMines(b); } } }
+      if (b.stun > 0) continue;
+      if (A.tes) { b.tcd2 = (b.tcd2 || 0) - dt;
+        if (b.tcd2 <= 0) { const p = A.tes.g.position, top = new THREE.Vector3(p.x, b.y + .66 * A.tes.g.scale.y, p.z), Rr = 1.6 * rk, hit = [];
+          for (const s of S) if (s.n > 0 && s.owner !== b.owner && !s.U.air && !(s.cloak && !b.radar)) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < Rr) hit.push([d, s]); }
+          if (hit.length) { hit.sort((x, y) => x[0] - y[0]); b.tcd2 = 1.5; let from = top;
+            for (const [, s] of hit.slice(0, 3)) { const to = new THREE.Vector3(s.x, gy(s), s.z); this.zigzag(from, to); const dmg = s.hero ? 2 : 2.6 * s.U.armor; s.n -= dmg; s.slowT = .6; if (s.hero) s.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg; this.fx.sparks(to.x, to.y, to.z, 0x9fe8ff, 4); from = to; }
+            AUD.sfxPlay('zap', .7); this.heat += .02; } else b.tcd2 = .3; } }
+      if (A.snp) { b.scd = (b.scd ?? 1) - dt; const p = A.snp.g.position, Rr = 2.8 * rk; let best = null, bs = -1e9;
+        for (const s of S) { if (s.n <= 0 || s.owner === b.owner || s.U.air || (s.cloak && !b.radar)) continue; const d = Math.hypot(s.x - p.x, s.z - p.z); if (d > Rr) continue; const sc = (s.hero ? 1000 : 0) + s.n - d; if (sc > bs) { bs = sc; best = s; } }
+        if (best) { A.snp.head.rotation.y = Math.atan2(best.x - p.x, best.z - p.z) - A.snp.g.rotation.y;
+          if (b.scd <= 0) { b.scd = 2; const dmg = best.hero ? 7 : 2.5 * best.U.armor; best.n -= dmg; if (best.hero) best.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg;
+            const from = new THREE.Vector3(p.x, b.y + .75 * A.snp.g.scale.y, p.z), to = new THREE.Vector3(best.x, gy(best), best.z); this.fx.bolt(from, to, 0xffffff, 34, .022); this.fx.muzzle(from, 0xfff2c0, .14); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 3); AUD.sfxPlay('rifle', .9); } } }
+    }
+  },
+  // ================= heroes =================
+  heroOf(f) { for (const s of this.squads) if (s.hero && s.owner === f && s.n > 0) return s; return null; },
+  heroInit() {
+    this.heroLv = {}; this.rallyT = 0; this.stats.heroKills = 0;
+    this.ab.hs1 = { on: false, cd: 0, max: HSK[1].s1[2] }; this.ab.hs2 = { on: false, cd: 0, max: HSK[1].s2[2] };
+    document.querySelectorAll('.hlbl').forEach(e => e.remove());
+  },
+  heroSetup(s, owner) {
+    const keep = this.heroLv[owner] || { lv: 1, xp: 0 }, dh = owner === 1 && !this.demo ? 1 : ({ Recruit: .8, Veteran: 1, Elite: 1.25 }[this.D?.name] || 1) * (1 + (this.si || 0) * .015);
+    s.lv = keep.lv; s.xp = keep.xp; s.hp0 = owner === 1 && !this.demo ? 60 + 4 * this.pk('hero') : 52 * dh; s.hpMax = s.hp0 * HHP[s.lv]; s.n = s.hpMax;
+    s.xpm = owner === 1 && !this.demo ? 1 : ({ Recruit: .45, Veteran: .6, Elite: .9 }[this.D?.name] || .6); s.fireT = 0; s.sk = [0, 5, 10]; s.park = false; s.siege = null; s.at = null; s.cloak = owner === 4; s.orderT = 1;
+    if (owner === 1 && !this.demo) { this.ab.hero.cd = 0; this.heroAbil(); }
+  },
+  heroAbil() {
+    if (this.demo) return; const H = this.heroOf(1), a1 = !!H, a2 = !!H && H.lv >= 2;
+    if (this.ab.hs1.on !== a1 || this.ab.hs2.on !== a2) { this.ab.hs1.on = a1; this.ab.hs2.on = a2; this.emit('abil'); }
+  },
+  heroDied(s) {
+    const f = s.owner; this.heroLv[f] = { lv: s.lv || 1, xp: s.xp || 0 }; if (s.hl) { s.hl.remove(); s.hl = null; }
+    if (this.demo) return;
+    if (f === 1) { this.ab.hero.cd = Math.round(this.ab.hero.max * .6); this.emit('msg', `${HERO[1]} destroyed: redeploy in ${this.ab.hero.cd}s`, 'bad'); AUD.say('Hero down', 'hdn'); this.heroAbil(); }
+    else { const A = this.ai.find(a => a.f === f); if (A) A.hero = 0;
+      if (s.lastHit === 1) { const c = 40 + 15 * (s.lv || 1); this.cash[1] += c; this.stats.heroKills++; this.emit('msg', `Enemy hero ${HERO[f]} destroyed! +$${c}`, 'good'); AUD.say(`Enemy hero ${HERO[f]} destroyed`, 'ehd' + f); } }
+  },
+  heroMove(s, b) {
+    if (!b || (b === s.at && (s.park || s.siege))) return false;
+    s.park = false; s.siege = null; s.at = null; s.to = b; s.done = false; s.orderT = 3;
+    if (s.owner === 4 && s.sk[1] <= 0 && Math.hypot(b.x - s.x, b.z - s.z) > 2.5) {   // Phase Blink
+      s.sk[1] = HSK[4].s1[2]; const h0 = Math.max(0, this.terrain.heightAt(s.x, s.z)); this.fx.ring(s.x, h0 + .2, s.z, 0xc89bff, .2, 1.4, .5);
+      const a = Math.atan2(s.x - b.x, s.z - b.z), r = b.def.r * BS * 1.2; s.x = b.x + Math.sin(a) * r; s.z = b.z + Math.cos(a) * r;
+      const h1 = Math.max(0, this.terrain.heightAt(s.x, s.z)); this.fx.ring(s.x, h1 + .2, s.z, 0xc89bff, 1.4, .2, .5); if (s.hero) s.hero.position.set(s.x, h1, s.z); this.skillFx(s, HSK[4].s1[0]);
+    }
+    return true;
+  },
+  heroArrive(s) {
+    const b = s.to; s.at = b;
+    if (b.owner === s.owner) { s.park = true; s.siege = null; }
+    else { s.siege = b; s.park = false; if (s.owner === 1 && !this.demo) this.emit('msg', `${HERO[1]} assaulting ${b.def.name}`, 'good'); }
+  },
+  heroClash(a, b) {
+    if (a.n <= 0 || b.n <= 0) return; const T = this.terrain, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = Math.max(0, T.heightAt(mx, mz)) + .2;
+    if (a.hero && b.hero) { const [w, l] = a.n >= b.n ? [a, b] : [b, a]; w.n -= l.n * .6; l.lastHit = w.owner; l.n = 0; w.xp += 30; this.fx.explosion(mx, my, mz, 1.4); this.fx.shake(.2); AUD.sfxPlay('boom'); return; }
+    const H = a.hero ? a : b, o = a.hero ? b : a, ph = pow(H) * HLV[H.lv] * 2.5, po = pow(o), EH = H.n * ph, EO = o.n * po;
+    let killed; if (EH >= EO) { killed = o.n; o.n = 0; H.n -= EO / ph; } else { killed = EH / po; o.n -= killed; H.lastHit = o.owner; H.n = 0; }
+    H.xp += killed; if (H.owner === 1) this.stats.killed += killed; if (H.owner === 3) this.cash[3] += killed * 1.5;
+    this.fx.sparks(mx, my, mz, 0xffd070, 8); this.fx.puff(mx, my, mz, .4, .25); if (killed > 6) this.fx.explosion(mx, my, mz, .6); AUD.sfxPlay('cannon', .5); this.heat += .05;
+  },
+  heroes(dt, S) {
+    if (this.rallyT > 0) this.rallyT -= dt;
+    for (const b of this.bases) { b.heroAt = null; b.hb = 1; }
+    const T = this.terrain;
+    for (const s of S) {
+      if (!s.hero || s.n <= 0 || s.delay > 0 || !(s.drop >= .6)) continue;
+      const f = s.owner, L = HLV[s.lv]; s.sk[1] -= dt; s.sk[2] -= dt; if (s.bzT > 0) s.bzT -= dt;
+      if (s.park && s.at) { const b = s.at;
+        if (b.owner !== f) { s.park = false; s.siege = b; s.n -= s.hpMax * .2; }   // our base fell under us: fight back
+        else { b.heroAt = s; s.n = Math.min(s.hpMax, s.n + dt * (1 + (b.hosp ? 3 : 0))); } }
+      if (s.siege) { const b = s.siege;
+        if (b.owner === f) { s.siege = null; s.park = true; s.at = b; }
+        else { const dps = 4.2 * L * pow(s) * (s.bzT > 0 ? 2 : 1) * (f === 1 && !this.demo ? 1 + this.pe('fire') : 1 + this.adapt), k = dps * dt / this.defOf(b);
+          b.count -= k; b.hitT = .3; s.xp += k; if (f === 1) this.stats.killed += k; if (f === 3) this.cash[3] += k * 1.5;
+          s.n -= (1 + Math.max(0, b.count) * .045) * dt; s.yaw = Math.atan2(b.x - s.x, b.z - s.z);
+          if (b.count < 0) { b.count = 2; this.capture(b, f); s.xp += 10; s.siege = null; s.park = true; s.at = b; } } }
+      if (f === 1) { const r = 2.2, m = s.lv >= 3 ? 1.8 : 1.5; for (const b of this.bases) if (b.owner === 1 && Math.hypot(b.x - s.x, b.z - s.z) < r) b.hb = m; }
+      // auto-cannon: nearest enemy ground squad, otherwise the base it is assaulting
+      s.fireT -= dt;
+      if (s.fireT <= 0) { let best = null, bd = 1.5; for (const q of S) if (q.n > 0 && q.owner !== f && !q.U.air) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
+        const seen = !this.fogOn || f === 1 || s.vis, y0 = Math.max(0, T.heightAt(s.x, s.z)) + .45, col = f === 4 ? 0xc89bff : f === 2 ? 0xff9060 : 0xffd27a;
+        if (best) { s.fireT = .55; const dmg = 1.6 * L * pow(s) * best.U.armor; best.n -= dmg; s.xp += dmg; if (best.hero) best.lastHit = f; if (f === 1) this.stats.killed += dmg; if (f === 3) this.cash[3] += dmg * 1.5;
+          s.yaw = Math.atan2(best.x - s.x, best.z - s.z);
+          if (seen) { const from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .3, y0, s.z + Math.cos(s.yaw) * .3), to = new THREE.Vector3(best.x, Math.max(0, T.heightAt(best.x, best.z)) + .15, best.z); this.fx.bolt(from, to, col, 18, .06); this.fx.muzzle(from, col, .25); this.fx.sparks(to.x, to.y, to.z, col, 3); AUD.sfxPlay('cannon', .3); } }
+        else if (s.siege) { s.fireT = .5; if (seen) { const b = s.siege, from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .3, y0, s.z + Math.cos(s.yaw) * .3), to = new THREE.Vector3(b.x + (Math.random() - .5) * .4, b.y + .3, b.z + (Math.random() - .5) * .4); this.fx.bolt(from, to, col, 18, .06); this.fx.muzzle(from, col, .25); AUD.sfxPlay('cannon', .3); } }
+        else s.fireT = .25; }
+      if (s.lv < 3 && s.xp * s.xpm >= HXP[s.lv + 1]) this.heroLevel(s);
+      if (f !== 1 || this.demo) this.heroAI(s, dt, S);
+    }
+    if (this.rallyT > 0) for (const q of S) if (q.owner === 1 && q.n > 0 && Math.random() < dt * 3) this.fx.sparks(q.x, Math.max(0, T.heightAt(q.x, q.z)) + .2, q.z, 0xffd23f, 1);
+    this.heroAbil();
+  },
+  heroLevel(s) {
+    s.lv++; const old = s.hpMax; s.hpMax = s.hp0 * HHP[s.lv]; s.n = Math.min(s.hpMax, s.n + (s.hpMax - old) + s.hpMax * .3);
+    const h = Math.max(0, this.terrain.heightAt(s.x, s.z)); this.fx.ring(s.x, h + .1, s.z, 0xffd23f, .3, 2, .8); this.fx.ring(s.x, h + .1, s.z, FAC[s.owner].hex, .2, 1.4, .6); this.fx.confetti(s.x, h + .9, s.z, [0xffd23f, 0xffffff, FAC[s.owner].hex]);
+    if (this.demo) return; const K = HSK[s.owner];
+    this.skillFx(s, 'LEVEL ' + s.lv);
+    if (s.owner === 1) { this.emit('msg', `${HERO[1]} reached Lv ${s.lv}: ${s.lv === 2 ? K.s2[0] + ' unlocked' : 'Overdrive: +80% armour, stronger aura'}`, 'good'); AUD.sfxPlay('ready'); AUD.say(`Hero level ${s.lv}`, 'hl' + s.lv); this.heroAbil(); }
+    else if (!this.fogOn || s.vis) this.emit('msg', `Enemy hero ${HERO[s.owner]} is now Lv ${s.lv}`, 'bad');
+  },
+  skillFx(s, name) { if (this.demo || (this.fogOn && s.owner !== 1 && !s.vis) || s.sx === undefined) return; this.emit('stamp', { sx: s.sx, sy: s.sy }, name.toUpperCase(), s.owner === 1 ? 'good' : 'bad'); },
+  heroRally() {
+    const a = this.ab.hs1; if (!this.heroOf(1) || a.cd > 0) return false; a.cd = a.max; this.rallyT = 8;
+    for (const q of this.squads) if (q.owner === 1 && q.n > 0) this.fx.ring(q.x, Math.max(0, this.terrain.heightAt(q.x, q.z)) + .1, q.z, 0xffd23f, .1, .6, .5);
+    AUD.sfxPlay('ready'); AUD.say('Rally! All units, advance', 'ra'); this.emit('msg', 'Rally: troops +40% speed, +30% damage for 8 s', 'good'); this.skillFx(this.heroOf(1), 'Rally'); return true;
+  },
+  heroStrike(b) {
+    const H = this.heroOf(1), a = this.ab.hs2; if (!H || H.lv < 2 || !a.on || a.cd > 0 || b.owner === 1) return false; a.cd = a.max; const cut = H.lv >= 3 ? .55 : .4;
+    for (let i = 0; i < 7; i++) this.later.push({ t: .5 + i * .11, fn: () => { const x = b.x + (Math.random() - .5) * .9, z = b.z + (Math.random() - .5) * .9; this.fx.explosion(x, b.y + .25, z, 1.1); AUD.sfxPlay('boom', .5); } });
+    this.later.push({ t: 1.25, fn: () => { if (b.owner === 1) return; const k = Math.max(0, b.count) * cut; b.count -= k; b.stun = Math.max(b.stun, 3); b.hitT = .5; b.dmg = Math.min(1.3, (b.dmg || 0) + .4); this.stats.killed += k; this.fx.shake(.25); this.emit('stamp', b, 'STRIKE!', 'good'); } });
+    AUD.sfxPlay('charge'); AUD.say('Precision strike inbound', 'ps'); return true;
+  },
+  // enemy (and demo) heroes: passives, auto-skills and orders
+  heroAI(s, dt, S) {
+    const f = s.owner, T = this.terrain, seen = !this.fogOn || s.vis, foes = r => S.filter(q => q.n > 0 && q.owner !== f && !q.U.air && Math.hypot(q.x - s.x, q.z - s.z) < r);
+    if (f === 2) {
+      for (const q of S) if (q.n > 0 && q.owner !== f && !q.U.air && !q.hero && Math.abs(q.x - s.x) < 1.5 && Math.abs(q.z - s.z) < 1.5) q.n -= 1.2 * dt * q.U.armor;
+      if (s.sk[1] <= 0) { const hit = foes(1.3); let tot = 0; for (const q of hit) tot += q.n;
+        if (tot >= 8) { s.sk[1] = HSK[2].s1[2]; for (const q of hit) { const k = q.hero ? 10 : q.n * .8; q.n -= k; s.xp += k; if (q.hero) q.lastHit = f; }
+          const h = Math.max(0, T.heightAt(s.x, s.z)); this.fx.ring(s.x, h + .1, s.z, 0xc9a26b, .2, 2.4, .6); this.fx.ring(s.x, h + .1, s.z, 0xff6040, .2, 1.6, .5); if (seen) { this.fx.shake(.2); AUD.sfxPlay('boom'); } this.skillFx(s, HSK[2].s1[0]); } }
+      if (s.lv >= 2 && s.siege && s.sk[2] <= 0) { s.sk[2] = HSK[2].s2[2]; s.bzT = 6; this.skillFx(s, HSK[2].s2[0]); }
+    } else if (f === 3) {
+      if (s.sk[1] <= 0) { let best = null, bd = 5; for (const b of this.bases) if (b.owner > 0 && b.owner !== f && b.count > 4) { const d = Math.hypot(b.x - s.x, b.z - s.z); if (d < bd) { bd = d; best = b; } }
+        if (best) { s.sk[1] = HSK[3].s1[2]; const k = Math.min(15, best.count * .25); best.count -= k; best.hitT = .4; best.jig = .3;
+          const from = new THREE.Vector3(s.x, Math.max(0, T.heightAt(s.x, s.z)) + .5, s.z), to = new THREE.Vector3(best.x, best.y + .35, best.z); this.fx.beamTo(from, to, 0xffe08a, .06, .3); this.fx.explosion(to.x, to.y, to.z, 1); AUD.sfxPlay('lance', .5);
+          if (best.owner === 1) this.emit('msg', `${HERO[3]} rail-sniped ${best.def.name}`, 'bad'); this.skillFx(s, HSK[3].s1[0]); } }
+      if (s.lv >= 2 && s.park && s.at && !s.at.mines && !s.at.def.sea && s.sk[2] <= 0) { s.sk[2] = HSK[3].s2[2]; s.at.mines = true; s.at.mineN = 6; this.addons(s.at); this.skillFx(s, HSK[3].s2[0]); }
+    } else if (f === 4) {
+      if (s.lv >= 2 && s.sk[2] <= 0) { let best = null, bd = 1.8; for (const q of S) if (q.n > 0 && q.n <= 25 && q.owner !== f && !q.hero) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
+        if (best) { s.sk[2] = HSK[4].s2[2]; const prev = best.owner; best.owner = f; best.mined = null;
+          let tg = null, td = 1e9; for (const b of this.bases) if (b.owner !== f) { const d = Math.hypot(b.x - best.x, b.z - best.z); if (d < td) { td = d; tg = b; } } if (tg) best.to = tg;
+          this.fx.ring(best.x, Math.max(0, T.heightAt(best.x, best.z)) + .15, best.z, 0xc89bff, .1, .9, .6); this.skillFx(s, HSK[4].s2[0]); if (prev === 1) this.emit('msg', `${HERO[4]} mind-controlled one of our squads!`, 'bad'); } }
+    }
+    // orders: only when resting at a base
+    s.orderT -= dt; if (s.orderT > 0 || s.siege || !s.park) return; s.orderT = 3 + Math.random() * 2;
+    if (s.n < s.hpMax * .45) return;   // heal up first
+    const pw = s.n * HLV[s.lv] * 2.2, ag = this.demo ? .3 : this.D.aggr; let best = null, bs = 1e9;
+    for (const b of this.bases) { if (b.owner === f) continue; const str = Math.max(0, b.count) * this.defOf(b); if (str > pw) continue;
+      const d = Math.hypot(b.x - s.x, b.z - s.z), sc = d + str / pw * 3 - (b.owner === 1 ? 1.5 + ag * 6 : 0) - (b.owner === 0 ? .6 : 0); if (sc < bs) { bs = sc; best = b; } }
+    if (best && bs < 12) this.heroMove(s, best);
+  },
+});
 
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
 class View {
@@ -2583,6 +2995,15 @@ class View {
       b.lbl.classList.toggle('sel', this.sel.includes(b));
       v.set(b.x, b.y + .2, b.z).project(this.cam); b.gx = (v.x * .5 + .5) * w; b.gy = (-v.y * .5 + .5) * h;
     }
+    // hero name tags: level + armour bar (bosses get a wider red bar)
+    if (!game.demo) for (const s of game.squads) { if (!s.hero || s.n <= 0) continue;
+      if (!s.hl) { const d = document.createElement('div'); d.className = 'hlbl ' + (s.owner === 1 ? 'mine' : 'foe'); d.style.setProperty('--c', FAC[s.owner].css); d.innerHTML = `<b>${HERO[s.owner]}</b><span class="hp"><em></em><i class="lv"></i></span>`; $('#labels').appendChild(d); s.hl = d; s.hlLv = 0; s.hlP = -1; }
+      const hid = game.fogOn && s.owner !== 1 && !s.vis; if (hid !== s.hlHid) { s.hlHid = hid; s.hl.style.display = hid ? 'none' : ''; } if (hid) continue;
+      v.set(s.x, (s.hero ? s.hero.position.y : 0) + 1.15, s.z).project(this.cam); const x = (v.x * .5 + .5) * w, y = (-v.y * .5 + .5) * h; s.sx = x; s.sy = y + 14;
+      s.hl.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+      if (s.hlLv !== s.lv) { s.hlLv = s.lv; s.hl.querySelector('.lv').textContent = 'Lv' + s.lv; s.hl.classList.toggle('l3', s.lv >= 3); }
+      const p = Math.max(0, Math.min(1, s.n / s.hpMax)); if (Math.abs(p - s.hlP) > .01) { s.hlP = p; s.hl.querySelector('em').style.width = (p * 100).toFixed(1) + '%'; s.hl.classList.toggle('low', p < .3); }
+    }
   }
   pick(x, y) {
     const g = this.game; if (!g?.bases) return null; let best = null, bd = this.mobile ? 48 : 40;
@@ -2660,6 +3081,8 @@ const ABPIC = {
   sp2: '<svg viewBox="0 0 48 48"><path d="M24 4c3 9 13 13 13 25a13 13 0 0 1-26 0c0-7 4-10 6-15 1 5 3 7 5 8 0-7 0-12 2-18z" fill="#ffd23f"/><path d="M24 22c2 5 7 7 7 13a7 7 0 0 1-14 0c0-4 3-6 4-9 1 2 2 3 3 3z" fill="#fff"/></svg>',
   sp3: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 2v12M24 34v12M2 24h12M34 24h12" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="5" fill="#ffd23f"/></svg>',
   sp4: '<svg viewBox="0 0 48 48"><path d="M27 3L11 27h11l-4 18 19-26H26z" fill="#fff"/><circle cx="24" cy="24" r="20" fill="none" stroke="#e7d4ff" stroke-width="2" stroke-dasharray="4 4"/></svg>',
+  hs1: '<svg viewBox="0 0 48 48"><path d="M14 6v38" stroke="#fff" stroke-width="4"/><path d="M16 8h22l-6 7 6 7H16z" fill="#ffd23f"/><path d="M24 40l6-6 6 6M24 33l6-6 6 6" stroke="#fff" stroke-width="3.5" fill="none"/></svg>',
+  hs2: '<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M24 5v13M24 34v13M3 26h13M32 26h13" stroke="#fff" stroke-width="3.5"/><circle cx="24" cy="26" r="5" fill="#ff5a3c"/></svg>',
   lance: '<svg viewBox="0 0 48 48"><circle cx="24" cy="8" r="6" fill="#fff"/><rect x="20" y="12" width="8" height="26" fill="#bfe6ff"/><ellipse cx="24" cy="41" rx="16" ry="5" fill="#ffd23f"/></svg>',
 };
 // ---------- Commander portraits (original characters) ----------
@@ -2805,7 +3228,7 @@ class UI {
     this.handAnim = { a: hq, b: t }; this.show('#hand');
   }
   buildAbil() {
-    const g = this.G, defs = [['hero', 'Hero', 'Drop a hero tank'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
+    const g = this.G, defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', HSK[1].s1[0], HSK[1].s1[1]], ['hs2', HSK[1].s2[0], HSK[1].s2[1]], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
     $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_1', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
     const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
     $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
@@ -2813,10 +3236,11 @@ class UI {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
       if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
+      if (k === 'hs1') { if (!g.heroRally()) { AUD.sfxPlay('click'); this.msg('Rally is still recharging', ''); } this.updAbil(); return; }
       const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
       if (k.startsWith('sp') && !g.spHeld(k)) { AUD.sfxPlay('click'); this.msg(`Retake the ${FAC[+k.slice(2)].name} HQ to use ${HQSP[+k.slice(2)].name}`, 'bad'); return; }
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? 'Capture a Sat Uplink to charge the Lance' : 'Still recharging', ''); return; }
-      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? 'Tap a target: your hero rolls out from the nearest base' : 'Tap an enemy base to strike', 2500); this.updAbil();
+      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'hs2' ? 'Precision Strike: tap an enemy base' : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
     $('#abil').classList.toggle('many', $('#abil').children.length > 4);
     this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); };
@@ -2828,6 +3252,7 @@ class UI {
       b.querySelector('.cd').style.setProperty('--p', `${(lockd ? 1 : a.cd / a.max) * 100}%`);
       b.classList.toggle('ready', a.cd <= 0 && !lockd && this.V.armed !== k); b.classList.toggle('armed', this.V.armed === k); b.classList.toggle('lock', lockd);
       b.querySelector('.sec').textContent = lockd ? '🔒' : a.cd > 0 ? Math.ceil(a.cd) : '';
+      if (k === 'hero') { const H = g.heroOf(1), t = b.querySelector('.t'), w = H ? `Move · Lv${H.lv}` : 'Hero'; b.classList.toggle('live', !!H); if (t.textContent !== w) t.textContent = w; if (H) b.style.setProperty('--hp', Math.max(0, H.n / H.hpMax).toFixed(2)); }
     });
   }
   fly(b, text, cls, ms, dx = 0) {
@@ -2848,29 +3273,47 @@ class UI {
     const b = V.active && !g.over && !this.paused && V.tapMode && V.sel.length === 1 && V.sel[0].owner === 1 && !V.armed ? V.sel[0] : null;
     if (!b || this.upB) { chip.classList.add('hide'); } else {
       chip.classList.remove('hide'); chip.style.left = b.gx + 'px'; chip.style.top = (b.gy + 30) + 'px';
-      const any = ['lv', 'gun', 'shield', 'art', 'bar', 'dome'].some(k => { const c = g.price(b, k); return c && c <= g.cash[1]; });
+      const any = ['lv', ...SLOTK].some(k => { const c = g.price(b, k); return c && c <= g.cash[1]; });
       chip.classList.toggle('dim', !any); chip.classList.toggle('hot', any);
     }
     if (this.upB && (this.upB.owner !== 1 || !V.active || g.over || (!V.sel.includes(this.upB) && !V.ptr))) this.closeUpg();
   }
   closeUpg() { this.upB = null; this.upSig = null; $('#upg').classList.add('hide'); }
   renderUpg() {
-    const b = this.upB, g = this.G; if (!b) return; const el = $('#upg'), cash = g.cash[1];
+    const b = this.upB, g = this.G; if (!b) return; const el = $('#upg'), cash = g.cash[1], top = el.scrollTop;
     const btn = (k, a, title, desc, state) => { const c = g.price(b, k, a), own = state === 'own';
-      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}><b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : state === 'lock' ? '<i>🔒 Locked</i>' : '<i>MAX</i>'}<em>${desc}</em></button>`; };
-    const u = g.unitOf(b), nextLv = Math.min(3, b.lv + 1);
+      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}><b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : '<i>MAX</i>'}<em>${desc}</em></button>`; };
+    // a slot item: shows its next mark, its price, or why it is locked
+    const it = (k, title, desc, max = 1) => { const lvl = typeof b[k] === 'number' ? b[k] : b[k] ? 1 : 0, done = lvl >= max, c = done ? 0 : g.price(b, k), why = done ? '' : g.lockWhy(b, k);
+      const t = typeof title === 'function' ? title(lvl) : title, d = typeof desc === 'function' ? desc(lvl) : desc;
+      return `<button class="u ${done ? 'own' : c && c <= cash ? 'can' : ''}${lvl && !done ? ' up' : ''}" data-k="${k}" data-a="" ${done || !c || c > cash ? 'disabled' : ''}><b>${t}</b>${done ? `<i>✓ ${max > 1 ? 'Max' : 'Built'}</i>` : c ? `<i>$${c}</i>` : `<i>🔒 ${why || 'locked'}</i>`}<em>${d}</em></button>`; };
+    const u = g.unitOf(b), nextLv = Math.min(3, b.lv + 1), used = g.usedSlots(b), slots = g.slotsOf(b), MK = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'];
     el.innerHTML = `<div class="pz">⏸ Battle paused while you upgrade</div><h3><span>${b.def.name} · Lv ${b.lv}</span><button class="x" aria-label="Close and resume">×</button></h3>
       <small>+$${g.incomeOf(b).toFixed(1)}/s income · ${Math.floor(b.count)}/${Math.round(g.capOf(b))} troops · armour ×${g.defOf(b).toFixed(1)}</small>
-      <div class="sec">Base</div><div class="row one">${b.lv < 3 ? btn('lv', '', `Upgrade to Lv ${nextLv}`, '+35% troops/s · +25% capacity · +12% armour · +25% income') : btn('lv', '', 'Max level', 'Fully upgraded')}</div>
+      <div class="sec">Base</div><div class="row one">${b.lv < 3 ? btn('lv', '', `Upgrade to Lv ${nextLv}`, `+1 build slot · +35% troops/s · +25% capacity · +12% armour`) : btn('lv', '', 'Max level', 'Fully upgraded')}</div>
       <div class="sec">Train</div><div class="row">${btn('train', 'inf', 'Rifles', 'fast, cheap', u === 'inf' ? 'own' : '')}${btn('train', 'tank', 'Tanks', '4 troops each, hit bases harder', u === 'tank' ? 'own' : '')}${btn('train', 'air', 'Gunships', 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
-      <div class="sec">Defence · stronger systems unlock with base level</div><div class="row">${btn('gun', '', b.gun ? 'Gun Mk II' : 'Gun Turret', b.gun ? 'fires twice as fast' : 'auto-cannon picks off troops', b.gun >= 2 ? 'own' : '')}${btn('art', '', 'Artillery', b.lv < 2 ? 'needs base Lv 2' : 'long-range shells, splash damage', b.art ? 'own' : b.lv < 2 ? 'lock' : '')}${btn('bar', '', 'E-Barrier', b.lv < 2 ? 'needs base Lv 2' : 'electric fence zaps & slows attackers', b.bar ? 'own' : b.lv < 2 ? 'lock' : '')}</div>
-      <div class="row">${btn('dome', '', 'Missile Dome', b.lv < 3 ? 'needs base Lv 3' : 'shoots down aircraft, blunts air & orbital strikes', b.dome ? 'own' : b.lv < 3 ? 'lock' : '')}${btn('shield', '', 'Shield', 'attackers need 30% more troops', b.shield ? 'own' : '')}</div>`;
-    el.classList.remove('hide');
+      <div class="sec">Build slots <span class="slots" aria-label="${used} of ${slots} slots used">${'<i class="on"></i>'.repeat(used)}${'<i></i>'.repeat(Math.max(0, slots - used))}</span> ${used}/${slots}</div>
+      <div class="sec">Defence</div><div class="row">
+        ${it('gun', l => l ? `Gun Mk ${MK[Math.min(3, l + 1)]}` : 'Gun Turret', l => ['auto-cannon picks off troops', 'twin barrels, 75% faster', 'quad barrels + armour plates', 'quad-barrel cannon'][l], 3)}
+        ${it('walls', l => ['Sandbags', 'Concrete Wall', 'Armour Wall', 'Armour Wall'][l], l => ['+20% armour', 'upgrade to +40% armour', 'upgrade to +65% armour', '+65% armour'][l], 3)}
+        ${it('tesla', 'Tesla Coil', 'chain lightning hits 3 squads')}
+        ${it('sniper', 'Sniper Tower', 'long range, hunts heroes')}
+        ${it('mines', 'Minefield', '6 mines blast attackers, re-arm')}
+        ${it('art', 'Artillery', 'long-range shells, splash')}
+        ${it('bar', 'E-Barrier', 'drains & slows attackers')}
+        ${it('dome', 'Missile Dome', 'downs aircraft, blunts air strikes')}
+        ${it('shield', 'Shield', 'attackers need 30% more troops')}
+        ${b.gun ? it('flak', 'Flak', 'turret also shoots gunships') : ''}</div>
+      <div class="sec">Economy & support</div><div class="row">
+        ${it('pump', 'Oil Pump', '+60% income from this base')}
+        ${it('hosp', 'Field Hospital', '+0.6 troops/s, heals heroes')}
+        ${it('radar', 'Radar', '+30% defence range, sees cloaked')}</div>`;
+    el.classList.remove('hide'); el.scrollTop = top;
   }
   hud(time) {
     const g = this.G; if (!this.V.active || !g.bases) return;
     const cn = Math.floor(g.cash[1]); if (cn !== this.cashShown) { this.cashShown = cn; $('#cashN').textContent = cn; }
-    if (this.upB) { const b = this.upB, sig = [b.lv, b.gun, b.flak, b.shield, g.unitOf(b), ...[['lv'], ['gun'], ['art'], ['bar'], ['dome'], ['shield'], ['train', 'inf'], ['train', 'tank'], ['train', 'air']].map(([k, a]) => { const c = g.price(b, k, a); return c && c <= g.cash[1]; })].join(); if (sig !== this.upSig) { this.upSig = sig; this.renderUpg(); } }
+    if (this.upB) { const b = this.upB, sig = [b.lv, b.gun, b.flak, b.shield, b.walls, g.usedSlots(b), g.unitOf(b), ...[['lv'], ...SLOTK.map(k => [k]), ['flak'], ['train', 'inf'], ['train', 'tank'], ['train', 'air']].map(([k, a]) => { const c = g.price(b, k, a); return c && c <= g.cash[1]; })].join(); if (sig !== this.upSig) { this.upSig = sig; this.renderUpg(); } }
     const p = g.power(), facs = g.facs;
     $('#power').innerHTML = facs.map(f => `<i style="flex-grow:${Math.max(.001, p[f])};background:${FAC[f].css}"></i>`).join('') + `<i style="flex-grow:${Math.max(.001, p[0] * .5)};background:#a9afb5"></i>`;
     const t = Math.floor(g.time); $('#clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -2972,7 +3415,7 @@ class UI {
   cqResult(win, stars, st) {
     const P = this.prog, q = this.conq, si = q.st.si, t = Math.floor(st.time);
     const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * si) * (this.G.D ? this.G.D.funds : 1)); P.funds = (P.funds || 0) + earn;
-    const mGain = meritFor(win, stars, si); P.merit = (P.merit || 0) + mGain; const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P);
+    const mGain = meritFor(win, stars, si) + 5 * (this.G.stats.heroKills || 0); P.merit = (P.merit || 0) + mGain; const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P);
     this.cqAfter(win); const C = this.cq(), g = C.regs.find(x => x.id === q.rid), news = C.log.slice(-3);
     const head = q.defend ? (win ? 'REGION HELD' : 'REGION LOST') : (win ? 'CONQUERED' : 'REPULSED');
     this.modal(`<div class="res"><div class="tag" style="text-align:center">Conquest · ${g.name}</div>
@@ -2992,7 +3435,7 @@ class UI {
     const i = this.G.si, P = this.prog;
     if (win) { P.stars[i] = Math.max(P.stars[i] || 0, stars); P.unlocked = Math.max(P.unlocked, Math.min(STAGES.length, i + 2)); store.set('progress', P); }
     const earn = Math.round((Math.round(this.G.cash[1] * .5) + (win ? 100 + 50 * stars : 30)) * (1 + .07 * i) * (this.G.D ? this.G.D.funds : 1)); P.funds = (P.funds || 0) + earn;
-    const mGain = meritFor(win, stars, i); P.merit = (P.merit || 0) + mGain; const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P); if (rankUp) setTimeout(() => { AUD.sfxPlay('ready'); AUD.say(`Promoted to ${rankName(rk)}`, 'rank'); }, 1600);
+    const mGain = meritFor(win, stars, i) + 5 * (this.G.stats.heroKills || 0); P.merit = (P.merit || 0) + mGain; const rk0 = P.rank || 0, rk = rankOf(P), rankUp = rk > rk0; P.rank = rk; store.set('progress', P); if (rankUp) setTimeout(() => { AUD.sfxPlay('ready'); AUD.say(`Promoted to ${rankName(rk)}`, 'rank'); }, 1600);
     const t = Math.floor(st.time), last = i === STAGES.length - 1;
     this.modal(`<div class="res"><div class="tag" style="text-align:center">Operation ${i + 1} · ${STAGES[i].name}</div>
       <h2 style="color:${win ? '#2f9a25' : '#cf2b35'}">${win ? (last ? 'WAR WON' : 'VICTORY') : 'DEFEAT'}</h2>
