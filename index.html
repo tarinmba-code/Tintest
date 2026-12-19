@@ -110,10 +110,11 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 #upg button.u.own{background:#dff3cf;opacity:1;translate:0 3px;box-shadow:none}
 
 @keyframes numup{0%{scale:.4;opacity:0}20%{scale:1.25;opacity:1}35%{scale:1}100%{opacity:0;translate:-50% -260%}}
-#heroBanner{position:fixed;left:0;right:0;top:24%;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;background:linear-gradient(90deg,transparent,var(--c) 18%,var(--c) 82%,transparent);border-block:4px solid #1d2219;pointer-events:none;animation:ban 2.6s cubic-bezier(.2,1.3,.4,1) forwards;z-index:4}
-#heroBanner img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));animation:hb .6s .15s cubic-bezier(.2,1.8,.4,1) both}
-#heroBanner small{display:block;font:700 12px 'Chakra Petch';color:#fff;letter-spacing:.08em;text-transform:uppercase}
-#heroBanner b{font:400 34px 'Black Ops One';color:#fff;-webkit-text-stroke:2px #1d2219;paint-order:stroke;text-shadow:0 4px 0 #1d2219}
+#heroBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;background:var(--c);border:3px solid #1d2219;border-radius:14px;box-shadow:0 4px 0 #1d2219;pointer-events:none;animation:ban2 2.4s ease-out forwards;z-index:4;will-change:transform,opacity}
+#heroBanner img{width:44px;height:44px;object-fit:contain}
+#heroBanner small{display:block;font:700 10px 'Chakra Petch';color:#fff;letter-spacing:.08em;text-transform:uppercase}
+#heroBanner b{font:400 18px 'Black Ops One';color:#fff;-webkit-text-stroke:1.5px #1d2219;paint-order:stroke}
+@keyframes ban2{0%{opacity:0;transform:translate(-50%,-14px)}10%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 @keyframes ban{0%{translate:-110% 0}14%{translate:0 0}82%{translate:0 0;opacity:1}100%{translate:110% 0;opacity:0}}
 @keyframes hb{from{scale:0;rotate:-30deg}}
 #drag{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -379,7 +380,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.5", "date": "18 Dec 2026 22:48", "notes": "Heroes you command (levels, Rally, Precision Strike, boss enemy heroes) + base build slots with visible Tesla coils, sniper towers, minefields, walls, oil pumps, hospitals, radar and Mk III guns"};
+const BUILD = {"v": "3.6", "date": "19 Dec 2026 18:48", "notes": "Smoother enemy hero arrivals: heroes are recycled and pre-loaded (no mid-battle rebuild hitch), compact banner, alarm/voice only on first sighting, no camera shake for enemy landings"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1906,7 +1907,7 @@ class Game {
     this.facs = [1, ...st.enemies];
     // heroes are built before the battle (model clone + outline + shader compile) so a hero drop never stalls a frame
     this.later = [];
-    this.heroPool = {}; if (!demo) { for (const f of this.facs) this.poolHero(f, true); if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); for (const f in this.heroPool) this.heroPool[f].forEach(h => h.visible = false);
+    this.heroPool = {}; if (!demo) { for (const f of this.facs) { this.poolHero(f, true); this.poolHero(f, true); } if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); { let i = 0; for (const f in this.heroPool) for (const h of this.heroPool[f]) h.position.set((i++ - 4) * .9, 2, 0); this.V.renderer.render(this.V.scene, this.V.cam); } for (const f in this.heroPool) this.heroPool[f].forEach(h => { h.visible = false; h.position.set(0, -60, 0); });
       this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${f}.webp`; im.decode && im.decode().catch(() => { }); return im; }); }
     this.bases = this.map.bases.map((b, i) => this.makeBase(b, i));
     for (const b of this.bases) if (b.type === 'hq' && b.owner > 1) b.home = b.owner;
@@ -2037,16 +2038,16 @@ class Game {
   }
   poolHero(f, show) { const h = buildHero(f); h.position.set(0, -60, 0); h.visible = !!show; this.root.add(h); (this.heroPool[f] = this.heroPool[f] || []).push(h); }
   takeHero(f) { const L = this.heroPool && this.heroPool[f]; let h = L && L.pop(); if (!h) { h = buildHero(f); this.root.add(h); }
-    h.visible = true; const root = this.root; setTimeout(() => { if (this.root === root && !this.over) this.poolHero(f, false); }, 3000); return h; }
+    h.visible = true; h.scale.set(1, 1, 1); return h; }
   spawnHero(owner, to) {
     const src = this.bases.filter(b => b.owner === owner && b !== to).sort((a, b) => Math.hypot(a.x - to.x, a.z - to.z) - Math.hypot(b.x - to.x, b.z - to.z))[0]; if (!src) return null;
-    const s = this.spawnSquad(src, to, 25 + (owner === 1 ? 2 * this.pk('hero') : 0), 'hero'); s.lat = 0; s.delay = 1.05; s.drop = 0; s.hero = this.takeHero(owner); s.hero.rotation.order = 'YXZ'; s.hero.rotation.y = s.yaw; s.hero.position.set(s.x, src.y + 5, s.z); this.root.add(s.hero);
-    s.firstSeen = !this.seenHero[owner]; if (!this.demo) this.emit('banner', owner); this.seenHero[owner] = true;
+    const s = this.spawnSquad(src, to, 25 + (owner === 1 ? 2 * this.pk('hero') : 0), 'hero'); s.lat = 0; s.delay = 1.05; s.drop = 0; s.hero = this.takeHero(owner); s.hero.userData.fac = owner; s.hero.rotation.order = 'YXZ'; s.hero.rotation.y = s.yaw; s.hero.position.set(s.x, src.y + 5, s.z); this.root.add(s.hero);
+    s.firstSeen = !this.seenHero[owner]; if (!this.demo && (owner === 1 || s.firstSeen)) this.emit('banner', owner); this.seenHero[owner] = true;
     this.fx.ring(src.x, src.y + .15, src.z, FAC[owner].hex, .3, 1.4, .7);
-    if (!this.demo) { if (owner === 1) { AUD.say(`${HERO[1]} deployed`, 'hd'); this.emit('msg', `${HERO[1]} rolling out`, 'good'); } else { AUD.sfxPlay('alarm'); AUD.say(`Warning. Enemy hero ${HERO[owner]} sighted`, 'eh'); this.emit('msg', `Enemy hero sighted: ${HERO[owner]}`, 'bad'); } }
+    if (!this.demo) { if (owner === 1) { AUD.say(`${HERO[1]} deployed`, 'hd'); this.emit('msg', `${HERO[1]} rolling out`, 'good'); } else { if (s.firstSeen) { AUD.sfxPlay('alarm', .6); AUD.say(`Enemy hero ${HERO[owner]} sighted`, 'eh'); } this.emit('msg', s.firstSeen ? `Enemy hero sighted: ${HERO[owner]}` : `${HERO[owner]} has redeployed`, 'bad'); } }
     this.heroSetup(s, owner); return s;
   }
-  killHero(s, big) { if (!s.hero) return; this.heroDied(s); const p = s.hero.position; this.fx.explosion(p.x, p.y + .2, p.z, big ? 1.8 : .9); if (big) { this.fx.shake(.25); AUD.sfxPlay('boom'); } this.root.remove(s.hero); s.hero.traverse(o => { if (o.geometry && o.material !== MAT.ink) o.geometry.dispose(); if (o.userData.ink) o.geometry.dispose(); }); s.hero = null; }
+  killHero(s, big) { if (!s.hero) return; this.heroDied(s); const p = s.hero.position; this.fx.explosion(p.x, p.y + .2, p.z, big ? 1.8 : .9); if (big) { this.fx.shake(.25); AUD.sfxPlay('boom'); } const h = s.hero; h.visible = false; h.position.set(0, -60, 0); (this.heroPool[h.userData.fac ?? s.owner] = this.heroPool[h.userData.fac ?? s.owner] || []).push(h); s.hero = null; }
   update(dt) {
     if (this.over && !this.demo) dt *= .3;
     this.time += dt; const T = this.terrain, st = this.st;
@@ -2441,7 +2442,7 @@ class Game {
       if (s.hero) { const H = s.hero, P = H.userData, h = Math.max(0, T.heightAt(s.x, s.z));
         if (s.drop < .6) { s.drop += dt; const u = Math.min(1, s.drop / .6); H.position.set(s.x, h + 5 * (1 - u * u), s.z); H.scale.set(.85, 1.25, .85);
           if (u >= 1) { s.landT = 0; this.fx.ring(s.x, h + .05, s.z, 0xc9a26b, .2, 1.9, .7, .9); this.fx.ring(s.x, h + .05, s.z, FAC[s.owner].hex, .2, 1.3, .5, .9); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; this.fx.smoke.emit(s.x, h + .05, s.z, { vx: Math.cos(a) * 2.2, vy: .3, vz: Math.sin(a) * 2.2, life: .9, s0: .15, s1: .45, r: .8, g: .72, b: .58, a: .8, drag: 3 }); }
-            this.fx.shake(.22); AUD.sfxPlay('boom'); }
+            if (s.owner === 1) { this.fx.shake(.12); AUD.sfxPlay('boom', .7); } else if (!this.fogOn || s.vis) AUD.sfxPlay('boom', .3); }
           continue; }
         if (s.landT !== undefined && s.landT < 1) { s.landT += dt; const t = s.landT, q = 1 - .35 * Math.exp(-t * 5) * Math.cos(t * 18); H.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); } else H.scale.set(1, 1, 1);
         const hm = Math.max(h, (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) + Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / 2); H.position.set(s.x, H.position.y > 0 && s.landT > .2 ? H.position.y + (hm - H.position.y) * Math.min(1, dt * 10) : hm, s.z); let dy = s.yaw - H.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); H.rotation.y += dy * Math.min(1, dt * 6);
