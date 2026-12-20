@@ -383,7 +383,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "4.1", "date": "21 Dec 2026 03:47", "notes": "Toon art style v4.1 \u00b7 cel-shaded lighting and ink outlines on every unit, base, tree and coast; painted olive meadows with faction-coloured territory borders; Classic look still available in Settings"};
+const BUILD = {"v": "4.2", "date": "21 Dec 2026 03:58", "notes": "Toon art style v4.2 \u00b7 bolder ink outlines, harder cel shading and sweeping warm searchlights on every tower and gun turret; painted meadows with faction territory borders; Classic look in Settings"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -416,7 +416,7 @@ const TOON = store.get('toon', true) !== false;
   const pars = C.lights_physical_pars_fragment, k1 = 'vec3 irradiance = dotNL * directLight.color;', k2 = 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );';
   if (!pars.includes(k1) || !pars.includes(k2)) { console.warn('toon: lighting chunk changed, keeping classic shading'); return; }
   C.lights_physical_pars_fragment = pars
-    .replace(k1, 'float tnl = smoothstep( .02, .07, dotNL ) * .58 + smoothstep( .36, .42, dotNL ) * .42;\n\tvec3 irradiance = tnl * directLight.color;')
+    .replace(k1, 'float tnl = smoothstep( .04, .08, dotNL ) * .45 + smoothstep( .4, .45, dotNL ) * .55;\n\tvec3 irradiance = tnl * directLight.color;')
     .replace(k2, '{ vec3 sp = BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ); float sl = dot( sp, vec3( .333 ) ); reflectedLight.directSpecular += directLight.color * tnl * sp * .18 + directLight.color * tnl * smoothstep( .55, .7, sl ) * .32 * ( 1. - material.roughness ); }');
   // Tone mapping and sRGB are baked into every built-in material, so frames look identical whether drawn to the
   // screen or to the outline pass's buffer (renderers run with NoToneMapping + linear output under TOON).
@@ -2042,7 +2042,7 @@ class Game {
     const keep = new Set(Object.values(MAT));
     this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && !keep.has(o.material)) [].concat(o.material).forEach(m => keep.has(m) || m.dispose()); });
     for (const b of this.bases || []) b.lbl.remove();
-    this.root = null;
+    this.root = null; this.slights = null; this.slGeo = null;
   }
   load(si, demo = false) {
     this.clear();
@@ -2587,7 +2587,23 @@ class Game {
     this.strikes = this.strikes.filter(s => !s.fired);
   }
   // ---- per-frame visuals ----
+  // toon searchlights: warm light fans sweep the ground in front of every defence tower and gun turret
+  updLights(time) {
+    if (!TOON) return; const L = this.slights || (this.slights = new Map());
+    if (!this.slGeo) { const n = 14, sp = .62, pos = [0, 0, 0], col = [1, 1, 1], idx = [];
+      for (let i = 0; i <= n; i++) { const a = -sp / 2 + sp * i / n; pos.push(Math.sin(a), 0, Math.cos(a)); col.push(0, 0, 0); if (i) idx.push(0, i, i + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); this.slGeo = g;
+      this.slMat = new THREE.MeshBasicMaterial({ color: 0xffc766, vertexColors: true, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 }); }
+    if (!this.slT || time - this.slT > .5) { this.slT = time;
+      for (const b of this.bases) { const want = b.type === 'tower' || !!(b.add && b.add.turPos);
+        if (want && !L.has(b)) { const m = new THREE.Mesh(this.slGeo, this.slMat); m.renderOrder = 2; this.root.add(m); L.set(b, m); }
+        if (!want && L.has(b)) { this.root.remove(L.get(b)); L.delete(b); } } }
+    for (const [b, m] of L) { const p = b.type === 'tower' ? b : b.add.turPos, hid = this.fogOn && b.owner !== 1 && b.vis === false; m.visible = !hid;
+      const out = Math.atan2(p.x - b.x, p.z - b.z), base = b.type === 'tower' ? (b.i * 1.7) : out, r = (UPG.gunRange || 1.6) * .9;
+      m.position.set(p.x, Math.max(b.y, 0) + .05, p.z); m.rotation.y = base + Math.sin(time * .45 + b.i * 1.3) * 1.1; m.scale.set(r, 1, r); }
+  }
   draw(dt, time) {
+    this.updLights(time);
     const K = this.kit, T = this.terrain; K.begin();
     for (const s of this.squads) {
       const hid = this.fogOn && s.owner !== 1 && !s.vis; if (s.hero) s.hero.visible = !hid; else if (hid) continue;
@@ -3181,10 +3197,10 @@ class View {
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = this.mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false; this.dyn = 0; this.fno = 0;
     const sc = this.scene = new THREE.Scene(); sc.background = new THREE.Color(0x1f7f98);
     this.cam = new THREE.PerspectiveCamera(36, 1, .5, 120);
-    sc.add(new THREE.HemisphereLight(0xd8ecff, 0x5f7246, 1.3));
+    sc.add(new THREE.HemisphereLight(0xd8ecff, 0x5f7246, TOON ? .95 : 1.3));
     // studio reflections for troops and heroes only (terrain and bases keep their look): painted metal now catches light
     try { const pm = new THREE.PMREMGenerator(this.renderer); UNIT_ENV.tex = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); } catch (e) { }
-    const sun = this.sun = new THREE.DirectionalLight(0xffe9c8, 2.6); sun.position.set(-6, 14, 7); sun.castShadow = true;
+    const sun = this.sun = new THREE.DirectionalLight(TOON ? 0xfff0d2 : 0xffe9c8, TOON ? 3 : 2.6); sun.position.set(-6, 14, 7); sun.castShadow = true;
     const S = sun.shadow; S.mapSize.set(this.mobile ? 1536 : 2048, this.mobile ? 1536 : 2048); S.camera.left = -14; S.camera.right = 14; S.camera.top = 14; S.camera.bottom = -14; S.camera.near = 1; S.camera.far = 40; S.bias = -.0006; S.normalBias = .02;
     sc.add(sun, sun.target);
     initMaterials();
@@ -3209,7 +3225,7 @@ class View {
           float f=max(max(lz(vUv+vec2(uPx.x,0.)),lz(vUv-vec2(uPx.x,0.))),max(lz(vUv+vec2(0.,uPx.y)),lz(vUv-vec2(0.,uPx.y))));
           float g=max(max(lz(vUv+uPx),lz(vUv-uPx)),max(lz(vUv+vec2(uPx.x,-uPx.y)),lz(vUv+vec2(-uPx.x,uPx.y))));
           float th=.022+z*.0065;float e=max(smoothstep(th,th*1.7,f-z),smoothstep(th*1.4,th*2.4,g-z)*.7);
-          c.rgb=mix(c.rgb,c.rgb*vec3(.1,.09,.12),e*uInk*.9);}
+          c.rgb=mix(c.rgb,vec3(.07,.06,.08),e*uInk);}
           gl_FragColor=vec4(c.rgb,1.);}` });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false;
     const sc = new THREE.Scene(); sc.add(q);
@@ -3247,7 +3263,7 @@ class View {
   portrait() { return innerHeight >= innerWidth * .9; }
   resize() {
     const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false);
-    if (this.post) { const pr = this.renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr), o = Math.max(1, pr * .8); this.post.rt.setSize(W, H); this.post.mat.uniforms.uPx.value.set(o / W, o / H); } this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    if (this.post) { const pr = this.renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr), o = Math.max(1.6, pr * 1.5); this.post.rt.setSize(W, H); this.post.mat.uniforms.uPx.value.set(o / W, o / H); } this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     const sc = h * this.renderer.getPixelRatio() / (2 * Math.tan(this.cam.fov * Math.PI / 360));
     this.fx.add.mat.uniforms.uScale.value = this.fx.smoke.mat.uniforms.uScale.value = sc;
     if (this.map) this.fitCamera(this.map);
