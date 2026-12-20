@@ -383,7 +383,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "4.2", "date": "21 Dec 2026 03:58", "notes": "Toon art style v4.2 \u00b7 bolder ink outlines, harder cel shading and sweeping warm searchlights on every tower and gun turret; painted meadows with faction territory borders; Classic look in Settings"};
+const BUILD = {"v": "4.3", "date": "21 Dec 2026 04:25", "notes": "Faction armies v4.3 \u00b7 every army fields its own troops: Crimson horned shield brutes, spiked twin-barrel Maulers and twin-rotor Hellfire gunships; Amber raiders, six-wheel rocket Dune Runners and Hornet tilt-rotors; Spectre exo-troopers, hovering Phantom lance tanks and Wraith delta drones"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1089,7 +1089,7 @@ function crates(g, x, z, n) { for (let i = 0; i < n; i++) box(.08, .07, .08, MAT
 const barrelL = (len, r) => [[0, 0], [r * 1.5, 0], [r * 1.5, .03], [r, .05], [r * .85, len - .05], [r * 1.35, len - .045], [r * 1.35, len], [r * .6, len], [0, len - .01]];
 // ---------- Blender-built assets (GLB) -> game objects ----------
 const ASSET = {};
-const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_pit', 'b_pool', 'b_mound', 'b_tower', 'h_5hf'];
+const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'u_inf_2', 'u_tank_2', 'u_air_2', 'u_inf_3', 'u_tank_3', 'u_air_3', 'u_inf_4', 'u_tank_4', 'u_air_4', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_pit', 'b_pool', 'b_mound', 'b_tower', 'h_5hf'];
 const baseName = n => (n || '').replace(/\.\d+$/, '').replace(/_\d+$/, m => m);
 const nm = o => (o.name || '').replace(/([A-Za-z])\d{3}$/, '$1');
 // Strict hosts (e.g. the iOS artifact viewer) block fetch() of data: URIs, which GLTFLoader uses for
@@ -1354,14 +1354,15 @@ function accDefs() {
 // ---------- Instanced troop kit built from the Blender unit models ----------
 class UnitKit {
   constructor(scene) {
-    const cap = { inf: 1500, tank: 280, air: 160, binf: 1500, btank: 280, bair: 160 };
+    const cap = { inf: 1500, tank: 280, air: 160, binf: 1500, btank: 280, bair: 160 }; for (const f of [2, 3, 4]) Object.assign(cap, { ['inf' + f]: 1500, ['tank' + f]: 280, ['air' + f]: 160 });
     const mats = { tint: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .15 }), fixed: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .2 }), glass: MAT.glass, visor: MAT.visor, glow: MAT.visor };
     mats.tintI = mats.tint.clone(); mats.fixedI = mats.fixed.clone();
     mats.bvc = { tint: enhanceMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, metalness: .2 }), { rim: .2, wear: .12, env: .3, scale: 55 }), tint2: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .2 }), glass: MAT.glass, visor: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, emissive: 0xff5fc0, emissiveIntensity: 1.6 }) };
     // soldiers: cloth/kevlar finish (no panel lines); vehicles: painted armour with panel seams
     enhanceMat(mats.tintI, { rim: .16, wear: .2, env: .18, scale: 55 }); enhanceMat(mats.fixedI, { rim: .15, wear: .2, env: .18, scale: 55 });
     this.U = {};
-    for (const [kind, an] of [['inf', 'u_inf'], ['tank', 'u_tank'], ['air', 'u_air'], ['binf', 'u_binf'], ['btank', 'u_btank'], ['bair', 'u_bair']]) {
+    for (const [kind, an] of [['inf', 'u_inf'], ['tank', 'u_tank'], ['air', 'u_air'], ['binf', 'u_binf'], ['btank', 'u_btank'], ['bair', 'u_bair'], ...[2, 3, 4].flatMap(f => [['inf' + f, 'u_inf_' + f], ['tank' + f, 'u_tank_' + f], ['air' + f, 'u_air_' + f]])]) {
+      if (!ASSET[an]) continue;
       const root = ASSET[an]; root.updateMatrixWorld(true); const parts = {};
       for (const c of root.children) {
         const pn = nm(c), inv = new THREE.Matrix4().copy(c.matrixWorld).invert(), groups = {};
@@ -1377,7 +1378,7 @@ class UnitKit {
         });
         const meshes = Object.entries(groups).map(([cls, list]) => {
           if (cls === 'tex') { const gm2 = mergeGeometries(list); gm2.computeBoundingBox(); const m = new THREE.InstancedMesh(gm2, bioUnitMat(list.src, kind, gm2.boundingBox), cap[kind]); m.castShadow = true; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return { m, cls }; }
-          const m = new THREE.InstancedMesh(mergeGeometries(list), kind[0] === 'b' && cls !== 'fixed' ? mats.bvc[cls] : (kind === 'inf' || kind === 'binf') && (cls === 'tint' || cls === 'tint2' || cls === 'fixed') ? mats[cls === 'fixed' ? 'fixedI' : 'tintI'] : cls === 'tint2' ? mats.tint : mats[cls], cap[kind]);
+          const m = new THREE.InstancedMesh(mergeGeometries(list), kind[0] === 'b' && cls !== 'fixed' ? mats.bvc[cls] : (kind.startsWith('inf') || kind === 'binf') && (cls === 'tint' || cls === 'tint2' || cls === 'fixed') ? mats[cls === 'fixed' ? 'fixedI' : 'tintI'] : cls === 'tint2' ? mats.tint : mats[cls], cap[kind]);
           m.castShadow = true; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return { m, cls };
         });
         parts[pn] = { off: c.position.clone(), q0: c.quaternion.clone(), meshes };
@@ -1400,7 +1401,7 @@ class UnitKit {
       const key = `${f}|${kind}|${pn}|${det ? 'det' : mcls}`; (grp[key] ||= []).push(g); }
     this.A = {}; for (const key in grp) { const [f, kind, pn, mcls] = key.split('|'); const m = new THREE.InstancedMesh(mergeGeometries(grp[key]), mcls === 'glow' ? (this.gmc[f] ||= gm(+f)) : mcls === 'tint' ? mats.tint : am[mcls], cap[kind]); m.userData.acc = 1;
       m.castShadow = mcls === 'det' && kind === 'tank' && pn === 'hull'; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); ((this.A[`${f}|${kind}|${pn}`]) ||= []).push({ m, cls: mcls === 'tint' ? 'tint' : 'fixed' }); }
-    this.fac = 1; this.fsv = [1, 1, 1];
+    this.fac = 1; this.fsv = [1, 1, 1]; this.one1 = [1, 1, 1];
     this.S = 1.4; this.M = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.v = new THREE.Vector3(); this.sv = new THREE.Vector3(1.4, 1.4, 1.4); this.one = new THREE.Vector3(1, 1, 1);
     this.col = new THREE.Color(); this.col2 = new THREE.Color(); this.colT = new THREE.Color(); this.white = new THREE.Color(1, 1, 1); this.qa = new THREE.Quaternion();
   }
@@ -1414,11 +1415,13 @@ class UnitKit {
     for (const A of [this.A[`0|${kind}|${name}`], this.A[`${this.fac}|${kind}|${name}`]]) if (A) for (const { m, cls } of A) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color2); }
   }
   showAll() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.visible = true; for (const k in this.A) for (const { m } of this.A[k]) m.visible = true; }
-  setFac(kind, fac) { this.fac = fac; this.fsv = FSCALE[kind][fac] || FSCALE[kind][1]; }
+  setFac(kind, fac) { this.fac = fac; this.fsv = FSCALE[kind] ? FSCALE[kind][fac] || FSCALE[kind][1] : this.one1; }
+  // each army fields its own design: Crimson brutes/maulers/twin-rotors, Amber raiders/buggies/tilt-rotors, Spectre exos/hover lances/drones
+  fk(kind, fac) { const k = kind + fac; return this.U[k] ? k : kind; }
   // Clash-style poses: 'run' (bouncy squash & stretch), 'charge' (sprint, arm thrown forward), 'cheer' (jumping, arms up)
   soldier(x, y, z, ry, ph, fac, rocket, pose = 'run', t = 0) {
     if (RACE[fac] === 5) return this.skitter(x, y, z, ry, ph, fac, pose, t);
-    this.setFac('inf', fac);
+    const K = this.fk('inf', fac); this.setFac(K, fac);
     this.col.setHex(FAC[fac].hex).multiplyScalar(.95); this.col2.setHex(FAC[fac].hex).offsetHSL(0, -.05, -.18);
     let sw = 0, jump = 0, sy = 1, lean = .1, aL, aR, zL = 0, zR = 0;
     if (pose === 'cheer') { const j = Math.abs(Math.sin(t * 7 + ph)); jump = j * .07; sy = 1 + (j - .45) * .16; lean = -.08;
@@ -1431,24 +1434,24 @@ class UnitKit {
     const S = this.S, H = .09 * S, h = H * sy, sl = Math.sin(lean), cl = Math.cos(lean), sr = Math.sin(ry), cr = Math.cos(ry);
     const ox = x - h * sl * sr, oy = y + jump + H - h * cl, oz = z - h * sl * cr;
     this.base(ox, oy, oz, ry, lean, 0, sy);
-    this.part('inf', 'body', null, 0, this.col, this.col2); this.part('inf', 'armL', 'x', aL, this.col, this.col2, zL); this.part('inf', 'armR', 'x', aR, this.col, this.col2, zR);
-    if (!rocket && pose !== 'cheer') this.part('inf', 'gun', 'x', aR, this.col, this.col2);   // cheering squads punch the air with both fists
+    this.part(K, 'body', null, 0, this.col, this.col2); this.part(K, 'armL', 'x', aL, this.col, this.col2, zL); this.part(K, 'armR', 'x', aR, this.col, this.col2, zR);
+    if (!rocket && pose !== 'cheer') this.part(K, 'gun', 'x', aR, this.col, this.col2);   // cheering squads punch the air with both fists
     else if (pose !== 'cheer') { // launcher rides the leaned shoulder but stays level
       const sh = .2 * S * sy, sx = ox + sh * sl * sr, sy2 = oy + sh * cl, sz = oz + sh * sl * cr;
-      this.base(sx, sy2 - .2 * S, sz, ry); this.part('inf', 'tube', null, 0, this.col, this.col2); }
-    this.base(x, y + jump, z, ry); this.part('inf', 'legL', 'x', sw, this.col, this.col2); this.part('inf', 'legR', 'x', -sw, this.col, this.col2);
+      this.base(sx, sy2 - .2 * S, sz, ry); this.part(K, 'tube', null, 0, this.col, this.col2); }
+    this.base(x, y + jump, z, ry); this.part(K, 'legL', 'x', sw, this.col, this.col2); this.part(K, 'legR', 'x', -sw, this.col, this.col2);
   }
   tankAt(x, y, z, ry, try_, fac, pitch = 0) {
     if (RACE[fac] === 5) return this.ravagerAt(x, y, z, ry, fac, pitch);
-    this.setFac('tank', fac); const hov = fac === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
+    const K = this.fk('tank', fac); this.setFac(K, fac); const hov = fac === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, .25).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.55);
-    this.base(x, y, z, ry, pitch + Math.sin(performance.now() * .009 + x * 7) * .03); if (!hov) this.part('tank', 'gear'); this.part('tank', 'hull', null, 0, this.col, this.col2); this.part('tank', 'turret', 'y', try_ - ry, this.col, this.col2);
+    this.base(x, y, z, ry, pitch + Math.sin(performance.now() * .009 + x * 7) * .03); if (!hov) this.part(K, 'gear'); this.part(K, 'hull', null, 0, this.col, this.col2); this.part(K, 'turret', 'y', try_ - ry, this.col, this.col2);
   }
   heliAt(x, y, z, ry, rot, tilt, fac) {
     if (RACE[fac] === 5) return this.wyrmAt(x, y, z, ry, tilt, fac);
-    this.setFac('air', fac);
+    const K = this.fk('air', fac); this.setFac(K, fac);
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, .15).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.6);
-    this.base(x, y, z, ry, tilt); this.part('air', 'body', null, 0, this.col, this.col2); this.part('air', 'rotor', 'y', rot); this.part('air', 'trot', 'x', rot * 2.3);
+    this.base(x, y, z, ry, tilt); this.part(K, 'body', null, 0, this.col, this.col2); this.part(K, 'rotor', 'y', rot); this.part(K, 'rotor2', 'y', -rot); this.part(K, 'trot', 'x', rot * 2.3);
   }
   // ---- the Brood: skittering swarmers, armoured ravagers, flapping wyrms ----
   bcol(fac, k2) { this.fac = 5; this.fsv = [1, 1, 1]; this.col.setHex(FAC[fac].hex); this.col2.setHex(FAC[fac].hex).multiplyScalar(k2); }
