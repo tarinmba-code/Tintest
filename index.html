@@ -383,7 +383,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.9", "date": "20 Dec 2026 21:03", "notes": "Gorvax rebuilt with Higgsfield: a textured, skinned kaiju model with walk, idle, roar and claw-swipe animation"};
+const BUILD = {"v": "4.0", "date": "20 Dec 2026 21:29", "notes": "Brood v4.0 \u00b7 Higgsfield-made Skitter, Ravager and Wyrm (textured, with scuttling legs and flapping wings) and a gory colony: Hive Mound, Spawning Pit and Flesh Pool with breathing flesh and pulsing ichor"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -921,6 +921,62 @@ function enhanceMat(m, o = {}) {
   };
   m.customProgramCacheKey = () => `enh${rim}${panel}${wear}${sc}`; m.needsUpdate = true; return m;
 }
+// ---------- Higgsfield Brood: textured creatures & colony, animated in the vertex shader (one clock for all) ----------
+const BIO_T = { value: 0 };
+const BIOM = new Map();
+// colony structures: slow breathing swell, glowing ichor (saturated magenta texels pulse)
+function bioBuildMat(src) {
+  let m = BIOM.get(src); if (m) return m;
+  m = src.clone(); m.roughness = .5; m.metalness = .05; m.envMapIntensity = .8; m.color.setScalar(1.3); m.side = THREE.FrontSide;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uBT = BIO_T;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uBT;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      { float br = sin(uBT * 1.7 + position.x * 3.1 + position.z * 2.3) * .5 + .5; transformed += normal * br * .012 * smoothstep(.02, .25, position.y); transformed.y *= 1. + sin(uBT * 1.3) * .018; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uBT;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 c = diffuseColor.rgb; float sat = max(c.r, c.b) - c.g; float ich = smoothstep(.16, .42, sat) * smoothstep(.12, .4, c.r + c.b);
+        totalEmissiveRadiance += vec3(1., .22, .78) * ich * (.55 + .45 * sin(uBT * 2.6 + vViewPosition.x * .8)) * 1.1; }`);
+  };
+  m.customProgramCacheKey = () => 'bioB'; m.needsUpdate = true; BIOM.set(src, m); return m;
+}
+// creatures: legs scuttle with distance travelled (phase from world position), wyrm wings flap on the clock
+const BIOU = { binf: { mode: 0, amp: .04, freq: 30 }, btank: { mode: 1, amp: .035, freq: 15 }, bair: { mode: 2, amp: .5, freq: 9 } };
+function bioUnitMat(src, kind, box) {
+  const P = BIOU[kind], m = src.clone(); m.roughness = .42; m.metalness = .1; m.envMapIntensity = 1; m.color.setScalar(1.75); m.emissive.setHex(0x2a0a24);
+  const h = box.max.y - box.min.y, w = (box.max.x - box.min.x) / 2;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uBT = BIO_T;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uBT;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+      #else
+      vec3 ip = vec3(0.);
+      #endif
+      float sd = sign(position.x + 1e-4), seed = fract(sin(dot(floor(ip.xz * 7.), vec2(12.9, 78.2))) * 437.5) * 6.28;
+      ${P.mode < 2 ? `
+      float ph = (ip.x + ip.z) * ${P.freq.toFixed(1)} + seed + uBT * .9;
+      float lw = smoothstep(${(h * .55).toFixed(3)}, ${(h * .06).toFixed(3)}, position.y) * smoothstep(${(w * .12).toFixed(3)}, ${(w * .55).toFixed(3)}, abs(position.x));
+      float g = ph + (sd > 0. ? 0. : 3.1416) + (position.z > 0. ? 3.1416 : 0.);
+      transformed.z += sin(g) * ${P.amp.toFixed(3)} * lw;
+      transformed.y += max(0., cos(g)) * ${(P.amp * .7).toFixed(3)} * lw;
+      transformed.x += sd * cos(g * 2.) * ${(P.amp * .25).toFixed(3)} * lw;
+      ${P.mode === 0 ? `transformed.z += sin(uBT * 9. + seed) * .012 * smoothstep(.05, .2, position.z);` : `transformed.y += sin(ph * 2.) * .006;`}` : `
+      float fl = sin(uBT * ${P.freq.toFixed(1)} + seed);
+      float span = max(0., abs(position.x) - ${(w * .16).toFixed(3)});
+      transformed.y += fl * span * ${P.amp.toFixed(2)} - span * span * .25;
+      float tl = smoothstep(.0, ${(-(box.min.z) * .9).toFixed(3)}, -position.z);
+      transformed.x += sin(uBT * 4.5 + seed - position.z * 9.) * .05 * tl;
+      transformed.y += sin(uBT * 3.2 + seed) * .006;`}
+      `);
+  };
+  m.customProgramCacheKey = () => 'bioU' + kind; m.needsUpdate = true; return m;
+}
+// Brood colony: each base type borrows one of the three Higgsfield structures (scale, spin) — the Thorn Spire keeps its turret rig
+const BROODB = { hq: ['b_mound', 1.06, 0], barracks: ['b_pit', 1, 0], factory: ['b_pit', 1.08, 1.9], airfield: ['b_mound', .9, 2.3], refinery: ['b_pool', 1.02, 0], tower: ['b_tower', 1, 0] };
+const broodAsset = t => { const d = BROODB[t]; if (!d || !ASSET[d[0]]) return null; if (d[0] === 'b_tower') return ASSET.b_tower;
+  const g = new THREE.Group(), c = ASSET[d[0]].clone(true); c.scale.setScalar(d[1]); c.rotation.y = d[2]; g.add(c); return g; };
 const BAKE = new Set();
 function initMaterials() {
   const S = (c, r = .85, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
@@ -1006,7 +1062,7 @@ function crates(g, x, z, n) { for (let i = 0; i < n; i++) box(.08, .07, .08, MAT
 const barrelL = (len, r) => [[0, 0], [r * 1.5, 0], [r * 1.5, .03], [r, .05], [r * .85, len - .05], [r * 1.35, len - .045], [r * 1.35, len], [r * .6, len], [0, len - .01]];
 // ---------- Blender-built assets (GLB) -> game objects ----------
 const ASSET = {};
-const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_hq', 'b_barracks', 'b_factory', 'b_airfield', 'b_tower', 'b_refinery', 'h_5hf'];
+const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_pit', 'b_pool', 'b_mound', 'b_tower', 'h_5hf'];
 const baseName = n => (n || '').replace(/\.\d+$/, '').replace(/_\d+$/, m => m);
 const nm = o => (o.name || '').replace(/([A-Za-z])\d{3}$/, '$1');
 // Strict hosts (e.g. the iOS artifact viewer) block fetch() of data: URIs, which GLTFLoader uses for
@@ -1109,7 +1165,7 @@ function remap(root, m) {
     const mats = [].concat(o.material).map(src => vc ? vcMat(pick(src)) : pick(src));
     o.material = mats.length === 1 ? mats[0] : mats;
   });
-  function pick(src) { return (() => {
+  function pick(src) { if (src.map) return bioBuildMat(src); return (() => {
       const k = (src.name || '').replace(/\.\d+$/, '');
       if (k === 'TRIM') return m.trim; if (k === 'TRIM2') return m.trim2; if (k === 'GLOW') return m.glow;
       if (k === 'GLASS') return MAT.glass; if (k === 'RED') return MAT.red; if (k === 'ORE') return MAT.ore; if (k === 'VISOR') return MAT.visor;
@@ -1124,7 +1180,7 @@ function buildBase(type, owner) {
   const emb = new THREE.MeshStandardMaterial({ map: EMBG[RACE[owner]], transparent: true, alphaTest: .1, roughness: .6, side: THREE.DoubleSide });
   const holoMat = new THREE.MeshBasicMaterial({ map: EMBG[RACE[owner]], transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false });
   const A = { spin: [], blink: [], flags: [], pump: null, head: null, muzzle: new THREE.Vector3(0, .4, 0), stacks: [], flare: null, ring: null, holoCone: null, keep: new Set() };
-  const org = RACE[owner] === 5 && ASSET['b_' + type]; const g = (org ? ASSET['b_' + type] : ASSET[type]).clone(true); remap(g, { trim, trim2, glow }); A.organic = !!org;
+  const org = RACE[owner] === 5 && broodAsset(type); const g = org ? (org === ASSET.b_tower ? org.clone(true) : org) : ASSET[type].clone(true); remap(g, { trim, trim2, glow }); A.organic = !!org;
   g.updateMatrixWorld(true); const wp = o => o.getWorldPosition(new THREE.Vector3());
   g.traverse(o => {
     const n = nm(o);
@@ -1284,7 +1340,8 @@ class UnitKit {
         const pn = nm(c), inv = new THREE.Matrix4().copy(c.matrixWorld).invert(), groups = {};
         c.traverse(o => {
           if (!o.isMesh) return; const mm = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
-          const k = (o.material.name || '').replace(/\.\d+$/, ''), cls = k === 'TRIM' ? 'tint' : k === 'TRIM2' ? 'tint2' : k === 'GLASS' ? 'glass' : k === 'VISOR' || k === 'GLOW' ? 'visor' : 'fixed';
+          const k = (o.material.name || '').replace(/\.\d+$/, ''); if (o.material.map) { const geo = clean(o.geometry); geo.applyMatrix4(mm); geo.deleteAttribute('color'); geo.computeBoundingBox(); (groups.tex ||= []).push(geo); groups.tex.src = o.material; return; }
+          const cls = k === 'TRIM' ? 'tint' : k === 'TRIM2' ? 'tint2' : k === 'GLASS' ? 'glass' : k === 'VISOR' || k === 'GLOW' ? 'visor' : 'fixed';
           const geo = clean(o.geometry); geo.applyMatrix4(mm);
           const vc0 = geo.attributes.color; if (cls === 'fixed') { const col = o.material.color, n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const s0 = vc0 ? vc0.getX(i) : 1, s1 = vc0 ? vc0.getY(i) : 1, s2 = vc0 ? vc0.getZ(i) : 1; a[i * 3] = col.r * s0; a[i * 3 + 1] = col.g * s1; a[i * 3 + 2] = col.b * s2; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
           else if (kind[0] !== 'b' && vc0) geo.deleteAttribute('color');
@@ -1292,6 +1349,7 @@ class UnitKit {
           (groups[cls] ||= []).push(geo);
         });
         const meshes = Object.entries(groups).map(([cls, list]) => {
+          if (cls === 'tex') { const gm2 = mergeGeometries(list); gm2.computeBoundingBox(); const m = new THREE.InstancedMesh(gm2, bioUnitMat(list.src, kind, gm2.boundingBox), cap[kind]); m.castShadow = true; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return { m, cls }; }
           const m = new THREE.InstancedMesh(mergeGeometries(list), kind[0] === 'b' && cls !== 'fixed' ? mats.bvc[cls] : (kind === 'inf' || kind === 'binf') && (cls === 'tint' || cls === 'tint2' || cls === 'fixed') ? mats[cls === 'fixed' ? 'fixedI' : 'tintI'] : cls === 'tint2' ? mats.tint : mats[cls], cap[kind]);
           m.castShadow = true; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return { m, cls };
         });
@@ -1317,7 +1375,7 @@ class UnitKit {
       m.castShadow = mcls === 'det' && kind === 'tank' && pn === 'hull'; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); ((this.A[`${f}|${kind}|${pn}`]) ||= []).push({ m, cls: mcls === 'tint' ? 'tint' : 'fixed' }); }
     this.fac = 1; this.fsv = [1, 1, 1];
     this.S = 1.4; this.M = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.v = new THREE.Vector3(); this.sv = new THREE.Vector3(1.4, 1.4, 1.4); this.one = new THREE.Vector3(1, 1, 1);
-    this.col = new THREE.Color(); this.col2 = new THREE.Color(); this.qa = new THREE.Quaternion();
+    this.col = new THREE.Color(); this.col2 = new THREE.Color(); this.colT = new THREE.Color(); this.white = new THREE.Color(1, 1, 1); this.qa = new THREE.Quaternion();
   }
   begin() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.count = 0; for (const k in this.A) for (const { m } of this.A[k]) m.count = 0; }
   base(x, y, z, ry, rx = 0, rz = 0, sy = 1) { const k = 1 / Math.sqrt(sy), f = this.fsv; this.sv.set(1.4 * k * f[0], 1.4 * sy * f[1], 1.4 * k * f[2]); this.e.set(rx, ry, rz, 'YXZ'); this.q.setFromEuler(this.e); this.v.set(x, y, z); this.M.compose(this.v, this.q, this.sv); return this.M; }
@@ -1325,7 +1383,7 @@ class UnitKit {
     const P = this.U[kind][name]; if (!P) return;
     this.qa.copy(P.q0); if (zang) this.qa.multiply(_qa.setFromAxisAngle(_ax.z, zang)); if (axis) this.qa.multiply(_qa.setFromAxisAngle(_ax[axis], ang));
     this.L.compose(P.off, this.qa, this.one); this.R.multiplyMatrices(this.M, this.L);
-    for (const { m, cls } of P.meshes) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color); else if (cls === 'tint2') m.setColorAt(i, color2); }
+    for (const { m, cls } of P.meshes) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color); else if (cls === 'tint2') m.setColorAt(i, color2); else if (cls === 'tex') m.setColorAt(i, this.colT.copy(color).lerp(this.white, .78)); }
     for (const A of [this.A[`0|${kind}|${name}`], this.A[`${this.fac}|${kind}|${name}`]]) if (A) for (const { m, cls } of A) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color2); }
   }
   showAll() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.visible = true; for (const k in this.A) for (const { m } of this.A[k]) m.visible = true; }
@@ -2213,7 +2271,7 @@ class Game {
     for (const b of this.bases) { b.dmg = Math.max(0, (b.dmg || 0) - dt * .05); b.numT = (b.numT || 0) - dt; if (b.dmgAcc >= 1 && b.numT <= 0) { if (!this.demo) this.emit('num', b, Math.round(b.dmgAcc), b.owner === 1); b.dmgAcc = 0; b.numT = .35; } }
     for (const p of this.party) p.t += dt; this.party = this.party.filter(p => p.t < p.dur);
     this.checkT -= dt; if (this.checkT <= 0) { this.checkT = .5; this.checkEnd(); }
-    T.update(dt, this.time);
+    T.update(dt, this.time); BIO_T.value = this.time;
   }
   arrive(s) {
     const b = s.to; s.done = true;
@@ -2227,7 +2285,7 @@ class Game {
     s.n = 0;
   }
   capture(b, owner) {
-    const prev = b.owner; b.owner = owner; if ((RACE[prev] === 5) !== (RACE[owner] === 5) && (ASSET['b_' + b.type] || b.M.A.organic)) this.reskin(b); b.queue.length = 0; b.stun = 0; this.paint(b); this.terrain.setOwner(b.i, owner);
+    const prev = b.owner; b.owner = owner; if ((RACE[prev] === 5) !== (RACE[owner] === 5) && (broodAsset(b.type) || b.M.A.organic)) this.reskin(b); b.queue.length = 0; b.stun = 0; this.paint(b); this.terrain.setOwner(b.i, owner);
     b.gun = 0; b.flak = false; b.shield = false; b.art = b.bar = b.dome = false; b.walls = 0; b.tesla = b.sniper = b.mines = b.pump = b.hosp = b.radar = false; b.mineN = 0; this.addons(b); b.slot = {}; if (b.add.tur) this.paintParts(b.add.tur, owner);
     if (!this.demo && owner > 0) { const bounty = Math.round(b.def.value * ECON.bounty * (prev > 0 ? ECON.steal : 1) * (1 + .3 * (b.lv - 1)) * (owner === 1 ? 1 + this.pe('plunder') : 1)); this.cash[owner] += bounty; if (owner === 1) this.emit('cash', b, bounty); }
     this.fx.ring(b.x, b.y + .15, b.z, FAC[owner].hex, .3, 1.8, .8); this.fx.ring(b.x, b.y + .15, b.z, 0xffffff, .2, 1.1, .5, .6);
