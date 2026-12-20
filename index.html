@@ -383,7 +383,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "4.0", "date": "20 Dec 2026 21:29", "notes": "Brood v4.0 \u00b7 Higgsfield-made Skitter, Ravager and Wyrm (textured, with scuttling legs and flapping wings) and a gory colony: Hive Mound, Spawning Pit and Flesh Pool with breathing flesh and pulsing ichor"};
+const BUILD = {"v": "4.1", "date": "21 Dec 2026 03:47", "notes": "Toon art style v4.1 \u00b7 cel-shaded lighting and ink outlines on every unit, base, tree and coast; painted olive meadows with faction-coloured territory borders; Classic look still available in Settings"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -406,6 +406,33 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('ironDominion.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('ironDominion.' + k, JSON.stringify(v)); } catch (e) { } }
 };
+
+// ---------- Toon art style: one switch turns every lit material in the game into cel shading ----------
+// Patched into three's shared lighting code before anything compiles, so units, bases, props and terrain all
+// get the same banded light, a softer toy-paint finish instead of chrome, and a crisp painted highlight.
+const TOON = store.get('toon', true) !== false;
+(function applyToon() {
+  if (!TOON) return; const C = THREE.ShaderChunk;
+  const pars = C.lights_physical_pars_fragment, k1 = 'vec3 irradiance = dotNL * directLight.color;', k2 = 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );';
+  if (!pars.includes(k1) || !pars.includes(k2)) { console.warn('toon: lighting chunk changed, keeping classic shading'); return; }
+  C.lights_physical_pars_fragment = pars
+    .replace(k1, 'float tnl = smoothstep( .02, .07, dotNL ) * .58 + smoothstep( .36, .42, dotNL ) * .42;\n\tvec3 irradiance = tnl * directLight.color;')
+    .replace(k2, '{ vec3 sp = BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ); float sl = dot( sp, vec3( .333 ) ); reflectedLight.directSpecular += directLight.color * tnl * sp * .18 + directLight.color * tnl * smoothstep( .55, .7, sl ) * .32 * ( 1. - material.roughness ); }');
+  // Tone mapping and sRGB are baked into every built-in material, so frames look identical whether drawn to the
+  // screen or to the outline pass's buffer (renderers run with NoToneMapping + linear output under TOON).
+  const t = C.tonemapping_pars_fragment, a = t.indexOf('vec3 RRTAndODTFit'), b = t.indexOf('vec3 ACESFilmicToneMapping');
+  C.common += '\n' + t.slice(a, b).replace('RRTAndODTFit', 'toonRRT') + `
+vec3 toonTone( vec3 c ) {
+	float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = max( mix( vec3( l ), c, 1.14 ), 0. );
+	const mat3 I = mat3( vec3( 0.59719, 0.07600, 0.02840 ), vec3( 0.35458, 0.90834, 0.13383 ), vec3( 0.04823, 0.01566, 0.83777 ) );
+	const mat3 O = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );
+	c *= 1.08 / .6; c = O * toonRRT( I * c ); return clamp( c, 0., 1. );
+}`;
+  C.tonemapping_fragment = 'gl_FragColor.rgb = toonTone( gl_FragColor.rgb );';
+  C.colorspace_fragment = 'gl_FragColor = sRGBTransferOETF( gl_FragColor );';
+  C.metalnessmap_fragment += '\nmetalnessFactor *= .4;';
+  C.roughnessmap_fragment += '\nroughnessFactor = max( roughnessFactor, .5 );';
+})();
 
 // ---------- Factions (original, C&C-inspired) ----------
 const FAC = [
@@ -1745,7 +1772,11 @@ class Terrain {
     this.water = new THREE.Mesh(new THREE.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), this.wmat); scene.add(this.water);
     this.anim = B.map(() => ({ t: 99 })); this.dirty = true;
     this.owners = B.map(b => b.owner); this.prev = B.map(b => b.owner);
-    this.landCols = FAC.map(f => new THREE.Color(f.land));
+    // toon: land is painted grass, with each faction's colour washed over the territory it holds
+    const grass = new THREE.Color(0x9cb45a);
+    this.landCols = FAC.map((f, i) => TOON ? grass.clone().lerp(new THREE.Color(f.land), i ? .66 : 0) : new THREE.Color(f.land));
+    this.edgeCols = FAC.map((f, i) => new THREE.Color(i ? f.hex : 0x5f8f3a).multiplyScalar(.62));
+    this.plaza = new THREE.Color(0xe2c891);
     Object.assign(this, { sand: new THREE.Color(0xeadca6), dirt: new THREE.Color(0xb89b6a), rockC: new THREE.Color(0x8d8476), snowC: new THREE.Color(0xf4f7fb), seabed: new THREE.Color(0x7fd0c2) });
     this.dirty = true; this.props = []; this.decor(scene); this.bridges(scene);
   }
@@ -1779,7 +1810,8 @@ class Terrain {
         tmp.copy(LC[this.prev[k]]).lerp(LC[O[k]], rev);
         let s = this.var[i] * (1 + clamp((h - .25) * .4, 0, .1));
         const k2 = this.n2[i];
-        if (O[k] !== O[k2]) { const g = this.gap[i]; tmp2.copy(LC[O[k2]]).lerp(tmp, .5 + .5 * smoothstep(0, .14, g)); tmp.copy(tmp2); s *= 1 - .4 * (1 - smoothstep(.0, .07, g)); }
+        if (O[k] !== O[k2]) { const g = this.gap[i]; tmp2.copy(LC[O[k2]]).lerp(tmp, .5 + .5 * smoothstep(0, .14, g)); tmp.copy(tmp2); if (TOON) tmp.lerp(this.edgeCols[O[k]], .8 * smoothstep(.05, .03, g)); else s *= 1 - .4 * (1 - smoothstep(.0, .07, g)); }
+        if (TOON) tmp.lerp(this.plaza, smoothstep(.62, .5, this.d1[i]) * .85);
         const f = this.farm[i]; if (f) s *= 1 + f * .07 * Math.abs(f);
         tmp.multiplyScalar(s);
         if (this.rock[i]) tmp.lerp(this.rockC, this.rock[i] * .75);
@@ -1844,7 +1876,7 @@ class Terrain {
     const mkI = (geo, mat, list, f = tf, color) => { if (!list.length) return null; const m = new THREE.InstancedMesh(geo, mat, list.length); m.castShadow = true; m.receiveShadow = true; list.forEach((t, i) => { f(t); m.setMatrixAt(i, m4); if (color) m.setColorAt(i, color(t, i)); }); scene.add(m); return m; };
     // forests (two-tier pines), rocks, palms
     mkI(new THREE.CylinderGeometry(.018, .026, .1, 5).translate(0, .05, 0), MAT.trunk, L.pine);
-    const pc = new THREE.Color(); const pineCol = t => pc.setHSL(.31 + (t[0] * 7 % 1) * .05, .45, .26 + (t[2] * 3 % 1) * .07);
+    const pc = new THREE.Color(); const pineCol = t => TOON ? pc.setHSL(.3 + (t[0] * 7 % 1) * .05, .52, .3 + (t[2] * 3 % 1) * .07) : pc.setHSL(.31 + (t[0] * 7 % 1) * .05, .45, .26 + (t[2] * 3 % 1) * .07);
     mkI(new THREE.ConeGeometry(.12, .2, 7).translate(0, .17, 0), MAT.pineI, L.pine, tf, pineCol);
     mkI(new THREE.ConeGeometry(.085, .17, 7).translate(0, .29, 0), MAT.pineI, L.pine, tf, t => pineCol(t).offsetHSL(0, 0, .05));
     const r1 = mkI(new THREE.DodecahedronGeometry(.09, 0).scale(1, .7, 1).translate(0, .03, 0), MAT.rock, L.rock); if (r1) r1.castShadow = false;
@@ -3142,9 +3174,10 @@ class View {
   constructor() {
     const cv = $('#cv');
     this.mobile = matchMedia('(pointer:coarse)').matches;
-    this.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !TOON, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.mobile ? 2 : 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
+    if (TOON) { this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; this.post = this.mkPost(); }
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = this.mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false; this.dyn = 0; this.fno = 0;
     const sc = this.scene = new THREE.Scene(); sc.background = new THREE.Color(0x1f7f98);
     this.cam = new THREE.PerspectiveCamera(36, 1, .5, 120);
@@ -3162,6 +3195,26 @@ class View {
     addEventListener('resize', () => this.resize()); this.setQuality(this.gfx);
     this.input();
   }
+  // Ink outline pass: the scene is drawn into a multisampled buffer with depth, then copied to the screen with a dark
+  // line wherever an object stands in front of something farther away (units, buildings, trees, cliffs and coasts).
+  mkPost() {
+    const rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }); rt.depthTexture = new THREE.DepthTexture(4, 4); rt.depthTexture.type = THREE.UnsignedIntType;
+    const mat = new THREE.ShaderMaterial({ toneMapped: false, depthTest: false, depthWrite: false,
+      uniforms: { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, uPx: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2(.5, 120) }, uInk: { value: 1 } },
+      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `#include <packing>
+        uniform sampler2D tC,tD;uniform vec2 uPx,uNF;uniform float uInk;varying vec2 vUv;
+        float lz(vec2 u){return -perspectiveDepthToViewZ(texture2D(tD,u).x,uNF.x,uNF.y);}
+        void main(){vec4 c=texture2D(tC,vUv);if(uInk>0.){float z=lz(vUv);
+          float f=max(max(lz(vUv+vec2(uPx.x,0.)),lz(vUv-vec2(uPx.x,0.))),max(lz(vUv+vec2(0.,uPx.y)),lz(vUv-vec2(0.,uPx.y))));
+          float g=max(max(lz(vUv+uPx),lz(vUv-uPx)),max(lz(vUv+vec2(uPx.x,-uPx.y)),lz(vUv+vec2(-uPx.x,uPx.y))));
+          float th=.022+z*.0065;float e=max(smoothstep(th,th*1.7,f-z),smoothstep(th*1.4,th*2.4,g-z)*.7);
+          c.rgb=mix(c.rgb,c.rgb*vec3(.1,.09,.12),e*uInk*.9);}
+          gl_FragColor=vec4(c.rgb,1.);}` });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false;
+    const sc = new THREE.Scene(); sc.add(q);
+    return { rt, mat, sc, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), on: true };
+  }
   setQuality(q) { this.gfx = q; store.set('gfx', q); this.applyQ(true); }
   // Effective quality = the player's setting, lowered further by the frame-rate governor (dyn 0-3).
   applyQ(force) {
@@ -3169,13 +3222,16 @@ class View {
     const shadows = d < 3, ink = d < 3, ts = d < 2;
     const pr = Math.min(devicePixelRatio || 1, [2, 1.5, 1.25, 1][d]);
     if (this.sun.castShadow !== shadows) { this.sun.castShadow = shadows; this.renderer.shadowMap.needsUpdate = true; }
-    MAT.ink.visible = ink; document.querySelectorAll('.ts').forEach(e => e.style.display = ts ? '' : 'none');
+    MAT.ink.visible = ink; if (this.post) this.post.on = ink; document.querySelectorAll('.ts').forEach(e => e.style.display = ts ? '' : 'none');
     if (force || this.renderer.getPixelRatio() !== pr) { this.renderer.setPixelRatio(pr); this.resize(); }
   }
   // Shadows move slowly: redraw the shadow map every 2nd frame (every 4th under load).
   render() {
     this.fno++; if (this.sun.castShadow && this.fno % (this.dyn >= 2 ? 4 : 2) === 0) this.renderer.shadowMap.needsUpdate = true;
-    this.renderer.render(this.scene, this.cam);
+    const P = this.post;
+    if (!P || !P.on) { this.renderer.render(this.scene, this.cam); return; }
+    const R = this.renderer; R.setRenderTarget(P.rt); R.render(this.scene, this.cam); R.setRenderTarget(null);
+    P.mat.uniforms.uNF.value.set(this.cam.near, this.cam.far); R.render(P.sc, P.cam);
   }
   // Frame-rate governor: step quality down when frames are being dropped, back up when there is headroom.
   govern(ms, active) {
@@ -3190,7 +3246,8 @@ class View {
   }
   portrait() { return innerHeight >= innerWidth * .9; }
   resize() {
-    const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false);
+    if (this.post) { const pr = this.renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr), o = Math.max(1, pr * .8); this.post.rt.setSize(W, H); this.post.mat.uniforms.uPx.value.set(o / W, o / H); } this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     const sc = h * this.renderer.getPixelRatio() / (2 * Math.tan(this.cam.fov * Math.PI / 360));
     this.fx.add.mat.uniforms.uScale.value = this.fx.smoke.mat.uniforms.uScale.value = sc;
     if (this.map) this.fitCamera(this.map);
@@ -3591,6 +3648,7 @@ class UI {
       <label>Music<input type="range" id="sM" min="0" max="1" step=".05" value="${v.music}"><span id="vM">${Math.round(v.music * 100)}</span></label>
       <label>Effects<input type="range" id="sF" min="0" max="1" step=".05" value="${v.sfx}"><span id="vF">${Math.round(v.sfx * 100)}</span></label>
       <label>Graphics<button class="tgl ${this.V.gfx === 'high' ? 'on' : ''}" id="sG">${this.V.gfx === 'high' ? 'High' : 'Performance'}</button><span></span></label>
+      <label>Art style<button class="tgl ${TOON ? 'on' : ''}" id="sT">${TOON ? 'Toon' : 'Classic'}</button><span></span></label>
       <label>Radio voice<button class="tgl ${AUD.voice ? 'on' : ''}" id="sV">${AUD.voice ? 'On' : 'Off'}</button><span></span></label>
       <label>Fog of war<button class="tgl ${store.get('fog', true) !== false ? 'on' : ''}" id="sF">${store.get('fog', true) !== false ? 'On' : 'Off'}</button><span style="font:600 11px 'Chakra Petch';color:#6b685c">Enemy garrisons and troops hidden until scouted (Op 3+)</span></label>
       <label>Difficulty<button class="tgl on" id="sD">${diffNow().name}</button><span id="sDd" style="font:600 11px 'Chakra Petch';color:#6b685c">${diffNow().desc}</span></label>
@@ -3598,6 +3656,7 @@ class UI {
       <div class="row"><button class="btn go" id="sOk">Done</button></div>`);
     $('#sM').oninput = e => { AUD.init(); AUD.setVol('music', +e.target.value); $('#vM').textContent = Math.round(e.target.value * 100); };
     $('#sF').oninput = e => { AUD.init(); AUD.setVol('sfx', +e.target.value); $('#vF').textContent = Math.round(e.target.value * 100); AUD.sfxPlay('cannon'); };
+    $('#sT').onclick = () => { store.set('toon', !TOON); location.reload(); };
     $('#sG').onclick = e => { const q = this.V.gfx === 'high' ? 'perf' : 'high'; this.V.setQuality(q); e.target.classList.toggle('on', q === 'high'); e.target.textContent = q === 'high' ? 'High' : 'Performance'; };
     $('#sV').onclick = e => { AUD.voice = !AUD.voice; AUD.save(); e.target.classList.toggle('on', AUD.voice); e.target.textContent = AUD.voice ? 'On' : 'Off'; if (AUD.voice) AUD.say('Radio check', 'rc'); };
     $('#sF').onclick = e => { const on = store.get('fog', true) === false; store.set('fog', on); e.target.textContent = on ? 'On' : 'Off'; e.target.classList.toggle('on', on); AUD.sfxPlay('click'); };
@@ -3805,7 +3864,7 @@ class WarMap {
   constructor(host, ui) {
     this.ui = ui; this.W = cqWorld(); const W = this.W; this.host = host;
     const R = this.renderer = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
-    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; if (TOON) { R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.LinearSRGBColorSpace; } R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(R.domElement); R.domElement.className = 'cqgl';
     const sc = this.scene = new THREE.Scene(); sc.background = new THREE.Color(0x8fb8cf); sc.fog = new THREE.Fog(0x8fb8cf, 16, 34);
     sc.add(new THREE.HemisphereLight(0xdfefff, 0x4b5a3e, 1.15)); const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.position.set(-6, 10, 5); sun.castShadow = true;
