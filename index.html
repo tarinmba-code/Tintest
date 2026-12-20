@@ -383,11 +383,12 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.8", "date": "20 Dec 2026 20:42", "notes": "The Brood rebuilt in detail: sculpted organic Skitter, Ravager, Wyrm and Gorvax with layered chitin, teeth and baked shading; Brood bases now grow their own colony structures (Hive Heart, Brood Cradle, Ravager Den, Wyrm Roost, Thorn Spire, Ichor Gland)"};
+const BUILD = {"v": "3.9", "date": "20 Dec 2026 21:03", "notes": "Gorvax rebuilt with Higgsfield: a textured, skinned kaiju model with walk, idle, roar and claw-swipe animation"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -1005,7 +1006,7 @@ function crates(g, x, z, n) { for (let i = 0; i < n; i++) box(.08, .07, .08, MAT
 const barrelL = (len, r) => [[0, 0], [r * 1.5, 0], [r * 1.5, .03], [r, .05], [r * .85, len - .05], [r * 1.35, len - .045], [r * 1.35, len], [r * .6, len], [0, len - .01]];
 // ---------- Blender-built assets (GLB) -> game objects ----------
 const ASSET = {};
-const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_hq', 'b_barracks', 'b_factory', 'b_airfield', 'b_tower', 'b_refinery'];
+const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_hq', 'b_barracks', 'b_factory', 'b_airfield', 'b_tower', 'b_refinery', 'h_5hf'];
 const baseName = n => (n || '').replace(/\.\d+$/, '').replace(/_\d+$/, m => m);
 const nm = o => (o.name || '').replace(/([A-Za-z])\d{3}$/, '$1');
 // Strict hosts (e.g. the iOS artifact viewer) block fetch() of data: URIs, which GLTFLoader uses for
@@ -1198,6 +1199,13 @@ function buildHero(fac, kind) {
   const r2 = new THREE.Mesh(mergeGeometries(tick), auraM); r2.rotation.x = -Math.PI / 2; aura.add(r2);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(R * .95, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22, depthWrite: false })); disc.rotation.x = -Math.PI / 2; aura.add(disc);
   g.add(aura); P.aura = r2; P.auraM = auraM;
+  if (fac === 5 && !titanK && ASSET.h_5hf) {   // Higgsfield-generated, skinned & textured Gorvax replaces the procedural stand-in
+    for (const c of g.children) if (c !== aura) c.visible = false;
+    const hf = skClone(ASSET.h_5hf), k = 1.55 / 2.7, root = new THREE.Group(); root.scale.setScalar(k); root.position.y = 1 * k; root.add(hf); g.add(root);
+    const bones = {}; hf.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { const m = o.material = o.material.clone(); m.envMapIntensity = .9; if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; } } } });
+    const rest = {}; for (const n in bones) rest[n] = bones[n].quaternion.clone();
+    P.hf = { root, bones, rest, y0: root.position.y }; P.legs = [];
+  }
   const mast = new THREE.Group(); mast.visible = fac !== 5; { const wp = P.bannerAt.clone(); P.banHost.worldToLocal(wp); mast.position.copy(wp); } P.banHost.add(mast);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(.008, .01, sz.y * .55, 6), enhanceMat(new THREE.MeshStandardMaterial({ color: 0xc4cad0, metalness: .9, roughness: .3 }), { rim: .4, wear: .1, env: 1 })); pole.position.y = sz.y * .27; mast.add(pole);
   const fg = new THREE.PlaneGeometry(sz.y * .32, sz.y * .2, 8, 3); fg.translate(sz.y * .16, 0, 0);
@@ -3002,6 +3010,7 @@ Object.assign(Game.prototype, {
   },
   // biped walk for the kaiju and the Titan: planted footfalls, tail sway, jaw, turret tracking
   walker(s, H, P, h, dt, time) {
+    if (P.hf) return this.kaijuHF(s, P, h, dt, time);
     const mv = !(s.park || s.siege), K = P.kind === 5; if (s.roarT > 0) s.roarT -= dt;
     if (mv) s.wph = (s.wph || 0) + dt * (K ? 3.4 : 2.7); const ph = s.wph || 0;
     for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', mv ? Math.sin(o) * (K ? .4 : .34) : 0); localRot(kn, 'x', mv ? -Math.max(0, Math.sin(o + 1)) * .5 : 0); }
@@ -3011,6 +3020,24 @@ Object.assign(Game.prototype, {
     if (K) { if (P.tail) localRot(P.tail, 'z', Math.sin(time * 1.7 + s.id) * .28); if (P.head) localRot(P.head, 'y', Math.sin(time * .9 + s.id) * .22);
       if (P.jaw) { const want = s.roarT > 0 ? .55 : s.fireT > .35 ? .25 : .06; s.jawA = (s.jawA || 0) + (want - (s.jawA || 0)) * Math.min(1, dt * 10); localRot(P.jaw, 'x', s.jawA); } }
     else if (P.turret) { const w = (s.aimY ?? H.rotation.y) - H.rotation.y, d = Math.atan2(Math.sin(w), Math.cos(w)); s.tyw = (s.tyw || 0) + (d - (s.tyw || 0)) * Math.min(1, dt * 4); localRot(P.turret, 'y', s.tyw); }
+  },
+  // skinned Gorvax: procedural walk / idle / roar / claw-swipe on the generated skeleton
+  kaijuHF(s, P, h, dt, time) {
+    const B = P.hf.bones, R = P.hf.rest, mv = !(s.park || s.siege); if (s.roarT > 0) s.roarT -= dt;
+    if (mv) s.wph = (s.wph || 0) + dt * 3.2; const ph = s.wph || 0, sn = Math.sin(ph), cs = Math.cos(ph);
+    const q = new THREE.Quaternion(), e = new THREE.Euler();
+    const set = (n, x, y = 0, z = 0) => { const b = B[n]; if (!b) return; e.set(x, y, z); b.quaternion.copy(R[n]).multiply(q.setFromEuler(e)); };
+    const roar = s.roarT > 0 ? Math.min(1, s.roarT * 2) : 0, sw = s.fireT > .3 ? (s.fireT - .3) * 2.2 : 0;   // claw swipe right after a shot
+    const W = mv ? 1 : 0, br = Math.sin(time * 1.6 + s.id) * .04;
+    set('LeftUpLeg', sn * .5 * W); set('RightUpLeg', -sn * .5 * W);
+    set('LeftLeg', Math.max(0, -sn) * .7 * W); set('RightLeg', Math.max(0, sn) * .7 * W);
+    set('LeftFoot', -sn * .25 * W); set('RightFoot', sn * .25 * W);
+    set('Spine', br * .5 - roar * .12, sn * .1 * W); set('Spine01', br - roar * .15); set('Spine02', -roar * .2, -sw * .25);
+    set('neck', -roar * .25, Math.sin(time * .9 + s.id) * .18 * (1 - roar)); set('Head', -roar * .55 + Math.sin(time * 2.1 + s.id) * .05);
+    set('LeftArm', -sn * .35 * W - roar * .5, 0, roar * .4); set('RightArm', sn * .35 * W - roar * .5 - sw * 1.1, 0, -roar * .4);
+    set('LeftForeArm', -.15 - roar * .3); set('RightForeArm', -.15 - roar * .3 - sw * .6);
+    P.hf.root.position.y = P.hf.y0 + (mv ? Math.abs(cs) * .035 : br * .2);
+    const step = Math.floor(ph / Math.PI); if (mv && step !== s.wstep) { s.wstep = step; const sd = step % 2 ? 1 : -1, fx = s.x + Math.cos(s.yaw) * sd * .22, fz = s.z - Math.sin(s.yaw) * sd * .22; this.fx.ring(fx, h + .03, fz, 0xc9a26b, .05, .75, .45, .6); this.fx.dust(fx, h, fz); }
   },
   // enemy Brood kaiju (Devour, Spawn Brood) and the Coalition as an enemy warlord (precision strikes)
   heroAI2(s, dt, S, rf) {
