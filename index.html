@@ -234,7 +234,10 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .cql.cap b::after{content:" ★";color:#ffd23f}
 .cqui{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
 .cqui>*{pointer-events:auto}
-#scrConq .bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}#scrConq .bar h2{flex:1;margin:0;color:#fff;text-shadow:0 3px 0 #000,0 0 12px #0008}
+#scrConq .bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}#scrConq .bar h2.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#scrConq .chs{display:flex;gap:4px;flex:1}#scrConq .ch{font:700 12px 'Chakra Petch',sans-serif;padding:5px 9px;border:2.5px solid #1d2219;border-radius:10px;background:#efe9d8;color:#1d2219;box-shadow:0 3px 0 #1d2219}#scrConq .ch.on{background:#ffd23f}#scrConq .ch.lock{background:#9a9483;color:#3a3a32}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side-pick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border:3px solid #1d2219;border-radius:14px;background:linear-gradient(180deg,var(--c),#1d2219 160%);box-shadow:0 4px 0 #1d2219;color:#fff;text-align:center;cursor:pointer}
+.side-pick .por{width:84px;height:84px}.side-pick b{font:400 16px 'Black Ops One',sans-serif}.side-pick span{font:600 12px/1.3 'Chakra Petch',sans-serif}.side-pick:active{transform:translateY(2px)}
+#scrConq .bar h2{flex:1;margin:0;color:#fff;text-shadow:0 3px 0 #000,0 0 12px #0008}
 #scrConq .ico{background:#ffd23f;color:#1d2219;border-color:#ffd23f}
 #scrConq .btn.sm{padding:6px 10px;font-size:12px;min-height:0}
 .cqbot{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}.cqbot>*{pointer-events:auto}
@@ -380,7 +383,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "3.6", "date": "19 Dec 2026 18:48", "notes": "Smoother enemy hero arrivals: heroes are recycled and pre-loaded (no mid-battle rebuild hitch), compact banner, alarm/voice only on first sighting, no camera shake for enemy landings"};
+const BUILD = {"v": "3.7", "date": "20 Dec 2026 19:09", "notes": "Chapter II \u00b7 The Rift (unlocks after conquering Chapter I) with a new continent; play as Vanguard or as the Brood swarm (skitters, ravagers, wyrms, Gorvax kaiju hero); Chapter I reward: Titan Foundry builds a commandable Titan walker"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -417,7 +420,14 @@ const FAC = [
   { key: 'spectre', name: 'Spectre Collective', hex: 0x8b5cf6, land: 0xa486f6, css: '#7b47e8', cmd: 'The Overseer',
     blurb: 'Something not of this world. Crystal spires, impossible tech and patient, cold logic.',
     quote: 'We have observed your species. Your resistance is a rounding error.' },
+  { key: 'brood', name: 'The Brood', hex: 0xe0359c, land: 0xe96cb6, css: '#d42a90', cmd: 'The Hive Queen',
+    blurb: 'A ravenous bio-swarm boiling up from the Rift: endless skitters, armoured ravagers, winged wyrms and a kaiju at its heart.',
+    quote: 'The Brood does not conquer. The Brood consumes.' },
 ];
+// owner slot -> race. Owner 1 is always the player; any warlord slot can be any race (Chapter II swaps them)
+const FACDEF = FAC.slice(); let RACE = [0, 1, 2, 3, 4];
+function applyRace(R) { RACE = (R || [0, 1, 2, 3, 4]).slice(); for (let o = 1; o <= 4; o++) { FAC[o] = FACDEF[RACE[o]]; TRAIT[o] = TRAITDEF[RACE[o]]; HERO[o] = HERODEF[RACE[o]]; if (HQSPDEF[RACE[o]]) HQSP[o] = HQSPDEF[RACE[o]]; } }
+const isBrood = o => RACE[o] === 5;
 
 // ---------- Base types ----------
 const BT = {
@@ -441,6 +451,8 @@ const BT = {
               desc: 'Floating dockyard. Its destroyer shells enemy bases in range and its marines cross water at full speed.' },
   subpen:   { name: 'Sub Pen',       prod: .4,   cap: 55,  def: 1.6, unit: 'inf',  value: 2.4, r: .58, sea: true, torp: { range: 8, every: 11, kill: 10, n: 2 },
               desc: 'Hidden submarine bunker. Fires torpedo salvos at distant enemy bases; its crews move fast over water.' },
+  foundry:  { name: 'Titan Foundry', prod: .45, cap: 70,  def: 1.4, unit: 'tank', value: 2.8, r: .62,
+              desc: 'Your Chapter I reward. Assembles a Titan walker: a towering war machine with twin howitzers that crushes armies and levels bases.' },
   uplink:   { name: 'Sat Uplink',    prod: .3,   cap: 40,  def: 1.0, unit: 'inf',  value: 2.6, r: .5,
               desc: 'Hold one to charge the Orbital Lance, a strike that vaporises most of a garrison.' },
 };
@@ -449,6 +461,7 @@ const UNIT = {
   tank: { name: 'Battle tank', speed: .62, per: 4, packet: 12, armor: .5, siege: 1.25, air: false, maxVis: 3 },
   air:  { name: 'Gunship', speed: 1.55, per: 5, packet: 10, armor: .8, siege: 1, air: true, maxVis: 2 },
   hero: { name: 'Hero', speed: .7, per: 25, packet: 25, armor: .2, siege: 1.5, air: false, maxVis: 0 },
+  titan: { name: 'Titan', speed: .36, per: 60, packet: 60, armor: .12, siege: 2, air: false, maxVis: 0 },
 };
 
 // ---------- Campaign ----------
@@ -992,7 +1005,7 @@ function crates(g, x, z, n) { for (let i = 0; i < n; i++) box(.08, .07, .08, MAT
 const barrelL = (len, r) => [[0, 0], [r * 1.5, 0], [r * 1.5, .03], [r, .05], [r * .85, len - .05], [r * 1.35, len - .045], [r * 1.35, len], [r * .6, len], [0, len - .01]];
 // ---------- Blender-built assets (GLB) -> game objects ----------
 const ASSET = {};
-const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'h_1', 'h_2', 'h_3', 'h_4'];
+const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry'];
 const baseName = n => (n || '').replace(/\.\d+$/, '').replace(/_\d+$/, m => m);
 const nm = o => (o.name || '').replace(/([A-Za-z])\d{3}$/, '$1');
 // Strict hosts (e.g. the iOS artifact viewer) block fetch() of data: URIs, which GLTFLoader uses for
@@ -1103,8 +1116,8 @@ function buildBase(type, owner) {
   const trim = new THREE.MeshStandardMaterial({ color: FAC[owner].hex, roughness: .45, metalness: .15, side: THREE.DoubleSide }); trim.userData.trim = true;
   const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FAC[owner].hex).multiplyScalar(.55), roughness: .45, metalness: .2, side: THREE.DoubleSide }); trim2.userData.trim = true; trim2.userData.dark = true;
   const glow = new THREE.MeshStandardMaterial({ color: FAC[owner].hex, emissive: FAC[owner].hex, emissiveIntensity: 1.8, roughness: .3 });
-  const emb = new THREE.MeshStandardMaterial({ map: EMBG[owner], transparent: true, alphaTest: .1, roughness: .6, side: THREE.DoubleSide });
-  const holoMat = new THREE.MeshBasicMaterial({ map: EMBG[owner], transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false });
+  const emb = new THREE.MeshStandardMaterial({ map: EMBG[RACE[owner]], transparent: true, alphaTest: .1, roughness: .6, side: THREE.DoubleSide });
+  const holoMat = new THREE.MeshBasicMaterial({ map: EMBG[RACE[owner]], transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false });
   const A = { spin: [], blink: [], flags: [], pump: null, head: null, muzzle: new THREE.Vector3(0, .4, 0), stacks: [], flare: null, ring: null, holoCone: null, keep: new Set() };
   const g = ASSET[type].clone(true); remap(g, { trim, trim2, glow });
   g.updateMatrixWorld(true); const wp = o => o.getWorldPosition(new THREE.Vector3());
@@ -1130,25 +1143,28 @@ function buildBase(type, owner) {
   return { g, trim, trim2, glow, emb, holoMat, A };
 }
 // ---------- Faction heroes (Blender models) ----------
-const HERO = { 1: 'Juggernaut', 2: 'Hellfang', 3: 'Sandviper', 4: 'Tripod' };
-function buildHero(fac) {
-  const trim = new THREE.MeshStandardMaterial({ color: FAC[fac].hex, roughness: .45, metalness: .3 }); trim.userData.trim = true;
-  const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FAC[fac].hex).multiplyScalar(.55), roughness: .45, metalness: .3 }); trim2.userData.trim = true;
-  const glow = new THREE.MeshStandardMaterial({ color: FAC[fac].hex, emissive: FAC[fac].hex, emissiveIntensity: 2.2 });
-  const g = ASSET['h_' + fac].clone(true); remap(g, { trim, trim2, glow });
+const HERO = { 1: 'Juggernaut', 2: 'Hellfang', 3: 'Sandviper', 4: 'Tripod' }; const HERODEF = { ...HERO, 5: 'Gorvax' };
+function buildHero(fac, kind) {
+  const titanK = kind === 'titan', FH = FACDEF[fac] || FACDEF[1];
+  const trim = new THREE.MeshStandardMaterial({ color: FH.hex, roughness: .45, metalness: .3 }); trim.userData.trim = true;
+  const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FH.hex).multiplyScalar(.55), roughness: .45, metalness: .3 }); trim2.userData.trim = true;
+  const glow = new THREE.MeshStandardMaterial({ color: FH.hex, emissive: FH.hex, emissiveIntensity: 2.2 });
+  const g = (titanK ? ASSET.titan : ASSET['h_' + fac]).clone(true); remap(g, { trim, trim2, glow });
   const P = { legs: [], wheels: [], turret: null, body: null, keep: new Set(), glow }, byName = {};
   g.traverse(o => { if (o !== g && !o.isMesh) byName[nm(o)] = o; });
   const q0 = o => { o.userData.q0 = o.quaternion.clone(); P.keep.add(o); return o; };
   if (byName.turret) P.turret = q0(byName.turret);
   if (byName.body) { P.body = q0(byName.body); P.bodyY = P.body.position.y; }
-  if (fac === 2) for (const [s, sx] of [['R', 1], ['L', -1]]) P.legs.push([q0(byName['hip' + s]), q0(byName['knee' + s]), sx]);
+  P.kind = titanK ? 'titan' : fac; if (byName.tail) P.tail = q0(byName.tail); if (byName.head) P.head = q0(byName.head); if (byName.jaw) P.jaw = q0(byName.jaw);
+  if (byName.hipR && byName.kneeR) for (const [s, sx] of [['R', 1], ['L', -1]]) P.legs.push([q0(byName['hip' + s]), q0(byName['knee' + s]), sx]);
   if (fac === 4) for (let i = 0; i < 3; i++) P.legs.push([q0(byName['hip_' + i]), q0(byName['knee_' + i]), i]);
   for (let i = 0; i < 6; i++) if (byName['wheel_' + i]) P.wheels.push(q0(byName['wheel_' + i]));
   mergeStatic(g, P.keep); ink(g); for (const k of P.keep) if (!k.isMesh) ink(k);
   g.traverse(o => { if (o.isMesh && o.material !== MAT.ink) for (const m of [].concat(o.material)) enhanceMat(m, m === glow ? { rim: 0, wear: 0 } : { rim: .3, panel: 11, wear: .18, env: .45, scale: 26 }); });
   // hero showpiece: hardware detail on the hull, glowing ground aura, faction banner on a mast, beacon light
   g.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), R = Math.max(sz.x, sz.z) * .62, col = new THREE.Color(FAC[fac].hex);
+  const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), R = Math.max(sz.x, sz.z) * .62, col = new THREE.Color(FH.hex);
+  if (fac === 5 || titanK) { P.bannerAt = new THREE.Vector3(bb.min.x + sz.x * .3, bb.min.y + sz.y * .75, bb.max.z - sz.z * .25); P.banHost = g; } else
   { const host = P.body || g, hb = new THREE.Box3().setFromObject(host); P.bb0 = hb.clone(); const hs = hb.getSize(new THREE.Vector3()), hc = hb.getCenter(new THREE.Vector3());
     const steel = enhanceMat(new THREE.MeshStandardMaterial({ color: 0xbfc5cb, metalness: .9, roughness: .28 }), { rim: .3, wear: .15, env: 1.1 }), dark = enhanceMat(new THREE.MeshStandardMaterial({ color: 0x2c302a, metalness: .5, roughness: .5 }), { rim: .25, wear: .3, env: .5 });
     const lamp = new THREE.MeshStandardMaterial({ color: 0xfff6d0, emissive: 0xffe9a0, emissiveIntensity: 3 }), bone = enhanceMat(new THREE.MeshStandardMaterial({ color: 0xece4cc, roughness: .4 }), { rim: .3, wear: .2 });
@@ -1178,7 +1194,7 @@ function buildHero(fac) {
   const r2 = new THREE.Mesh(mergeGeometries(tick), auraM); r2.rotation.x = -Math.PI / 2; aura.add(r2);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(R * .95, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .22, depthWrite: false })); disc.rotation.x = -Math.PI / 2; aura.add(disc);
   g.add(aura); P.aura = r2; P.auraM = auraM;
-  const mast = new THREE.Group(); { const wp = P.bannerAt.clone(); P.banHost.worldToLocal(wp); mast.position.copy(wp); } P.banHost.add(mast);
+  const mast = new THREE.Group(); mast.visible = fac !== 5; { const wp = P.bannerAt.clone(); P.banHost.worldToLocal(wp); mast.position.copy(wp); } P.banHost.add(mast);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(.008, .01, sz.y * .55, 6), enhanceMat(new THREE.MeshStandardMaterial({ color: 0xc4cad0, metalness: .9, roughness: .3 }), { rim: .4, wear: .1, env: 1 })); pole.position.y = sz.y * .27; mast.add(pole);
   const fg = new THREE.PlaneGeometry(sz.y * .32, sz.y * .2, 8, 3); fg.translate(sz.y * .16, 0, 0);
   const flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: col, roughness: .7, side: THREE.DoubleSide, emissive: col, emissiveIntensity: .15 })); flag.position.y = sz.y * .44; mast.add(flag);
@@ -1243,13 +1259,13 @@ function accDefs() {
 // ---------- Instanced troop kit built from the Blender unit models ----------
 class UnitKit {
   constructor(scene) {
-    const cap = { inf: 1500, tank: 280, air: 160 };
+    const cap = { inf: 1500, tank: 280, air: 160, binf: 1500, btank: 280, bair: 160 };
     const mats = { tint: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .15 }), fixed: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .2 }), glass: MAT.glass, visor: MAT.visor, glow: MAT.visor };
     mats.tintI = mats.tint.clone(); mats.fixedI = mats.fixed.clone();
     // soldiers: cloth/kevlar finish (no panel lines); vehicles: painted armour with panel seams
     enhanceMat(mats.tintI, { rim: .16, wear: .2, env: .18, scale: 55 }); enhanceMat(mats.fixedI, { rim: .15, wear: .2, env: .18, scale: 55 });
     this.U = {};
-    for (const [kind, an] of [['inf', 'u_inf'], ['tank', 'u_tank'], ['air', 'u_air']]) {
+    for (const [kind, an] of [['inf', 'u_inf'], ['tank', 'u_tank'], ['air', 'u_air'], ['binf', 'u_binf'], ['btank', 'u_btank'], ['bair', 'u_bair']]) {
       const root = ASSET[an]; root.updateMatrixWorld(true); const parts = {};
       for (const c of root.children) {
         const pn = nm(c), inv = new THREE.Matrix4().copy(c.matrixWorld).invert(), groups = {};
@@ -1261,7 +1277,7 @@ class UnitKit {
           (groups[cls] ||= []).push(geo);
         });
         const meshes = Object.entries(groups).map(([cls, list]) => {
-          const m = new THREE.InstancedMesh(mergeGeometries(list), kind === 'inf' && (cls === 'tint' || cls === 'tint2' || cls === 'fixed') ? mats[cls === 'fixed' ? 'fixedI' : 'tintI'] : cls === 'tint2' ? mats.tint : mats[cls], cap[kind]);
+          const m = new THREE.InstancedMesh(mergeGeometries(list), (kind === 'inf' || kind === 'binf') && (cls === 'tint' || cls === 'tint2' || cls === 'fixed') ? mats[cls === 'fixed' ? 'fixedI' : 'tintI'] : cls === 'tint2' ? mats.tint : mats[cls], cap[kind]);
           m.castShadow = true; m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return { m, cls };
         });
         parts[pn] = { off: c.position.clone(), q0: c.quaternion.clone(), meshes };
@@ -1301,6 +1317,7 @@ class UnitKit {
   setFac(kind, fac) { this.fac = fac; this.fsv = FSCALE[kind][fac] || FSCALE[kind][1]; }
   // Clash-style poses: 'run' (bouncy squash & stretch), 'charge' (sprint, arm thrown forward), 'cheer' (jumping, arms up)
   soldier(x, y, z, ry, ph, fac, rocket, pose = 'run', t = 0) {
+    if (RACE[fac] === 5) return this.skitter(x, y, z, ry, ph, fac, pose, t);
     this.setFac('inf', fac);
     this.col.setHex(FAC[fac].hex).multiplyScalar(.95); this.col2.setHex(FAC[fac].hex).offsetHSL(0, -.05, -.18);
     let sw = 0, jump = 0, sy = 1, lean = .1, aL, aR, zL = 0, zR = 0;
@@ -1322,14 +1339,34 @@ class UnitKit {
     this.base(x, y + jump, z, ry); this.part('inf', 'legL', 'x', sw, this.col, this.col2); this.part('inf', 'legR', 'x', -sw, this.col, this.col2);
   }
   tankAt(x, y, z, ry, try_, fac, pitch = 0) {
+    if (RACE[fac] === 5) return this.ravagerAt(x, y, z, ry, fac, pitch);
     this.setFac('tank', fac); const hov = fac === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, .25).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.55);
     this.base(x, y, z, ry, pitch + Math.sin(performance.now() * .009 + x * 7) * .03); if (!hov) this.part('tank', 'gear'); this.part('tank', 'hull', null, 0, this.col, this.col2); this.part('tank', 'turret', 'y', try_ - ry, this.col, this.col2);
   }
   heliAt(x, y, z, ry, rot, tilt, fac) {
+    if (RACE[fac] === 5) return this.wyrmAt(x, y, z, ry, tilt, fac);
     this.setFac('air', fac);
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, .15).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.6);
     this.base(x, y, z, ry, tilt); this.part('air', 'body', null, 0, this.col, this.col2); this.part('air', 'rotor', 'y', rot); this.part('air', 'trot', 'x', rot * 2.3);
+  }
+  // ---- the Brood: skittering swarmers, armoured ravagers, flapping wyrms ----
+  bcol(fac, k2) { this.fac = 5; this.fsv = [1, 1, 1]; this.col.setHex(FAC[fac].hex); this.col2.setHex(FAC[fac].hex).multiplyScalar(k2); }
+  skitter(x, y, z, ry, ph, fac, pose, t) {
+    this.bcol(fac, .55); const ch = pose === 'cheer', sw = ch ? Math.sin(t * 18 + ph) * .35 : Math.sin(ph * 1.6) * .75, bob = ch ? Math.abs(Math.sin(t * 8 + ph)) * .05 : Math.abs(Math.cos(ph * 1.6)) * .016;
+    this.base(x, y + bob, z, ry, ch ? -.5 : pose === 'charge' ? .14 : .05);
+    this.part('binf', 'body', null, 0, this.col, this.col2); this.part('binf', 'legF', 'x', sw, this.col, this.col2); this.part('binf', 'legB', 'x', -sw, this.col, this.col2);
+  }
+  ravagerAt(x, y, z, ry, fac, pitch) {
+    this.bcol(fac, .5); const t = performance.now() * .001, ph = t * 7 + x * 5;
+    this.base(x, y + Math.abs(Math.sin(ph)) * .012, z, ry, pitch + Math.sin(ph * 2) * .025);
+    this.part('btank', 'body', null, 0, this.col, this.col2); this.part('btank', 'legL', 'x', Math.sin(ph) * .35, this.col, this.col2); this.part('btank', 'legR', 'x', -Math.sin(ph) * .35, this.col, this.col2);
+    this.part('btank', 'blades', 'x', Math.sin(t * 3 + x * 2) * .22 - .08, this.col, this.col2);
+  }
+  wyrmAt(x, y, z, ry, tilt, fac) {
+    this.bcol(fac, .55); const t = performance.now() * .001, f = Math.sin(t * 10 + x * 3);
+    this.base(x, y + f * .025, z, ry, tilt + .05);
+    this.part('bair', 'body', 'y', Math.sin(t * 3 + x) * .12, this.col, this.col2); this.part('bair', 'wingL', 'z', -f * .65, this.col, this.col2); this.part('bair', 'wingR', 'z', f * .65, this.col, this.col2);
   }
   end() { const up = m => { m.visible = m.count > 0; if (!m.count) return; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; };
     for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) up(m); for (const k in this.A) for (const { m } of this.A[k]) up(m); }
@@ -1538,6 +1575,8 @@ function makeEmblems() {
     else if (f.key === 'crimson') { P([[-70, -60], [70, -60], [0, 80]]); g.fillStyle = '#1d2219'; P([[-30, -60], [-14, -60], [-22, 0]]); P([[14, -60], [30, -60], [22, 0]]); }
     else if (f.key === 'amber') { for (let k = 0; k < 12; k++) { g.save(); g.rotate(k / 12 * TAU); P([[-10, -62], [10, -62], [0, -96]]); g.restore(); } g.beginPath(); g.arc(0, 0, 48, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#1d2219'; g.fillRect(-56, -6, 112, 12); }
     else if (f.key === 'spectre') { P([[0, -84], [84, 60], [-84, 60]]); g.fillStyle = '#1d2219'; g.beginPath(); g.ellipse(0, 18, 38, 20, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 18, 12, 0, TAU); g.fill(); }
+    else if (f.key === 'brood') { for (let k = 0; k < 3; k++) { g.save(); g.rotate(k / 3 * TAU); g.beginPath(); g.moveTo(-12, -20); g.quadraticCurveTo(-52, -70, -10, -104); g.quadraticCurveTo(-18, -62, 14, -22); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+      g.beginPath(); g.ellipse(0, 0, 30, 20, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#1d2219'; g.beginPath(); g.ellipse(0, 0, 6, 17, 0, 0, TAU); g.fill(); }
     else { g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#1d2219'; g.fillRect(-8, -48, 16, 96); g.fillRect(-48, -8, 96, 16); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; EMB[i] = t;
   });
@@ -1799,6 +1838,7 @@ class Terrain {
 
 // ---------- Battle simulation: bases, squads, towers, AI, support powers ----------
 const ICON = {
+  foundry: 'M3 21V11l5-3v3l5-3v3l5-3v13zM7 4h2v5H7zm9-1h2v6h-2z',
   citadel: 'M4 20V9l2-2v-3h2v3l2-2 2 2 2-2 2 2V4h2v3l2 2v11zm6-2h4v-5h-4z',
   naval: 'M2 15h20l-3 5H5zM6 14V9h6v5zm7 0v-3h5v3zM8 8V4h2v4z',
   subpen: 'M3 13a9 3.5 0 0 1 18 0 9 3.5 0 0 1-18 0zM10 9V6h4v3zM13 6V3h1v3z',
@@ -1834,8 +1874,10 @@ const RESERVE = {   // special units bought in the Armory between missions; high
 // ---- faction doctrines: each army fights differently (dmg = field + siege power, spd = march speed, inc = credit income) ----
 const TRAIT = { 1: { dmg: 1, spd: 1, inc: 1, tag: 'Balanced', txt: 'Balanced doctrine' }, 2: { dmg: 1.25, spd: .9, inc: 1, tag: 'Brutal', txt: 'Hit 25% harder · march 10% slower' },
   3: { dmg: .92, spd: 1, inc: 1.35, tag: 'Oil money', txt: '+35% credit income · 8% weaker troops' }, 4: { dmg: .92, spd: 1.25, inc: 1, tag: 'Phase drives', txt: 'Move 25% faster · 8% weaker troops' } };
+const TRAITDEF = { ...TRAIT, 5: { dmg: .9, spd: 1.15, inc: .9, prod: 1.35, tag: 'Swarm', txt: 'Spawn 35% faster · move 15% faster · 10% weaker troops' } };
 const pow = q => (q.mult || 1) * (TRAIT[q.owner] || TRAIT[1]).dmg;
 const HQSP = { 2: { name: 'Inferno Barrage', short: 'Inferno', desc: 'Napalm carpet: burns the garrison and troops nearby' }, 3: { name: 'Rail Cannon', short: 'Rail', desc: 'Hypersonic slug from the HQ: halves a garrison, breaks shields' }, 4: { name: 'Phase Storm', short: 'Storm', desc: 'EMP field: stuns enemy bases nearby for 9s' } };
+const HQSPDEF = { ...HQSP, 1: { name: 'Orbital Strike', short: 'Orbital', desc: 'Coalition sky-cannon: halves a garrison, breaks shields' }, 5: { name: 'Acid Spore Rain', short: 'Spores', desc: 'Corrosive spores melt the garrison and troops nearby' } };
 const DIFF = [
   { name: 'Recruit', grace: 60, think: 1, aggr: 0, prod: 1, inc: .6, spend: .35, gunOp: 6, artOp: 5, big: 12, hero: 110, lance: 95, cash: 1, funds: 1, desc: 'Relaxed enemies · original balance' },
   { name: 'Veteran', grace: 45, think: .85, aggr: .08, prod: 1.08, inc: .8, spend: .5, gunOp: 3, artOp: 3, big: 10, hero: 90, lance: 80, cash: 1.15, funds: 1.25, desc: 'Faster, richer, coordinated enemies · 45s opening grace · +25% war funds' },
@@ -1902,13 +1944,13 @@ class Game {
     let stg = null; if (si && typeof si === 'object') { stg = si; si = stg.si; }   // Conquest passes a generated stage with an equivalent difficulty index
     const st = this.st = demo ? DEMO : (stg || STAGES[si]); this.si = si; this.demo = demo; this.cb = (stg && stg.bonus) || {};
     this.root = new THREE.Group(); this.V.scene.add(this.root);
-    this.map = genMap(st, this.V.portrait());
+    this.wantTitan = false; this.map = genMap(st, this.V.portrait()); if (!demo && store.get('titan', false) && RACE[1] === 1) this.placeFoundry();
     this.terrain = new Terrain(this.root, this.map); this.terrain.fxRef = this.fx;
     this.facs = [1, ...st.enemies];
     // heroes are built before the battle (model clone + outline + shader compile) so a hero drop never stalls a frame
     this.later = [];
-    this.heroPool = {}; if (!demo) { for (const f of this.facs) { this.poolHero(f, true); this.poolHero(f, true); } if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); { let i = 0; for (const f in this.heroPool) for (const h of this.heroPool[f]) h.position.set((i++ - 4) * .9, 2, 0); this.V.renderer.render(this.V.scene, this.V.cam); } for (const f in this.heroPool) this.heroPool[f].forEach(h => { h.visible = false; h.position.set(0, -60, 0); });
-      this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${f}.webp`; im.decode && im.decode().catch(() => { }); return im; }); }
+    this.heroPool = {}; if (!demo) { for (const f of this.facs) { this.poolHero(f, true); this.poolHero(f, true); } if (this.wantTitan) { const h = buildHero(1, 'titan'); h.userData.fac = 'titan'; this.root.add(h); this.heroPool.titan = [h]; } if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); { let i = 0; for (const f in this.heroPool) for (const h of this.heroPool[f]) h.position.set((i++ - 4) * .9, 2, 0); this.V.renderer.render(this.V.scene, this.V.cam); } for (const f in this.heroPool) this.heroPool[f].forEach(h => { h.visible = false; h.position.set(0, -60, 0); });
+      this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${RACE[f]}.webp`; im.decode && im.decode().catch(() => { }); return im; }); }
     this.bases = this.map.bases.map((b, i) => this.makeBase(b, i));
     for (const b of this.bases) if (b.type === 'hq' && b.owner > 1) b.home = b.owner;
     // a warlord capital: their HQ is a fully upgraded fortress, and the bases around it are fortified too
@@ -1946,12 +1988,12 @@ class Game {
     this.paint(o); return o;
   }
   paint(b) {
-    const f = FAC[b.owner]; if (!b.M.emb.map) b.M.emb.needsUpdate = true; b.M.emb.map = EMBG[b.owner]; if (b.M.A.holoCone) { if (!b.M.holoMat.map) b.M.holoMat.needsUpdate = true; b.M.holoMat.map = EMBG[b.owner]; b.M.A.holoCone.material.color.setHex(f.hex); } b.M.trim.color.setHex(f.hex); b.M.trim2.color.setHex(f.hex).multiplyScalar(.55); b.M.glow.color.setHex(f.hex); b.M.glow.emissive.setHex(f.hex);
+    const f = FAC[b.owner]; if (!b.M.emb.map) b.M.emb.needsUpdate = true; b.M.emb.map = EMBG[RACE[b.owner]]; if (b.M.A.holoCone) { if (!b.M.holoMat.map) b.M.holoMat.needsUpdate = true; b.M.holoMat.map = EMBG[RACE[b.owner]]; b.M.A.holoCone.material.color.setHex(f.hex); } b.M.trim.color.setHex(f.hex); b.M.trim2.color.setHex(f.hex).multiplyScalar(.55); b.M.glow.color.setHex(f.hex); b.M.glow.emissive.setHex(f.hex);
     if (b.ringM) b.ringM.material.uniforms.uC.value.setHex(b.owner ? f.hex : 0xdddddd);
     b.lbl.style.background = f.css;
   }
   avail(b) { return b.count - b.queue.reduce((s, q) => s + q.left, 0); }
-  prodOf(b) { return b.def.prod * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('train') + (this.cb.prod || 0) : 1 + this.adapt); }
+  prodOf(b) { return b.def.prod * ((TRAIT[b.owner] || TRAIT[1]).prod || 1) * (1 + UPG.lvProd * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('train') + (this.cb.prod || 0) : 1 + this.adapt); }
   pk(k) { return this.perk[k] || 0; }
   pe(k) { const it = ARM_ALL[k]; return it ? armEff(it, this.pk(k)) : 0; }   // effective (diminishing) upgrade bonus
   capOf(b) { return b.def.cap * (1 + UPG.lvCap * (b.lv - 1)) * (b.owner === 1 ? 1 + this.pe('recruit') : 1); }
@@ -2019,7 +2061,7 @@ class Game {
     b.lblB.textContent = st; b.lblB.style.display = st ? '' : 'none';
     if (b.lblU !== this.unitOf(b)) { b.lblU = this.unitOf(b); b.lbl.firstChild.innerHTML = `<path d="${b.unitT ? ICON[b.unitT === 'tank' ? 'factory' : b.unitT === 'air' ? 'airfield' : 'barracks'] : ICON[b.type]}"/>`; }
   }
-  paintParts(T, owner) { const f = FAC[owner]; T.trim.color.setHex(f.hex); T.trim2.color.setHex(f.hex).multiplyScalar(.55); T.glow.color.setHex(f.hex); T.glow.emissive.setHex(f.hex); T.emb.map = EMBG[owner]; }
+  paintParts(T, owner) { const f = FAC[owner]; T.trim.color.setHex(f.hex); T.trim2.color.setHex(f.hex).multiplyScalar(.55); T.glow.color.setHex(f.hex); T.glow.emissive.setHex(f.hex); T.emb.map = EMBG[RACE[owner]]; }
   send(srcs, to, ratio, owner) {
     let any = false;
     for (const s of srcs) {
@@ -2036,8 +2078,8 @@ class Game {
     if (unit === 'air' && from.owner === 1) AUD.sfxPlay('plane');
     return sq;
   }
-  poolHero(f, show) { const h = buildHero(f); h.position.set(0, -60, 0); h.visible = !!show; this.root.add(h); (this.heroPool[f] = this.heroPool[f] || []).push(h); }
-  takeHero(f) { const L = this.heroPool && this.heroPool[f]; let h = L && L.pop(); if (!h) { h = buildHero(f); this.root.add(h); }
+  poolHero(f, show) { const h = buildHero(RACE[f]); h.position.set(0, -60, 0); h.visible = !!show; this.root.add(h); (this.heroPool[f] = this.heroPool[f] || []).push(h); }
+  takeHero(f) { const L = this.heroPool && this.heroPool[f]; let h = L && L.pop(); if (!h) { h = buildHero(RACE[f]); this.root.add(h); }
     h.visible = true; h.scale.set(1, 1, 1); return h; }
   spawnHero(owner, to) {
     const src = this.bases.filter(b => b.owner === owner && b !== to).sort((a, b) => Math.hypot(a.x - to.x, a.z - to.z) - Math.hypot(b.x - to.x, b.z - to.z))[0]; if (!src) return null;
@@ -2329,6 +2371,7 @@ class Game {
   use(k, b) {
     if (RESERVE[k]) return this.deployReserve(k, b);
     if (k === 'hs2') return this.heroStrike(b);
+    if (k === 'titan') return this.useTitan(b);
     if (k === 'hero' && this.heroOf(1)) { const H = this.heroOf(1); if (!this.heroMove(H, b)) return false; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `${HERO[1]} moving to guard ${b.def.name}` : `${HERO[1]} moving to assault ${b.def.name}`, 'good'); return true; }
     if (!this.canUse(k, b)) return false;
     const a = this.ab[k]; a.cd = a.max;
@@ -2354,15 +2397,15 @@ class Game {
   }
   // ---- captured-HQ specials: each warlord's signature weapon, fired from the HQ you took ----
   special(k, b) {
-    const src = this.spHeld(k), f = +k.slice(2), fx = this.fx, col = FAC[f].hex;
-    if (f === 2) {   // Crimson Inferno Barrage: napalm carpet that burns the garrison and nearby troops
+    const src = this.spHeld(k), f = +k.slice(2), rf = RACE[f], fx = this.fx, col = FAC[f].hex;
+    if (rf === 2 || rf === 5) {   // Crimson Inferno Barrage: napalm carpet that burns the garrison and nearby troops
       AUD.sfxPlay('missile', .8); this.emit('msg', 'Inferno barrage inbound', 'good');
       for (let i = 0; i < 6; i++) this.later.push({ t: .25 + i * .18, fn: () => { const a = Math.random() * TAU, r = Math.random() * .9, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r;
         fx.explosion(x, b.y + .1, z, 1.1); for (let j = 0; j < 6; j++) fx.add.emit(x + (Math.random() - .5) * .4, b.y + .1, z + (Math.random() - .5) * .4, { vy: 1.2, life: 1.2, s0: .25, s1: .05, r: 1, g: .45, b: .1, a: .9 }); AUD.sfxPlay('boom', .6); this.fx.shake(.1);
         if (b.owner > 1) { b.count = Math.max(0, b.count - (2 + b.count * .07) / this.defOf(b)); b.hitT = .3; }
         for (const q of this.squads) if (q.owner > 1 && Math.hypot(q.x - x, q.z - z) < 1.2) q.n *= .6; } });
       b.burn = 5;
-    } else if (f === 3) {   // Amber Rail Cannon: a hypersonic slug from the HQ, guts the target garrison through shields
+    } else if (rf === 3 || rf === 1) {   // Amber Rail Cannon: a hypersonic slug from the HQ, guts the target garrison through shields
       AUD.sfxPlay('charge'); this.emit('msg', 'Rail cannon charging', 'good'); const sx = src.x, sz = src.z;
       this.later.push({ t: .9, fn: () => { const n = 14; for (let i = 0; i <= n; i++) { const u = i / n; fx.add.emit(sx + (b.x - sx) * u, .6 + (b.y + .3 - .6) * u, sz + (b.z - sz) * u, { vy: .2, life: .5, s0: .22, s1: .02, r: 1, g: .85, b: .3, drag: 3 }); }
         fx.explosion(b.x, b.y + .2, b.z, 1.5); fx.ring(b.x, b.y + .2, b.z, col, .2, 2.4, .6); AUD.sfxPlay('boom', 1); this.fx.shake(.3);
@@ -2447,8 +2490,9 @@ class Game {
         if (s.landT !== undefined && s.landT < 1) { s.landT += dt; const t = s.landT, q = 1 - .35 * Math.exp(-t * 5) * Math.cos(t * 18); H.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); } else H.scale.set(1, 1, 1);
         const hm = Math.max(h, (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) + Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / 2); H.position.set(s.x, H.position.y > 0 && s.landT > .2 ? H.position.y + (hm - H.position.y) * Math.min(1, dt * 10) : hm, s.z); let dy = s.yaw - H.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); H.rotation.y += dy * Math.min(1, dt * 6);
         const ph = s.ph * .5; if (P.turret) localRot(P.turret, 'y', Math.sin(time * 1.3 + s.id) * .35);
-        if (s.owner === 2) { for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', Math.sin(o) * .45); localRot(kn, 'x', -Math.max(0, Math.sin(o + 1)) * .5); } P.body.position.y = P.bodyY + Math.abs(Math.cos(ph)) * .03; if (Math.random() < dt * 14) this.fx.add.emit(s.x + Math.sin(s.yaw) * .6, h + .62, s.z + Math.cos(s.yaw) * .6, { vx: Math.sin(s.yaw) * 1.4, vz: Math.cos(s.yaw) * 1.4, vy: .3, life: .35, s0: .1, s1: .28, r: 1, g: .45, b: .1, drag: 2 }); }
-        else if (s.owner === 4) { P.legs.forEach(([hip, kn, i]) => { localRot(hip, 'z', Math.sin(ph * .8 + i * 2.1) * .18); localRot(kn, 'z', -Math.sin(ph * .8 + i * 2.1) * .12); }); P.body.position.y = P.bodyY + Math.sin(time * 2) * .04; localRot(P.body, 'y', time); }
+        if (P.kind === 5 || P.kind === 'titan') this.walker(s, H, P, h, dt, time);
+        else if (P.kind === 2) { for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', Math.sin(o) * .45); localRot(kn, 'x', -Math.max(0, Math.sin(o + 1)) * .5); } P.body.position.y = P.bodyY + Math.abs(Math.cos(ph)) * .03; if (Math.random() < dt * 14) this.fx.add.emit(s.x + Math.sin(s.yaw) * .6, h + .62, s.z + Math.cos(s.yaw) * .6, { vx: Math.sin(s.yaw) * 1.4, vz: Math.cos(s.yaw) * 1.4, vy: .3, life: .35, s0: .1, s1: .28, r: 1, g: .45, b: .1, drag: 2 }); }
+        else if (P.kind === 4) { P.legs.forEach(([hip, kn, i]) => { localRot(hip, 'z', Math.sin(ph * .8 + i * 2.1) * .18); localRot(kn, 'z', -Math.sin(ph * .8 + i * 2.1) * .12); }); P.body.position.y = P.bodyY + Math.sin(time * 2) * .04; localRot(P.body, 'y', time); }
         else { const mv = !(s.park || s.siege); if (mv) s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (mv && Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
         if (P.aura) { P.aura.rotation.z = time * .9; P.auraM.opacity = .65 + .2 * Math.sin(time * 3); }
         if (P.core) { P.core.rotation.y = time * 2; P.core.position.y += Math.sin(time * 3) * .0006; } if (P.rings) P.rings.forEach((r, i) => r.rotation.z = time * (i ? -1.4 : 1.1));
@@ -2505,6 +2549,7 @@ const HSK = {
   2: { pas: 'Dread aura: enemy troops near it wither', s1: ['Ground Slam', 'Flattens every squad next to it', 14], s2: ['Berserk', 'Doubles its siege damage for 6 s', 25] },
   3: { pas: 'Bounty hunter: earns credits for every kill', s1: ['Rail Snipe', 'Long-range slug guts a base far away', 12], s2: ['Mine Drop', 'Seeds a minefield around its base', 30] },
   4: { pas: 'Cloaked: turrets cannot see it without a Radar', s1: ['Phase Blink', 'Teleports straight to its target', 20], s2: ['Mind Control', 'Turns one of your squads to its side', 18] },
+  5: { pas: 'Regenerates · nearby hives spawn +50% faster (Lv 3: +80%)', s1: ['Roar', 'The swarm surges: +40% speed and +30% damage for 8 s', 30], s2: ['Bio-Blast', 'Plasma spit melts 40% of a garrison and stuns it', 40], ai1: ['Devour', 'Swallows a squad whole and heals', 12], ai2: ['Spawn Brood', 'Births a fresh swarm from its hive', 25] },
 };
 const SLOTK = ['gun', 'walls', 'tesla', 'sniper', 'mines', 'art', 'bar', 'dome', 'shield', 'pump', 'hosp', 'radar'];
 const ECON2 = { gun: [0, 70, 100, 150], walls: [0, 60, 90, 130], tesla: 130, sniper: 110, mines: 70, pump: 90, hosp: 100, radar: 90 };
@@ -2761,16 +2806,16 @@ Object.assign(Game.prototype, {
     }
   },
   // ================= heroes =================
-  heroOf(f) { for (const s of this.squads) if (s.hero && s.owner === f && s.n > 0) return s; return null; },
+  heroOf(f) { for (const s of this.squads) if (s.hero && !s.titan && s.owner === f && s.n > 0) return s; return null; },
   heroInit() {
     this.heroLv = {}; this.rallyT = 0; this.stats.heroKills = 0;
-    this.ab.hs1 = { on: false, cd: 0, max: HSK[1].s1[2] }; this.ab.hs2 = { on: false, cd: 0, max: HSK[1].s2[2] };
+    this.ab.hs1 = { on: false, cd: 0, max: HSK[RACE[1]].s1[2] }; this.ab.hs2 = { on: false, cd: 0, max: HSK[RACE[1]].s2[2] }; this.titanInit();
     document.querySelectorAll('.hlbl').forEach(e => e.remove());
   },
   heroSetup(s, owner) {
     const keep = this.heroLv[owner] || { lv: 1, xp: 0 }, dh = owner === 1 && !this.demo ? 1 : ({ Recruit: .8, Veteran: 1, Elite: 1.25 }[this.D?.name] || 1) * (1 + (this.si || 0) * .015);
     s.lv = keep.lv; s.xp = keep.xp; s.hp0 = owner === 1 && !this.demo ? 60 + 4 * this.pk('hero') : 52 * dh; s.hpMax = s.hp0 * HHP[s.lv]; s.n = s.hpMax;
-    s.xpm = owner === 1 && !this.demo ? 1 : ({ Recruit: .45, Veteran: .6, Elite: .9 }[this.D?.name] || .6); s.fireT = 0; s.sk = [0, 5, 10]; s.park = false; s.siege = null; s.at = null; s.cloak = owner === 4; s.orderT = 1;
+    s.xpm = owner === 1 && !this.demo ? 1 : ({ Recruit: .45, Veteran: .6, Elite: .9 }[this.D?.name] || .6); s.fireT = 0; s.sk = [0, 5, 10]; s.park = false; s.siege = null; s.at = null; s.cloak = RACE[owner] === 4; s.orderT = 1;
     if (owner === 1 && !this.demo) { this.ab.hero.cd = 0; this.heroAbil(); }
   },
   heroAbil() {
@@ -2778,7 +2823,8 @@ Object.assign(Game.prototype, {
     if (this.ab.hs1.on !== a1 || this.ab.hs2.on !== a2) { this.ab.hs1.on = a1; this.ab.hs2.on = a2; this.emit('abil'); }
   },
   heroDied(s) {
-    const f = s.owner; this.heroLv[f] = { lv: s.lv || 1, xp: s.xp || 0 }; if (s.hl) { s.hl.remove(); s.hl = null; }
+    if (s.hl) { s.hl.remove(); s.hl = null; } if (s.titan) return this.titanDied(s);
+    const f = s.owner; this.heroLv[f] = { lv: s.lv || 1, xp: s.xp || 0 };
     if (this.demo) return;
     if (f === 1) { this.ab.hero.cd = Math.round(this.ab.hero.max * .6); this.emit('msg', `${HERO[1]} destroyed: redeploy in ${this.ab.hero.cd}s`, 'bad'); AUD.say('Hero down', 'hdn'); this.heroAbil(); }
     else { const A = this.ai.find(a => a.f === f); if (A) A.hero = 0;
@@ -2787,7 +2833,7 @@ Object.assign(Game.prototype, {
   heroMove(s, b) {
     if (!b || (b === s.at && (s.park || s.siege))) return false;
     s.park = false; s.siege = null; s.at = null; s.to = b; s.done = false; s.orderT = 3;
-    if (s.owner === 4 && s.sk[1] <= 0 && Math.hypot(b.x - s.x, b.z - s.z) > 2.5) {   // Phase Blink
+    if (RACE[s.owner] === 4 && s.sk[1] <= 0 && Math.hypot(b.x - s.x, b.z - s.z) > 2.5) {   // Phase Blink
       s.sk[1] = HSK[4].s1[2]; const h0 = Math.max(0, this.terrain.heightAt(s.x, s.z)); this.fx.ring(s.x, h0 + .2, s.z, 0xc89bff, .2, 1.4, .5);
       const a = Math.atan2(s.x - b.x, s.z - b.z), r = b.def.r * BS * 1.2; s.x = b.x + Math.sin(a) * r; s.z = b.z + Math.cos(a) * r;
       const h1 = Math.max(0, this.terrain.heightAt(s.x, s.z)); this.fx.ring(s.x, h1 + .2, s.z, 0xc89bff, 1.4, .2, .5); if (s.hero) s.hero.position.set(s.x, h1, s.z); this.skillFx(s, HSK[4].s1[0]);
@@ -2804,7 +2850,7 @@ Object.assign(Game.prototype, {
     if (a.hero && b.hero) { const [w, l] = a.n >= b.n ? [a, b] : [b, a]; w.n -= l.n * .6; l.lastHit = w.owner; l.n = 0; w.xp += 30; this.fx.explosion(mx, my, mz, 1.4); this.fx.shake(.2); AUD.sfxPlay('boom'); return; }
     const H = a.hero ? a : b, o = a.hero ? b : a, ph = pow(H) * HLV[H.lv] * 2.5, po = pow(o), EH = H.n * ph, EO = o.n * po;
     let killed; if (EH >= EO) { killed = o.n; o.n = 0; H.n -= EO / ph; } else { killed = EH / po; o.n -= killed; H.lastHit = o.owner; H.n = 0; }
-    H.xp += killed; if (H.owner === 1) this.stats.killed += killed; if (H.owner === 3) this.cash[3] += killed * 1.5;
+    H.xp += killed; if (H.owner === 1) this.stats.killed += killed; if (RACE[H.owner] === 3) this.cash[H.owner] += killed * 1.5;
     this.fx.sparks(mx, my, mz, 0xffd070, 8); this.fx.puff(mx, my, mz, .4, .25); if (killed > 6) this.fx.explosion(mx, my, mz, .6); AUD.sfxPlay('cannon', .5); this.heat += .05;
   },
   heroes(dt, S) {
@@ -2813,22 +2859,23 @@ Object.assign(Game.prototype, {
     const T = this.terrain;
     for (const s of S) {
       if (!s.hero || s.n <= 0 || s.delay > 0 || !(s.drop >= .6)) continue;
-      const f = s.owner, L = HLV[s.lv]; s.sk[1] -= dt; s.sk[2] -= dt; if (s.bzT > 0) s.bzT -= dt;
+      const f = s.owner, rf = RACE[f], L = HLV[s.lv]; s.sk[1] -= dt; if (rf === 5 && !s.titan) s.n = Math.min(s.hpMax, s.n + dt * 1.2); s.sk[2] -= dt; if (s.bzT > 0) s.bzT -= dt;
       if (s.park && s.at) { const b = s.at;
         if (b.owner !== f) { s.park = false; s.siege = b; s.n -= s.hpMax * .2; }   // our base fell under us: fight back
-        else { b.heroAt = s; s.n = Math.min(s.hpMax, s.n + dt * (1 + (b.hosp ? 3 : 0))); } }
+        else { if (!s.titan) b.heroAt = s; s.n = Math.min(s.hpMax, s.n + dt * (1 + (b.hosp ? 3 : 0) + (s.titan && b.type === 'foundry' ? 4 : 0))); } }
       if (s.siege) { const b = s.siege;
         if (b.owner === f) { s.siege = null; s.park = true; s.at = b; }
-        else { const dps = 4.2 * L * pow(s) * (s.bzT > 0 ? 2 : 1) * (f === 1 && !this.demo ? 1 + this.pe('fire') : 1 + this.adapt), k = dps * dt / this.defOf(b);
-          b.count -= k; b.hitT = .3; s.xp += k; if (f === 1) this.stats.killed += k; if (f === 3) this.cash[3] += k * 1.5;
+        else { const dps = (s.titan ? 8 : 4.2) * L * pow(s) * (s.bzT > 0 ? 2 : 1) * (f === 1 && !this.demo ? 1 + this.pe('fire') : 1 + this.adapt), k = dps * dt / this.defOf(b);
+          b.count -= k; b.hitT = .3; s.xp += k; if (f === 1) this.stats.killed += k; if (rf === 3) this.cash[f] += k * 1.5;
           s.n -= (1 + Math.max(0, b.count) * .045) * dt; s.yaw = Math.atan2(b.x - s.x, b.z - s.z);
           if (b.count < 0) { b.count = 2; this.capture(b, f); s.xp += 10; s.siege = null; s.park = true; s.at = b; } } }
-      if (f === 1) { const r = 2.2, m = s.lv >= 3 ? 1.8 : 1.5; for (const b of this.bases) if (b.owner === 1 && Math.hypot(b.x - s.x, b.z - s.z) < r) b.hb = m; }
+      if (f === 1 && !s.titan) { const r = 2.2, m = s.lv >= 3 ? 1.8 : 1.5; for (const b of this.bases) if (b.owner === 1 && Math.hypot(b.x - s.x, b.z - s.z) < r) b.hb = m; }
       // auto-cannon: nearest enemy ground squad, otherwise the base it is assaulting
       s.fireT -= dt;
-      if (s.fireT <= 0) { let best = null, bd = 1.5; for (const q of S) if (q.n > 0 && q.owner !== f && !q.U.air) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
-        const seen = !this.fogOn || f === 1 || s.vis, y0 = Math.max(0, T.heightAt(s.x, s.z)) + .45, col = f === 4 ? 0xc89bff : f === 2 ? 0xff9060 : 0xffd27a;
-        if (best) { s.fireT = .55; const dmg = 1.6 * L * pow(s) * best.U.armor; best.n -= dmg; s.xp += dmg; if (best.hero) best.lastHit = f; if (f === 1) this.stats.killed += dmg; if (f === 3) this.cash[3] += dmg * 1.5;
+      if (s.titan) { if (s.fireT <= 0) this.titanFire(s, S); }
+      else if (s.fireT <= 0) { let best = null, bd = 1.5; for (const q of S) if (q.n > 0 && q.owner !== f && !q.U.air) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
+        const seen = !this.fogOn || f === 1 || s.vis, y0 = Math.max(0, T.heightAt(s.x, s.z)) + .45, col = rf === 4 ? 0xc89bff : rf === 2 ? 0xff9060 : rf === 5 ? 0xff5fc0 : 0xffd27a;
+        if (best) { s.fireT = .55; const dmg = 1.6 * L * pow(s) * best.U.armor; best.n -= dmg; s.xp += dmg; if (best.hero) best.lastHit = f; if (f === 1) this.stats.killed += dmg; if (rf === 3) this.cash[f] += dmg * 1.5;
           s.yaw = Math.atan2(best.x - s.x, best.z - s.z);
           if (seen) { const from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .3, y0, s.z + Math.cos(s.yaw) * .3), to = new THREE.Vector3(best.x, Math.max(0, T.heightAt(best.x, best.z)) + .15, best.z); this.fx.bolt(from, to, col, 18, .06); this.fx.muzzle(from, col, .25); this.fx.sparks(to.x, to.y, to.z, col, 3); AUD.sfxPlay('cannon', .3); } }
         else if (s.siege) { s.fireT = .5; if (seen) { const b = s.siege, from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .3, y0, s.z + Math.cos(s.yaw) * .3), to = new THREE.Vector3(b.x + (Math.random() - .5) * .4, b.y + .3, b.z + (Math.random() - .5) * .4); this.fx.bolt(from, to, col, 18, .06); this.fx.muzzle(from, col, .25); AUD.sfxPlay('cannon', .3); } }
@@ -2842,7 +2889,7 @@ Object.assign(Game.prototype, {
   heroLevel(s) {
     s.lv++; const old = s.hpMax; s.hpMax = s.hp0 * HHP[s.lv]; s.n = Math.min(s.hpMax, s.n + (s.hpMax - old) + s.hpMax * .3);
     const h = Math.max(0, this.terrain.heightAt(s.x, s.z)); this.fx.ring(s.x, h + .1, s.z, 0xffd23f, .3, 2, .8); this.fx.ring(s.x, h + .1, s.z, FAC[s.owner].hex, .2, 1.4, .6); this.fx.confetti(s.x, h + .9, s.z, [0xffd23f, 0xffffff, FAC[s.owner].hex]);
-    if (this.demo) return; const K = HSK[s.owner];
+    if (this.demo) return; const K = HSK[RACE[s.owner]];
     this.skillFx(s, 'LEVEL ' + s.lv);
     if (s.owner === 1) { this.emit('msg', `${HERO[1]} reached Lv ${s.lv}: ${s.lv === 2 ? K.s2[0] + ' unlocked' : 'Overdrive: +80% armour, stronger aura'}`, 'good'); AUD.sfxPlay('ready'); AUD.say(`Hero level ${s.lv}`, 'hl' + s.lv); this.heroAbil(); }
     else if (!this.fogOn || s.vis) this.emit('msg', `Enemy hero ${HERO[s.owner]} is now Lv ${s.lv}`, 'bad');
@@ -2851,34 +2898,35 @@ Object.assign(Game.prototype, {
   heroRally() {
     const a = this.ab.hs1; if (!this.heroOf(1) || a.cd > 0) return false; a.cd = a.max; this.rallyT = 8;
     for (const q of this.squads) if (q.owner === 1 && q.n > 0) this.fx.ring(q.x, Math.max(0, this.terrain.heightAt(q.x, q.z)) + .1, q.z, 0xffd23f, .1, .6, .5);
-    AUD.sfxPlay('ready'); AUD.say('Rally! All units, advance', 'ra'); this.emit('msg', 'Rally: troops +40% speed, +30% damage for 8 s', 'good'); this.skillFx(this.heroOf(1), 'Rally'); return true;
+    const K = HSK[RACE[1]]; this.heroOf(1).roarT = 1.2; AUD.sfxPlay('ready'); AUD.say(RACE[1] === 5 ? 'The swarm surges' : 'Rally! All units, advance', 'ra'); this.emit('msg', `${K.s1[0]}: troops +40% speed, +30% damage for 8 s`, 'good'); this.skillFx(this.heroOf(1), K.s1[0]); return true;
   },
   heroStrike(b) {
     const H = this.heroOf(1), a = this.ab.hs2; if (!H || H.lv < 2 || !a.on || a.cd > 0 || b.owner === 1) return false; a.cd = a.max; const cut = H.lv >= 3 ? .55 : .4;
     for (let i = 0; i < 7; i++) this.later.push({ t: .5 + i * .11, fn: () => { const x = b.x + (Math.random() - .5) * .9, z = b.z + (Math.random() - .5) * .9; this.fx.explosion(x, b.y + .25, z, 1.1); AUD.sfxPlay('boom', .5); } });
-    this.later.push({ t: 1.25, fn: () => { if (b.owner === 1) return; const k = Math.max(0, b.count) * cut; b.count -= k; b.stun = Math.max(b.stun, 3); b.hitT = .5; b.dmg = Math.min(1.3, (b.dmg || 0) + .4); this.stats.killed += k; this.fx.shake(.25); this.emit('stamp', b, 'STRIKE!', 'good'); } });
-    AUD.sfxPlay('charge'); AUD.say('Precision strike inbound', 'ps'); return true;
+    this.later.push({ t: 1.25, fn: () => { if (b.owner === 1) return; const k = Math.max(0, b.count) * cut; b.count -= k; b.stun = Math.max(b.stun, 3); b.hitT = .5; b.dmg = Math.min(1.3, (b.dmg || 0) + .4); this.stats.killed += k; this.fx.shake(.25); this.emit('stamp', b, HSK[RACE[1]].s2[0].toUpperCase() + '!', 'good'); } });
+    H.roarT = 1; AUD.sfxPlay('charge'); AUD.say(RACE[1] === 5 ? 'Bio blast' : 'Precision strike inbound', 'ps'); return true;
   },
   // enemy (and demo) heroes: passives, auto-skills and orders
   heroAI(s, dt, S) {
-    const f = s.owner, T = this.terrain, seen = !this.fogOn || s.vis, foes = r => S.filter(q => q.n > 0 && q.owner !== f && !q.U.air && Math.hypot(q.x - s.x, q.z - s.z) < r);
-    if (f === 2) {
+    const f = s.owner, rf = RACE[f], T = this.terrain, seen = !this.fogOn || s.vis, foes = r => S.filter(q => q.n > 0 && q.owner !== f && !q.U.air && Math.hypot(q.x - s.x, q.z - s.z) < r);
+    if (rf === 5 || rf === 1) this.heroAI2(s, dt, S, rf);
+    else if (rf === 2) {
       for (const q of S) if (q.n > 0 && q.owner !== f && !q.U.air && !q.hero && Math.abs(q.x - s.x) < 1.5 && Math.abs(q.z - s.z) < 1.5) q.n -= 1.2 * dt * q.U.armor;
       if (s.sk[1] <= 0) { const hit = foes(1.3); let tot = 0; for (const q of hit) tot += q.n;
         if (tot >= 8) { s.sk[1] = HSK[2].s1[2]; for (const q of hit) { const k = q.hero ? 10 : q.n * .8; q.n -= k; s.xp += k; if (q.hero) q.lastHit = f; }
           const h = Math.max(0, T.heightAt(s.x, s.z)); this.fx.ring(s.x, h + .1, s.z, 0xc9a26b, .2, 2.4, .6); this.fx.ring(s.x, h + .1, s.z, 0xff6040, .2, 1.6, .5); if (seen) { this.fx.shake(.2); AUD.sfxPlay('boom'); } this.skillFx(s, HSK[2].s1[0]); } }
       if (s.lv >= 2 && s.siege && s.sk[2] <= 0) { s.sk[2] = HSK[2].s2[2]; s.bzT = 6; this.skillFx(s, HSK[2].s2[0]); }
-    } else if (f === 3) {
+    } else if (rf === 3) {
       if (s.sk[1] <= 0) { let best = null, bd = 5; for (const b of this.bases) if (b.owner > 0 && b.owner !== f && b.count > 4) { const d = Math.hypot(b.x - s.x, b.z - s.z); if (d < bd) { bd = d; best = b; } }
         if (best) { s.sk[1] = HSK[3].s1[2]; const k = Math.min(15, best.count * .25); best.count -= k; best.hitT = .4; best.jig = .3;
           const from = new THREE.Vector3(s.x, Math.max(0, T.heightAt(s.x, s.z)) + .5, s.z), to = new THREE.Vector3(best.x, best.y + .35, best.z); this.fx.beamTo(from, to, 0xffe08a, .06, .3); this.fx.explosion(to.x, to.y, to.z, 1); AUD.sfxPlay('lance', .5);
-          if (best.owner === 1) this.emit('msg', `${HERO[3]} rail-sniped ${best.def.name}`, 'bad'); this.skillFx(s, HSK[3].s1[0]); } }
+          if (best.owner === 1) this.emit('msg', `${HERO[f]} rail-sniped ${best.def.name}`, 'bad'); this.skillFx(s, HSK[3].s1[0]); } }
       if (s.lv >= 2 && s.park && s.at && !s.at.mines && !s.at.def.sea && s.sk[2] <= 0) { s.sk[2] = HSK[3].s2[2]; s.at.mines = true; s.at.mineN = 6; this.addons(s.at); this.skillFx(s, HSK[3].s2[0]); }
-    } else if (f === 4) {
+    } else if (rf === 4) {
       if (s.lv >= 2 && s.sk[2] <= 0) { let best = null, bd = 1.8; for (const q of S) if (q.n > 0 && q.n <= 25 && q.owner !== f && !q.hero) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
         if (best) { s.sk[2] = HSK[4].s2[2]; const prev = best.owner; best.owner = f; best.mined = null;
           let tg = null, td = 1e9; for (const b of this.bases) if (b.owner !== f) { const d = Math.hypot(b.x - best.x, b.z - best.z); if (d < td) { td = d; tg = b; } } if (tg) best.to = tg;
-          this.fx.ring(best.x, Math.max(0, T.heightAt(best.x, best.z)) + .15, best.z, 0xc89bff, .1, .9, .6); this.skillFx(s, HSK[4].s2[0]); if (prev === 1) this.emit('msg', `${HERO[4]} mind-controlled one of our squads!`, 'bad'); } }
+          this.fx.ring(best.x, Math.max(0, T.heightAt(best.x, best.z)) + .15, best.z, 0xc89bff, .1, .9, .6); this.skillFx(s, HSK[4].s2[0]); if (prev === 1) this.emit('msg', `${HERO[f]} mind-controlled one of our squads!`, 'bad'); } }
     }
     // orders: only when resting at a base
     s.orderT -= dt; if (s.orderT > 0 || s.siege || !s.park) return; s.orderT = 3 + Math.random() * 2;
@@ -2888,6 +2936,108 @@ Object.assign(Game.prototype, {
       const d = Math.hypot(b.x - s.x, b.z - s.z), sc = d + str / pw * 3 - (b.owner === 1 ? 1.5 + ag * 6 : 0) - (b.owner === 0 ? .6 : 0); if (sc < bs) { bs = sc; best = b; } }
     if (best && bs < 12) this.heroMove(s, best);
   },
+});
+
+// ---- v3.7 Chapter II: Titan Foundry + Titan walker (Chapter I reward), the Brood race (hive skin, kaiju hero AI) ----
+const UNAMES = { 1: ['Rifles', 'Tanks', 'Gunships'], 5: ['Skitters', 'Ravagers', 'Wyrms'] };
+const uName = (o, k) => (UNAMES[RACE[o]] || UNAMES[1])[{ inf: 0, tank: 1, air: 2 }[k]];
+
+const _addonsP1 = Game.prototype.addons, _animP1 = Game.prototype.animAddons;
+Object.assign(Game.prototype, {
+  // ---------- Titan Foundry ----------
+  placeFoundry() {   // reward: one of your starting bases is rebuilt as a Titan Foundry (or a nearby free site is handed to you)
+    const B = this.map.bases, hq = B.find(b => b.owner === 1 && b.type === 'hq') || B.find(b => b.owner === 1); if (!hq) return;
+    const land = b => !BT[b.type].sea && b.type !== 'hq' && b.type !== 'citadel', d = b => Math.hypot(b.x - hq.x, b.z - hq.z);
+    const pick = B.filter(b => b.owner === 1 && land(b)).sort((a, b) => d(a) - d(b))[0] || B.filter(b => b.owner === 0 && land(b)).sort((a, b) => d(a) - d(b))[0];
+    if (!pick) return; pick.type = 'foundry'; pick.owner = 1; pick.count = Math.max(pick.count || 0, 12); this.wantTitan = true;
+  },
+  titanInit() { for (const b of this.bases) if (isBrood(b.owner)) this.broodSkin(b); this.ab.titan = { on: !this.demo && this.bases.some(b => b.owner === 1 && b.type === 'foundry'), cd: 25, max: 90 }; },
+  titanOf(f) { for (const s of this.squads) if (s.titan && s.owner === f && s.n > 0) return s; return null; },
+  useTitan(b) {
+    const a = this.ab.titan, T = this.titanOf(1);
+    if (T) { if (!this.heroMove(T, b)) return false; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `Titan moving to guard ${b.def.name}` : `Titan marching on ${b.def.name}`, 'good'); return true; }
+    if (!a.on || a.cd > 0) return false;
+    if (!this.spawnTitan(b)) { this.emit('msg', 'You need a Titan Foundry to build a Titan', 'bad'); return false; } return true;
+  },
+  spawnTitan(to) {
+    const fds = this.bases.filter(b => b.owner === 1 && b.type === 'foundry'); if (!fds.length) return null;
+    const src = fds.sort((a, b) => Math.hypot(a.x - to.x, a.z - to.z) - Math.hypot(b.x - to.x, b.z - to.z))[0], home = to === src;
+    const dest = home ? this.bases.filter(b => b !== src).sort((a, b) => Math.hypot(a.x - src.x, a.z - src.z) - Math.hypot(b.x - src.x, b.z - src.z))[0] : to;
+    const s = this.spawnSquad(src, dest, 60, 'titan'); s.titan = true; s.lat = 0; s.delay = .4; s.drop = .6; s.landT = 0;
+    const L = this.heroPool.titan || (this.heroPool.titan = []); let h = L.pop(); if (!h) { h = buildHero(1, 'titan'); h.userData.fac = 'titan'; this.root.add(h); }
+    h.visible = true; h.scale.set(1, 1, 1); h.rotation.order = 'YXZ'; h.rotation.y = s.yaw; h.position.set(s.x, src.y, s.z); s.hero = h;
+    s.lv = 1; s.xp = 0; s.xpm = 0; s.hp0 = s.hpMax = s.n = 260 * (1 + .03 * this.pk('hero')); s.fireT = 1; s.sk = [0, 99, 99]; s.siege = null; s.cloak = false; s.orderT = 1;
+    s.park = home; s.at = home ? src : null; this.ab.titan.cd = 0;
+    this.fx.ring(src.x, src.y + .15, src.z, 0xffd23f, .3, 2.4, .8); this.fx.ring(src.x, src.y + .15, src.z, FAC[1].hex, .3, 1.6, .6);
+    AUD.sfxPlay('ready'); AUD.say('Titan online', 'tt'); this.emit('msg', 'Titan online: tap the Titan button, then a base, to march it', 'good'); this.emit('stamp', src, 'TITAN ONLINE!', 'good');
+    return s;
+  },
+  titanDied(s) {
+    if (this.demo || s.owner !== 1) return; this.ab.titan.cd = this.ab.titan.max;
+    this.emit('msg', `Titan destroyed: the Foundry rebuilds it in ${this.ab.titan.max}s`, 'bad'); AUD.say('Titan down', 'tdn');
+  },
+  titanFire(s, S) {   // twin shoulder howitzers: splash on squads (air too), then bombard bases in reach
+    const f = s.owner, T = this.terrain; let best = null, bd = 2.4, base = null, tx, tz, ty;
+    for (const q of S) if (q.n > 0 && q.owner !== f) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
+    if (best) { tx = best.x; tz = best.z; ty = best.U.air ? 1 : Math.max(0, T.heightAt(tx, tz)) + .1; }
+    else { base = s.siege; if (!base) { let bd2 = 2.2; for (const b of this.bases) if (b.owner > 0 && b.owner !== f) { const d = Math.hypot(b.x - s.x, b.z - s.z); if (d < bd2) { bd2 = d; base = b; } } }
+      if (!base) { s.fireT = .3; return; } tx = base.x + (Math.random() - .5) * .5; tz = base.z + (Math.random() - .5) * .5; ty = base.y + .3; }
+    s.fireT = 1.15; s.aimY = Math.atan2(tx - s.x, tz - s.z); const y0 = Math.max(0, T.heightAt(s.x, s.z)) + 1.35, c = Math.cos(s.aimY), sn = Math.sin(s.aimY);
+    for (const k of [-1, 1]) { const from = new THREE.Vector3(s.x + c * k * .36 + sn * .45, y0, s.z - sn * k * .36 + c * .45), to = new THREE.Vector3(tx + k * .08, ty, tz); this.fx.bolt(from, to, 0xffb347, 22, .07); this.fx.muzzle(from, 0xffc870, .35); }
+    AUD.sfxPlay('cannon', .7);
+    this.later.push({ t: .18, fn: () => { this.fx.explosion(tx, ty, tz, 1.25); this.fx.sparks(tx, ty + .1, tz, 0xffb347, 8);
+      for (const q of this.squads) if (q.n > 0 && q.owner !== f && Math.hypot(q.x - tx, q.z - tz) < .6) { const dmg = q.hero ? 4 : 3.4 * q.U.armor; q.n -= dmg; if (q.hero) q.lastHit = f; if (f === 1) this.stats.killed += dmg; }
+      if (base && base.owner !== f) { const k = 5 / this.defOf(base); base.count -= k; base.hitT = .4; if (f === 1) this.stats.killed += k; } } });
+  },
+  // biped walk for the kaiju and the Titan: planted footfalls, tail sway, jaw, turret tracking
+  walker(s, H, P, h, dt, time) {
+    const mv = !(s.park || s.siege), K = P.kind === 5; if (s.roarT > 0) s.roarT -= dt;
+    if (mv) s.wph = (s.wph || 0) + dt * (K ? 3.4 : 2.7); const ph = s.wph || 0;
+    for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', mv ? Math.sin(o) * (K ? .4 : .34) : 0); localRot(kn, 'x', mv ? -Math.max(0, Math.sin(o + 1)) * .5 : 0); }
+    if (P.body) P.body.position.y = P.bodyY + (mv ? Math.abs(Math.cos(ph)) * .03 : Math.sin(time * 1.6 + s.id) * .01);
+    const step = Math.floor(ph / Math.PI); if (mv && step !== s.wstep) { s.wstep = step; const sd = step % 2 ? 1 : -1, fx = s.x + Math.cos(s.yaw) * sd * .22, fz = s.z - Math.sin(s.yaw) * sd * .22;
+      this.fx.ring(fx, h + .03, fz, 0xc9a26b, .05, K ? .75 : .6, .45, .6); this.fx.dust(fx, h, fz); }
+    if (K) { if (P.tail) localRot(P.tail, 'z', Math.sin(time * 1.7 + s.id) * .28); if (P.head) localRot(P.head, 'y', Math.sin(time * .9 + s.id) * .22);
+      if (P.jaw) { const want = s.roarT > 0 ? .55 : s.fireT > .35 ? .25 : .06; s.jawA = (s.jawA || 0) + (want - (s.jawA || 0)) * Math.min(1, dt * 10); localRot(P.jaw, 'x', s.jawA); } }
+    else if (P.turret) { const w = (s.aimY ?? H.rotation.y) - H.rotation.y, d = Math.atan2(Math.sin(w), Math.cos(w)); s.tyw = (s.tyw || 0) + (d - (s.tyw || 0)) * Math.min(1, dt * 4); localRot(P.turret, 'y', s.tyw); }
+  },
+  // enemy Brood kaiju (Devour, Spawn Brood) and the Coalition as an enemy warlord (precision strikes)
+  heroAI2(s, dt, S, rf) {
+    const f = s.owner, T = this.terrain, seen = !this.fogOn || s.vis;
+    if (rf === 5) {
+      if (s.sk[1] <= 0) { let best = null, bd = 1.4; for (const q of S) if (q.n > 0 && q.n <= 32 && q.owner !== f && !q.hero && !q.U.air) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
+        if (best) { s.sk[1] = HSK[5].ai1[2]; const k = best.n; best.n = 0; s.n = Math.min(s.hpMax, s.n + k * 1.5); s.xp += k; s.roarT = 1; const h = Math.max(0, T.heightAt(best.x, best.z));
+          this.fx.ring(best.x, h + .1, best.z, 0xff3c8c, .1, 1, .5); this.fx.sparks(best.x, h + .2, best.z, 0xff5fc0, 10); if (seen) AUD.sfxPlay('boom', .4); this.skillFx(s, HSK[5].ai1[0]);
+          if (best.owner === 1) this.emit('msg', `${HERO[f]} devoured one of our squads!`, 'bad'); } }
+      if (s.lv >= 2 && s.sk[2] <= 0) { const mine = this.bases.filter(b => b.owner === f), hive = s.at && s.at.owner === f ? s.at : mine.sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0];
+        const tg = s.siege || (hive && this.bases.filter(b => b.owner !== f).sort((a, b) => Math.hypot(a.x - hive.x, a.z - hive.z) - Math.hypot(b.x - hive.x, b.z - hive.z))[0]);
+        if (hive && tg) { s.sk[2] = HSK[5].ai2[2]; this.spawnSquad(hive, tg, 14, 'inf'); this.fx.ring(hive.x, hive.y + .1, hive.z, FAC[f].hex, .3, 1.8, .6); this.skillFx(s, HSK[5].ai2[0]); } }
+    } else if (rf === 1 && s.sk[1] <= 0) {
+      let best = null, bd = 4.5; for (const b of this.bases) if (b.owner > 0 && b.owner !== f && b.count > 6) { const d = Math.hypot(b.x - s.x, b.z - s.z); if (d < bd) { bd = d; best = b; } }
+      if (best) { s.sk[1] = 24; this.skillFx(s, HSK[1].s2[0]);
+        for (let i = 0; i < 5; i++) this.later.push({ t: .4 + i * .12, fn: () => { this.fx.explosion(best.x + (Math.random() - .5) * .8, best.y + .25, best.z + (Math.random() - .5) * .8, 1); if (seen) AUD.sfxPlay('boom', .35); } });
+        this.later.push({ t: 1, fn: () => { if (best.owner === f) return; best.count -= Math.max(0, best.count) * .35; best.hitT = .5; if (best.owner === 1) this.emit('msg', `${HERO[f]} shelled ${best.def.name}`, 'bad'); } }); }
+    }
+  },
+  // ---------- the Brood's hive skin: creep carpet, bone spines, pulsing egg sacs ----------
+  addons(b) { _addonsP1.call(this, b); this.broodSkin(b); },
+  broodSkin(b) {
+    const A = b.add || (b.add = {}), want = isBrood(b.owner);
+    if (!want) { if (A.brood) { this.root.remove(A.brood.g); A.brood = null; } return; } if (A.brood) return;
+    const M = this.broodM || (this.broodM = {
+      creep: new THREE.MeshStandardMaterial({ color: 0x3b1636, emissive: 0x6a0f52, emissiveIntensity: .25, roughness: .9, transparent: true, opacity: .92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+      bone: new THREE.MeshStandardMaterial({ color: 0xe8dcc2, roughness: .5 }), sac: new THREE.MeshStandardMaterial({ color: 0xff5fc0, emissive: 0xe0359c, emissiveIntensity: 1.4, roughness: .3 }) });
+    const g = new THREE.Group(), R = b.def.r * BS, rr = rng(b.i * 31 + 7); g.position.set(b.x, b.y, b.z);
+    if (!b.def.sea) { const cg = new THREE.CircleGeometry(R * 1.95, 48), pos = cg.attributes.position;
+      for (let i = 1; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), a = Math.atan2(y, x), k = 1 + Math.sin(a * 5 + b.i) * .12 + Math.sin(a * 11 + b.i * 3) * .07; pos.setXY(i, x * k, y * k); }
+      cg.rotateX(-Math.PI / 2); const creep = new THREE.Mesh(cg, M.creep); creep.position.y = .03; creep.renderOrder = 1; creep.receiveShadow = true; g.add(creep); }
+    const sp = [], sacs = [];
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + rr() * .5, d = R * (1.1 + rr() * .35), h = .25 + rr() * .3, c = new THREE.ConeGeometry(.045, h, 6); c.translate(0, h / 2, 0); c.rotateZ(-.35 - rr() * .3); c.rotateY(-a); c.translate(Math.cos(a) * d, 0, Math.sin(a) * d); sp.push(c); }
+    for (let i = 0; i < 4; i++) { const a = rr() * TAU, d = R * (.95 + rr() * .55), r = .07 + rr() * .05, e = new THREE.SphereGeometry(r, 10, 8); e.scale(1, 1.3, 1); e.translate(Math.cos(a) * d, r * 1.1, Math.sin(a) * d); sacs.push(e); }
+    const spm = new THREE.Mesh(mergeGeometries(sp), M.bone), sam = new THREE.Mesh(mergeGeometries(sacs), M.sac); spm.castShadow = true; g.add(spm, sam);
+    this.root.add(g); A.brood = { g };
+  },
+  animAddons(dt, time) { _animP1.call(this, dt, time); if (this.broodM) { this.broodM.sac.emissiveIntensity = 1.1 + Math.sin(time * 3) * .5; this.broodM.creep.emissiveIntensity = .22 + Math.sin(time * 1.3) * .08; } },
 });
 
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
@@ -2998,7 +3148,7 @@ class View {
     }
     // hero name tags: level + armour bar (bosses get a wider red bar)
     if (!game.demo) for (const s of game.squads) { if (!s.hero || s.n <= 0) continue;
-      if (!s.hl) { const d = document.createElement('div'); d.className = 'hlbl ' + (s.owner === 1 ? 'mine' : 'foe'); d.style.setProperty('--c', FAC[s.owner].css); d.innerHTML = `<b>${HERO[s.owner]}</b><span class="hp"><em></em><i class="lv"></i></span>`; $('#labels').appendChild(d); s.hl = d; s.hlLv = 0; s.hlP = -1; }
+      if (!s.hl) { const d = document.createElement('div'); d.className = 'hlbl ' + (s.owner === 1 ? 'mine' : 'foe'); d.style.setProperty('--c', FAC[s.owner].css); d.innerHTML = `<b>${s.titan ? 'Titan' : HERO[s.owner]}</b><span class="hp"><em></em><i class="lv"></i></span>`; $('#labels').appendChild(d); s.hl = d; s.hlLv = 0; s.hlP = -1; }
       const hid = game.fogOn && s.owner !== 1 && !s.vis; if (hid !== s.hlHid) { s.hlHid = hid; s.hl.style.display = hid ? 'none' : ''; } if (hid) continue;
       v.set(s.x, (s.hero ? s.hero.position.y : 0) + 1.15, s.z).project(this.cam); const x = (v.x * .5 + .5) * w, y = (-v.y * .5 + .5) * h; s.sx = x; s.sy = y + 14;
       s.hl.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
@@ -3119,6 +3269,7 @@ const POR = {
 const SPK_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const SPK_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l6 6M22 9l-6 6" stroke="#ff6b5b" stroke-width="2.4" stroke-linecap="round"/></svg>';
 // photo-real commander portraits (assets/portraits/*.webp); the drawn SVG stays as a fallback while it loads
+POR.brood = POR.brood || '';
 const por = k => `<span class="por pimg" style="background-image:url(assets/portraits/${k}.webp)"><svg viewBox="0 0 100 100">${POR[k]}</svg></span>`;
 const ico = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
 const STAR = on => `<svg viewBox="0 0 24 24"><path d="${ICON.hq}" fill="${on ? '#ffb21a' : '#cfcab8'}" stroke="#1d2219" stroke-width="1.4"/></svg>`;
@@ -3173,6 +3324,7 @@ class UI {
   modal(html) { $('#panel').innerHTML = html; this.show('#modal'); $('#panel').scrollTop = 0; const f = $('#panel').querySelector('.btn'); f?.focus({ preventScroll: true }); }
   closeModal() { this.hide('#modal'); }
   title() {
+    applyRace();
     this.closeModal(); if (this.cqClose) this.cqClose(); this.hide('#scrCamp', '#hud', '#scrConq'); this.show('#scrTitle', '#labels');
     this.V.active = false; this.V.idle = true; this.V.sel = []; this.V.drawDrag();
     if (!this.G.demo || !this.G.root) this.G.load(0, true);
@@ -3202,7 +3354,7 @@ class UI {
   brief(i) {
     const s = STAGES[i], f = s.enemies[0]; AUD.setMode('brief');
     this.modal(`<div class="tag">Operation ${i + 1} of ${STAGES.length}</div><h2>${s.name}</h2>
-      <div class="vs n${s.enemies.length}"><div class="side me" style="--c:${FAC[1].css}">${por('vanguard')}<b>${FAC[1].name.split(' ')[0]}</b><small>You</small></div><div class="vsx">VS</div>
+      <div class="vs n${s.enemies.length}"><div class="side me" style="--c:${FAC[1].css}">${por(FAC[1].key)}<b>${FAC[1].name.split(' ')[0]}</b><small>You</small></div><div class="vsx">VS</div>
         <div class="foes">${s.enemies.map(e => `<div class="side" style="--c:${FAC[e].css}">${por(FAC[e].key)}<b>${FAC[e].name.split(' ')[0]}</b><small>${FAC[e].cmd.split(' ').slice(-1)[0]}</small></div>`).join('')}</div></div>
       ${s.enemies.map(e => `<div class="fq" style="--c:${FAC[e].css}">“${FAC[e].quote}”<em>${FAC[e].cmd}, ${FAC[e].name}</em><i class="trait"><b>${TRAIT[e].tag}:</b> ${TRAIT[e].txt}</i></div>`).join('')}
       <div class="fq me" style="--c:${FAC[1].css}">${s.brief}<em>${FAC[1].cmd}, Vanguard Coalition</em></div>
@@ -3216,6 +3368,7 @@ class UI {
     this.closeUpg(); this.cashShown = null; this.V.setZoom?.(1); $('#btnZoom') && ($('#btnZoom').innerHTML = '1×<small>ZOOM</small>');
     this.closeModal(); this.hide('#scrCamp', '#scrTitle'); this.show('#hud', '#labels');
     this.paused = false; this.V.speed = 1; $('#btnSpeed').innerHTML = `1×<small>SPEED</small>`;
+    applyRace(typeof i === 'object' ? i.race : null);
     this.G.perkSrc = this.prog.perk; this.G.resSrc = this.prog.res; this.G.load(i); this.V.active = true; this.V.idle = false; this.V.sel = []; this.V.armed = null;
     const SG = typeof i === 'object' ? i : STAGES[i]; $('#opName').textContent = typeof i === 'object' ? `Conquest · ${SG.name}` : `Op ${i + 1} · ${SG.name}`; $('#ticker').innerHTML = '';
     AUD.setMode('battle'); AUD.target = .15; AUD.say('Battle control online', 'bco');
@@ -3229,19 +3382,19 @@ class UI {
     this.handAnim = { a: hq, b: t }; this.show('#hand');
   }
   buildAbil() {
-    const g = this.G, defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', HSK[1].s1[0], HSK[1].s1[1]], ['hs2', HSK[1].s2[0], HSK[1].s2[1]], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
-    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_1', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
+    const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
+    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_' + RACE[1], 'i') : k === 'titan' ? codexImg('titan', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
     const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
     $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
       if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
-      if (k === 'hs1') { if (!g.heroRally()) { AUD.sfxPlay('click'); this.msg('Rally is still recharging', ''); } this.updAbil(); return; }
+      if (k === 'hs1') { if (!g.heroRally()) { AUD.sfxPlay('click'); this.msg(`${HSK[RACE[1]].s1[0]} is still recharging`, ''); } this.updAbil(); return; }
       const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
       if (k.startsWith('sp') && !g.spHeld(k)) { AUD.sfxPlay('click'); this.msg(`Retake the ${FAC[+k.slice(2)].name} HQ to use ${HQSP[+k.slice(2)].name}`, 'bad'); return; }
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? 'Capture a Sat Uplink to charge the Lance' : 'Still recharging', ''); return; }
-      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'hs2' ? 'Precision Strike: tap an enemy base' : 'Tap an enemy base to strike', 2500); this.updAbil();
+      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'hs2' ? `${HSK[RACE[1]].s2[0]}: tap an enemy base` : k === 'titan' ? (g.titanOf(1) ? 'Tap any base: the Titan marches there' : 'Tap a base: the Titan walks out of your Foundry toward it') : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
     $('#abil').classList.toggle('many', $('#abil').children.length > 4);
     this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); };
@@ -3253,6 +3406,7 @@ class UI {
       b.querySelector('.cd').style.setProperty('--p', `${(lockd ? 1 : a.cd / a.max) * 100}%`);
       b.classList.toggle('ready', a.cd <= 0 && !lockd && this.V.armed !== k); b.classList.toggle('armed', this.V.armed === k); b.classList.toggle('lock', lockd);
       b.querySelector('.sec').textContent = lockd ? '🔒' : a.cd > 0 ? Math.ceil(a.cd) : '';
+      if (k === 'titan') { const H = g.titanOf(1), t = b.querySelector('.t'), w = H ? 'Titan · Move' : 'Titan'; b.classList.toggle('live', !!H); if (t.textContent !== w) t.textContent = w; if (H) b.style.setProperty('--hp', Math.max(0, H.n / H.hpMax).toFixed(2)); }
       if (k === 'hero') { const H = g.heroOf(1), t = b.querySelector('.t'), w = H ? `Move · Lv${H.lv}` : 'Hero'; b.classList.toggle('live', !!H); if (t.textContent !== w) t.textContent = w; if (H) b.style.setProperty('--hp', Math.max(0, H.n / H.hpMax).toFixed(2)); }
     });
   }
@@ -3263,7 +3417,7 @@ class UI {
   banner(f) {
     const old = $('#heroBanner'); old?.remove();
     const d = document.createElement('div'); d.id = 'heroBanner'; d.className = f === 1 ? 'mine' : 'foe'; d.style.setProperty('--c', FAC[f].css);
-    d.innerHTML = `<img class="cdx" src="assets/codex/h_${f}.webp" alt=""><div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
+    d.innerHTML = `<img class="cdx" src="assets/codex/h_${RACE[f]}.webp" alt=""><div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
   hint(t, ms) { clearTimeout(this.hT); const h = $('#hint'); if (!t) { h.classList.add('hide'); return; } h.textContent = t; h.classList.remove('hide'); if (ms) this.hT = setTimeout(() => h.classList.add('hide'), ms); }
@@ -3292,7 +3446,7 @@ class UI {
     el.innerHTML = `<div class="pz">⏸ Battle paused while you upgrade</div><h3><span>${b.def.name} · Lv ${b.lv}</span><button class="x" aria-label="Close and resume">×</button></h3>
       <small>+$${g.incomeOf(b).toFixed(1)}/s income · ${Math.floor(b.count)}/${Math.round(g.capOf(b))} troops · armour ×${g.defOf(b).toFixed(1)}</small>
       <div class="sec">Base</div><div class="row one">${b.lv < 3 ? btn('lv', '', `Upgrade to Lv ${nextLv}`, `+1 build slot · +35% troops/s · +25% capacity · +12% armour`) : btn('lv', '', 'Max level', 'Fully upgraded')}</div>
-      <div class="sec">Train</div><div class="row">${btn('train', 'inf', 'Rifles', 'fast, cheap', u === 'inf' ? 'own' : '')}${btn('train', 'tank', 'Tanks', '4 troops each, hit bases harder', u === 'tank' ? 'own' : '')}${btn('train', 'air', 'Gunships', 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
+      <div class="sec">Train</div><div class="row">${btn('train', 'inf', uName(1, 'inf'), 'fast, cheap', u === 'inf' ? 'own' : '')}${btn('train', 'tank', uName(1, 'tank'), '4 troops each, hit bases harder', u === 'tank' ? 'own' : '')}${btn('train', 'air', uName(1, 'air'), 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
       <div class="sec">Build slots <span class="slots" aria-label="${used} of ${slots} slots used">${'<i class="on"></i>'.repeat(used)}${'<i></i>'.repeat(Math.max(0, slots - used))}</span> ${used}/${slots}</div>
       <div class="sec">Defence</div><div class="row">
         ${it('gun', l => l ? `Gun Mk ${MK[Math.min(3, l + 1)]}` : 'Gun Turret', l => ['auto-cannon picks off troops', 'twin barrels, 75% faster', 'quad barrels + armour plates', 'quad-barrel cannon'][l], 3)}
@@ -3474,10 +3628,23 @@ const CQ_POOL = { oil: { refinery: 2, barracks: 1.6, tower: .9, factory: .9, air
   mines: { barracks: 2, refinery: 1.3, tower: 1, factory: 1, airfield: .8 }, fortress: { tower: 2, barracks: 1.6, obelisk: 1, factory: .9, refinery: .7 },
   academy: { barracks: 2.2, airfield: 1.4, tower: 1, factory: 1, refinery: .8 }, capital: { barracks: 2, tower: 1.4, factory: 1.2, refinery: 1, airfield: 1, obelisk: 1, uplink: .5 } };
 const BIOME = ['snow', 'volcanic', 'desert', 'grass'];   // north (Spectre), west (Crimson), east (Amber), south (Vanguard)
+// chapters: I = the original continent; II = the Rift, a new continent where the Brood swarm rises (unlocked by finishing Chapter I)
+let CQCH = 1, CQSEED = 7;
+const CQ_NAMES2 = ['Hivemaw', 'Gorehollow', 'Spawning Mire', 'Chitin Wastes', 'Broodspire', 'Vein Marsh', 'Ichor Falls', 'Carrion Ridge', 'Maw of Ruin', 'Creepfield',
+  'Obsidian Gate', 'Smelter Crags', 'Ashfall', 'Magma Steps', 'Brimstone', 'Scorch Pass', 'Dust Hollow', 'Glass Dunes', 'Sirocco', 'Sunken Oasis',
+  'Rustwater', 'Tin Coast', 'Rift Edge', 'Shardfall', 'Riftwatch', 'New Haven', 'Bastion Bay', 'Steel Meadow', 'Torch Hill', 'Anvil Point',
+  'Last Rampart', 'Bulwark', 'Signal Rock', 'Driftwood', 'Cape Resolve', 'Ironwood', 'Helix Isle', 'Saltfang', 'Thunder Shoal', 'Gale Point', 'Coldharbor', 'Wyrmrest'];
+const CQ_BIOWORD = { snow: 'frozen north', volcanic: 'volcanic highlands', desert: 'desert', grass: 'green lowlands', hive: 'infested hive lands' };
+const CQ_RACE2 = { vanguard: [0, 1, 2, 3, 5], brood: [0, 5, 2, 3, 1] };
+function cqChapter(ch, side) {   // switch the active world: seed, biome palette and races
+  CQCH = ch; CQSEED = ch === 2 ? 19 : 7;
+  BIOME.splice(0, 4, ...(ch === 2 ? (side === 'brood' ? ['snow', 'volcanic', 'desert', 'hive'] : ['hive', 'volcanic', 'desert', 'grass']) : ['snow', 'volcanic', 'desert', 'grass']));
+  applyRace(ch === 2 ? CQ_RACE2[side || 'vanguard'] : null);
+}
 
 // ---- world generation (deterministic) ----
 const CQW = { seed: 0, w: null };
-function cqWorld(seed = 7) {
+function cqWorld(seed = CQSEED) {
   if (CQW.w && CQW.seed === seed) return CQW.w;
   const N = makeNoise(seed), N2 = makeNoise(seed + 11), N3 = makeNoise(seed + 23), R = rng(seed * 97 + 5);
   const GW = 150, GH = 200, X0 = -5, Z0 = -6.67, DX = 10 / (GW - 1), DZ = 13.34 / (GH - 1), n = GW * GH;
@@ -3521,8 +3688,8 @@ function cqWorld(seed = 7) {
 }
 const cqAdj = (a, b) => { const W = cqWorld(); return a.id !== b.id && W.adj[a.id] && W.adj[a.id].has(b.id); };
 
-function cqNew() {
-  const W = cqWorld(); const regs = W.regs.map((r, i) => ({ id: r.id, owner: 0, name: CQ_NAMES[i % CQ_NAMES.length], perk: 'industry', wins: 0 }));
+function cqNew(ch = 1, side = 'vanguard') {
+  const W = cqWorld(); const NM = ch === 2 ? CQ_NAMES2 : CQ_NAMES; const regs = W.regs.map((r, i) => ({ id: r.id, owner: 0, name: NM[i % NM.length], perk: 'industry', wins: 0 }));
   // starting realms: Spectre the frozen north, Crimson the volcanic west, Amber the eastern desert; Vanguard holds a southern foothold
   W.regs.forEach((r, i) => { const g = regs[i]; g.owner = r.z < -2.35 ? 4 : r.z > 2.3 ? 0 : r.x < 0 ? 2 : 3;
     g.perk = ({ 0: ['fortress', 'industry', 'mines'], 1: ['mines', 'industry', 'fortress'], 2: ['oil', 'oil', 'mines'], 3: ['academy', 'industry', 'oil'] })[r.biome][i % 3]; });
@@ -3531,11 +3698,12 @@ function cqNew() {
   byD(0, .4).slice(0, 3).forEach(r => { if (regs[r.id].owner !== 1) regs[r.id].owner = 0; });
   const cap = (f, pick) => { const L = W.regs.filter(r => regs[r.id].owner === f).sort(pick)[0]; if (L) { regs[L.id].perk = 'capital'; regs[L.id].cap = f; } };
   cap(4, (a, b) => a.z - b.z); cap(2, (a, b) => a.x - b.x); cap(3, (a, b) => b.x - a.x); cap(1, (a, b) => b.z - a.z);
-  return { v: 2, seed: 7, regs, turn: 0, threat: null, log: ['The world war begins. Take the warlords’ lands one region at a time.'], sel: null, done: false };
+  const log = ch === 2 ? [side === 'brood' ? 'Chapter II · The Rift. The Brood awakens in the south: consume every land on this continent.' : 'Chapter II · The Rift. A swarm boils out of the northern hive lands. Burn the Brood out and take the Rift.'] : ['The world war begins. Take the warlords’ lands one region at a time.'];
+  return { v: 2, seed: CQSEED, ch, side, regs, turn: 0, threat: null, log, sel: null, done: false };
 }
 
 // ---- 3D war map renderer ----
-const CQ_COL = { snow: [[.93, .95, .98], [.78, .83, .88]], volcanic: [[.42, .33, .3], [.25, .2, .19]], desert: [[.89, .76, .52], [.78, .6, .38]], grass: [[.45, .66, .32], [.24, .45, .2]] };
+const CQ_COL = { hive: [[.42, .22, .38], [.24, .11, .22]], snow: [[.93, .95, .98], [.78, .83, .88]], volcanic: [[.42, .33, .3], [.25, .2, .19]], desert: [[.89, .76, .52], [.78, .6, .38]], grass: [[.45, .66, .32], [.24, .45, .2]] };
 class WarMap {
   constructor(host, ui) {
     this.ui = ui; this.W = cqWorld(); const W = this.W; this.host = host;
@@ -3591,10 +3759,12 @@ class WarMap {
     this.terrain.geometry.attributes.color.needsUpdate = true;
   }
   props() { // forests, rocks, cacti and towns scattered by biome; instanced so the whole continent is a handful of draws
-    const W = this.W, R = rng(4242), trees = [], rocks = [], cacti = [], houses = [];
+    const W = this.W, R = rng(4242), trees = [], rocks = [], cacti = [], houses = [], spires = [];
     for (let t = 0; t < 9000; t++) { const i = (R() * W.GW) | 0, j = (R() * W.GH) | 0, k = j * W.GW + i; if (!W.land[k] || W.elev[k] > .3 || W.elev[k] < .05) continue;
       const x = W.X0 + i * W.DX + (R() - .5) * W.DX, z = W.Z0 + j * W.DZ + (R() - .5) * W.DZ, y = W.elev[k] * this.VS, b = W.bio[k], wet = W.wet[k];
-      if ((b === 3 || b === 0) && wet > .48 && trees.length < 2400) trees.push([x, y, z, .6 + R() * .6, b]);
+      const bn = BIOME[b];
+      if (bn === 'hive') { if (R() < .22 && spires.length < 700) spires.push([x, y, z, .5 + R() * .8]); }
+      else if ((bn === 'grass' || bn === 'snow') && wet > .48 && trees.length < 2400) trees.push([x, y, z, .6 + R() * .6, bn === 'snow' ? 0 : 3]);
       else if (b === 2 && R() < .25 && cacti.length < 500) cacti.push([x, y, z, .6 + R() * .5]);
       else if (b === 1 && R() < .3 && rocks.length < 700) rocks.push([x, y, z, .5 + R() * .9]); }
     for (const r of W.regs) { const RR = rng(r.id * 13 + 1); for (let h = 0; h < 6; h++) { const a = RR() * 6.28, d = .08 + RR() * .2; houses.push([r.ax + Math.cos(a) * d, r.ay * this.VS, r.az + Math.sin(a) * d, .7 + RR() * .6, RR() * 3]); } }
@@ -3605,6 +3775,7 @@ class WarMap {
     trees.forEach((p, i) => treeM.setColorAt(i, p[4] === 0 ? new THREE.Color(.75, .88, .82) : new THREE.Color(1, 1, 1))); if (treeM.instanceColor) treeM.instanceColor.needsUpdate = true;
     inst(new THREE.DodecahedronGeometry(.045, 0), new THREE.MeshStandardMaterial({ color: 0x5a4a42, roughness: .95, flatShading: true }), rocks, (D, p) => { D.position.set(p[0], p[1] + .005, p[2]); D.scale.set(p[3] * .55, p[3] * .4, p[3] * .55); D.rotation.set(p[0], p[2], 0); });
     inst(new THREE.CylinderGeometry(.012, .014, .1, 6).translate(0, .05, 0), new THREE.MeshStandardMaterial({ color: 0x5f8a3a, roughness: .8 }), cacti, (D, p) => { D.position.set(p[0], p[1], p[2]); D.scale.setScalar(p[3]); D.rotation.set(0, 0, 0); });
+    inst(new THREE.ConeGeometry(.022, .16, 5).translate(0, .08, 0), new THREE.MeshStandardMaterial({ color: 0xe0359c, emissive: 0x7a1052, emissiveIntensity: .5, roughness: .5 }), spires, (D, p) => { D.position.set(p[0], p[1], p[2]); D.scale.set(p[3], p[3] * 1.3, p[3]); D.rotation.set((p[0] * 7) % .5 - .25, 0, (p[2] * 5) % .5 - .25); });
     const hg = vc(mergeGeometries([new THREE.BoxGeometry(.06, .05, .06).translate(0, .025, 0), new THREE.ConeGeometry(.052, .04, 4).rotateY(Math.PI / 4).translate(0, .07, 0)].map(x => x.toNonIndexed())), y => y > .05 ? [.62, .24, .18] : [.92, .88, .8]);
     inst(hg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), houses, (D, p) => { D.position.set(p[0], p[1], p[2]); D.scale.setScalar(p[3]); D.rotation.set(0, p[4], 0); });
     // capital citadels: a tower with a faction banner (recoloured as capitals change hands)
@@ -3654,8 +3825,14 @@ class WarMap {
 }
 
 Object.assign(UI.prototype, {
-  cq() { let C = store.get('conquest', null); if (!C || C.v !== 2 || !C.regs || C.regs.length !== cqWorld().regs.length) { const had = C && C.regs; C = cqNew(); if (had) C.log.push('The war map was redrawn as a real continent — a new world war begins.'); store.set('conquest', C); } return C; },
-  cqSave(C) { store.set('conquest', C); },
+  cqKey() { return CQCH === 2 ? 'conquest2' : 'conquest'; },
+  cq() { let C = store.get(this.cqKey(), null);
+    if (CQCH === 2) { if (!C || C.v !== 2 || !C.regs || C.regs.length !== cqWorld().regs.length) { C = cqNew(2, (C && C.side) || this.cqSide || 'vanguard'); store.set('conquest2', C); } return C; }
+    if (!C || C.v !== 2 || !C.regs || C.regs.length !== cqWorld().regs.length) { const had = C && C.regs; C = cqNew(); if (had) C.log.push('The war map was redrawn as a real continent — a new world war begins.'); store.set('conquest', C); }
+    if (C.done && !store.get('cq1done', false)) { store.set('cq1done', true); store.set('titan', true); }
+    return C; },
+  cqSave(C) { store.set(this.cqKey(), C); },
+  ch2Open() { return !!store.get('cq1done', false); },
   cqBonus(C) { const B = { inc: 0, prod: 0, cash: 0, fort: 0, dmg: 0 };
     for (const g of C.regs) if (g.owner === 1) { const P = CQ_PERK[g.perk]; if (P.key === 'all') { B.inc += P.v; B.prod += P.v; B.fort += P.v; B.dmg += P.v; } else B[P.key] += P.v; }
     B.inc = Math.min(B.inc, .6); B.prod = Math.min(B.prod, .5); B.fort = Math.min(B.fort, .45); B.dmg = Math.min(B.dmg, .4); B.cash = Math.min(B.cash, 900); return B; },
@@ -3664,7 +3841,7 @@ Object.assign(UI.prototype, {
     const near = C.regs.filter(x => cqAdj(x, g) && x.owner > 1 && x.owner !== attacker).map(x => x.owner);
     const lead = attacker > 1 ? attacker : (near[0] || 2 + (g.id % 3));
     const enemies = [lead, ...[...new Set(near)].filter(f => f !== lead)].slice(0, 1 + Math.min(2, Math.floor(mine / 6)));
-    const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0)))), tag = CQ_PERK[g.perk], bio = ['frozen', 'volcanic', 'desert', 'green'][cqWorld().regs[g.id].biome];
+    const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0) + (CQCH === 2 ? 4 : 0)))), tag = CQ_PERK[g.perk], bio = CQ_BIOWORD[BIOME[cqWorld().regs[g.id].biome]];
     // how deep is this land in the enemy realm? hops from your border, and hops to the warlord's capital
     const hops = from => { const D = new Map(from.map(x => [x.id, 0])), q = from.map(x => x.id); while (q.length) { const a = q.shift(); for (const b of cqWorld().adj[a]) if (!D.has(b)) { D.set(b, D.get(a) + 1); q.push(b); } } return D; };
     const depth = defend || lead < 2 || g.owner !== lead ? 1 : Math.max(1, hops(C.regs.filter(x => x.owner !== lead)).get(g.id) ?? 1);   // how far inside the warlord's realm (1 = its frontier)
@@ -3674,16 +3851,20 @@ Object.assign(UI.prototype, {
     return { name: g.name, seed: 5000 + g.id * 31 + (g.wins + (C.turn || 0)) * 7, si: eq, n: Math.min(46, Math.round(20 + eq * .8 + (g.cap ? 4 : 0))), size: Math.min(1.75, .95 + eq * .03),
       enemies, pool: Object.assign({ uplink: .4 }, CQ_POOL[g.perk]), feature: null, garr: Math.round(8 + eq * .5 + (g.cap ? 4 : 0) + (defend ? 0 : (depth - 1) * 2)), par: 300 + eq * 12 + leadExtra * 10,
       ai: { think: Math.max(2, 3 - eq * .03), aggr: .38 + eq * .008, prod: .85 + eq * .006, lance: true }, intel: [], unlock: ['air', 'drop', 'lance', 'hero'],
-      defend: defend ? 2 : 0, bonus: this.cqBonus(C), enemyCitadel: g.cap && eq >= 9, extraBy, capitalOf: isCap ? lead : 0, depth, capHops, garrBonus: depth * 2,
+      race: RACE.slice(), chapter: CQCH, defend: defend ? 2 : 0, bonus: this.cqBonus(C), enemyCitadel: g.cap && eq >= 9, extraBy, capitalOf: isCap ? lead : 0, depth, capHops, garrBonus: depth * 2,
       brief: defend ? `${FAC[defend].name} forces are invading ${g.name}. Hold the region or lose its ${tag.name}.` : `${g.name}, ${bio} lands · ${tag.name}. ${attacker > 1 ? `Held by the ${FAC[attacker].name}: they start with ${2 + leadExtra} bases.` : 'Unclaimed land: take it before the warlords do.'}${isCap ? ` This is the ${FAC[lead].name} capital: a fully fortified HQ and their strongest garrisons.` : ''}` };
   },
-  conquest() {
+  conquest(ch) {
+    ch = ch || this.cqCh || 1; if (ch === 2 && !this.ch2Open()) ch = 1; this.cqCh = ch;
+    if (ch === 2) { const C2 = store.get('conquest2', null); if (!C2 || !C2.regs) { cqChapter(1); return this.cqPickSide(); } cqChapter(2, C2.side); } else cqChapter(1);
     this.cq(); AUD.setMode('menu'); this.hide('#scrTitle', '#scrCamp', '#hud', '#labels'); this.show('#scrConq'); this.V.active = false; this.cqOpen = true;
-    if (!this.wm) { $('#scrConq').innerHTML = `<div id="cqMap"></div><div class="cqui"><div class="bar"><button class="ico" id="cqBack" aria-label="Back">◀</button><h2>Conquest</h2><button class="btn alt sm" id="cqArm">Armory</button><button class="btn alt sm" id="cqReset">New war</button></div><div class="cqtop" id="cqTop"></div></div><div class="cqbot" id="cqBot"></div>`;
+    if (!this.wm) { $('#scrConq').innerHTML = `<div id="cqMap"></div><div class="cqui"><div class="bar"><button class="ico" id="cqBack" aria-label="Back">◀</button><h2 class="sr">Conquest</h2><div class="chs"><button class="ch ${ch === 1 ? 'on' : ''}" id="cqCh1">Ch I</button><button class="ch ${ch === 2 ? 'on' : ''} ${this.ch2Open() ? '' : 'lock'}" id="cqCh2">${this.ch2Open() ? '' : '🔒 '}Ch II</button></div><button class="btn alt sm" id="cqArm">Armory</button><button class="btn alt sm" id="cqReset">New war</button></div><div class="cqtop" id="cqTop"></div></div><div class="cqbot" id="cqBot"></div>`;
       this.wm = new WarMap($('#cqMap'), this); this.wm.onPick = id => { AUD.sfxPlay('click'); const C2 = this.cq(); C2.sel = id; this.cqSave(C2); this.cqRefresh(); };
       $('#cqBack').onclick = () => { AUD.sfxPlay('click'); this.cqClose(); this.title(); };
       $('#cqArm').onclick = () => { AUD.sfxPlay('click'); this.armory(); };
-      $('#cqReset').onclick = () => { if (!confirm('Start a new world war? Your Conquest map resets (campaign, Armory and ranks are kept).')) return; this.cqSave(cqNew()); this.cqRefresh(); }; }
+      $('#cqCh1').onclick = () => { if (this.cqCh === 1) return; AUD.sfxPlay('click'); this.cqClose(); this.conquest(1); };
+      $('#cqCh2').onclick = () => { AUD.sfxPlay('click'); if (!this.ch2Open()) { const left = this.cq().regs.filter(x => x.owner !== 1).length; this.msg(`Chapter II unlocks when you conquer all of Chapter I (${left} regions to go). Reward: the Titan Foundry.`, 'bad'); return; } if (this.cqCh === 2) return; this.cqClose(); this.conquest(2); };
+      $('#cqReset').onclick = () => { if (!confirm(`Start a new war in Chapter ${this.cqCh === 2 ? 'II' : 'I'}? This map resets (campaign, Armory, ranks and rewards are kept).`)) return; if (this.cqCh === 2) { store.set('conquest2', null); this.cqClose(); return this.cqPickSide(); } this.cqSave(cqNew()); this.cqRefresh(); }; }
     this.cqRefresh();
   },
   cqClose() { this.cqOpen = false; if (this.wm) { this.wm.dispose(); this.wm = null; } this.hide('#scrConq'); },
@@ -3691,19 +3872,28 @@ Object.assign(UI.prototype, {
     const C = this.cq(); this.wm.set(C); const cnt = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }; C.regs.forEach(g => cnt[g.owner]++); const total = C.regs.length;
     const fill = f => f === 0 ? '#cfc8b4' : FAC[f].css, front = g => g.owner !== 1 && C.regs.some(o => o.owner === 1 && cqAdj(o, g)), B = this.cqBonus(C);
     $('#cqTop').innerHTML = `<div class="terr">${[1, 2, 3, 4, 0].map(f => `<i style="flex:${cnt[f] || .001};background:${fill(f)}"></i>`).join('')}</div>
-      <div class="wls"><div class="wl me" style="--c:${FAC[1].css}">${por('vanguard')}<b>${cnt[1]}</b></div>${[2, 3, 4].map(f => `<div class="wl ${cnt[f] ? '' : 'out'}" style="--c:${FAC[f].css}">${por(FAC[f].key)}<b>${cnt[f]}</b></div>`).join('')}<div class="wl tot"><b>${cnt[1]}/${total}</b></div></div>
+      <div class="wls"><div class="wl me" style="--c:${FAC[1].css}">${por(FAC[1].key)}<b>${cnt[1]}</b></div>${[2, 3, 4].map(f => `<div class="wl ${cnt[f] ? '' : 'out'}" style="--c:${FAC[f].css}">${por(FAC[f].key)}<b>${cnt[f]}</b></div>`).join('')}<div class="wl tot"><b>${cnt[1]}/${total}</b></div></div>
       <div class="bon">Your lands: +${Math.round(B.inc * 100)}% income · +${Math.round(B.prod * 100)}% prod · +${Math.round(B.fort * 100)}% armour · +${Math.round(B.dmg * 100)}% dmg · +$${B.cash}</div>`;
     const S = C.regs.find(g => g.id === C.sel), log = `<div class="cqlog">${C.log.slice(-2).reverse().map(l => `<div>${l}</div>`).join('')}</div>`;
     let panel = `<div class="cqp hint">Drag to pan, pinch to zoom. Tap a land bordering yours (gold labels) to attack it.</div>`;
     if (C.threat) { const T = C.regs.find(g => g.id === C.threat.rid); panel = `<div class="cqp thr"><b>⚔ ${T.name} is under attack by the ${FAC[C.threat.f].name}!</b><span>Defend it now, or it falls after your next battle.</span><button class="btn go" id="cqDef">Defend ${T.name}</button></div>`; }
     if (S && !(C.threat && C.threat.rid === S.id)) { const P = CQ_PERK[S.perk], can = front(S) && !C.done, st = can ? this.cqStage(C, S) : null, Rg = cqWorld().regs[S.id];
       panel = `<div class="cqp"><div class="h"><b>${S.name}</b><em style="background:${fill(S.owner)}">${S.owner === 1 ? 'Yours' : S.owner ? FAC[S.owner].name : 'Unclaimed'}</em></div>
-        <span>${P.ico} ${P.name}: ${P.txt}${S.cap ? ' · warlord capital' : ''} · ${['frozen north', 'volcanic highlands', 'desert', 'green lowlands'][Rg.biome]}</span>
+        <span>${P.ico} ${P.name}: ${P.txt}${S.cap ? ' · warlord capital' : ''} · ${CQ_BIOWORD[BIOME[Rg.biome]]}</span>
         ${st ? `<span class="str">${st.capitalOf ? '🏰 CAPITAL FORTRESS · ' : ''}Enemy starts with <b>${2 + st.extraBy[st.enemies[0]]}</b> bases${st.enemies.length > 1 ? ` (+${st.enemies.slice(1).map(f => 2 + st.extraBy[f]).join(', ')} allied)` : ''} · ${st.depth > 1 ? `${st.depth} lands deep in their realm` : 'frontier land'}${st.capHops > 0 && st.capHops < 4 ? ` · ${st.capHops} from their capital` : ''}</span>`+`<span class="foes">vs ${st.enemies.map(f => `<i style="--c:${FAC[f].css}">${por(FAC[f].key)}</i>`).join('')} · threat ${'▮'.repeat(Math.min(5, 1 + Math.floor(st.si / 6)))}${'▯'.repeat(Math.max(0, 4 - Math.floor(st.si / 6)))}</span><button class="btn go" id="cqGo">Attack ${S.name}</button>` : S.owner === 1 ? '<span>Held by you. Its bonus is active.</span>' : '<span class="dim">Not bordering your territory yet.</span>'}</div>`; }
     $('#cqBot').innerHTML = panel + log;
     if ($('#cqGo')) $('#cqGo').onclick = () => { AUD.init(); AUD.sfxPlay('click'); this.cqLaunch(C, S, 0); };
     if ($('#cqDef')) $('#cqDef').onclick = () => { AUD.init(); AUD.sfxPlay('click'); const T = C.regs.find(g => g.id === C.threat.rid); this.cqLaunch(C, T, C.threat.f); };
-    if (C.done) this.msg('The world is yours, Commander. Start a new war to play again.', 'good');
+    if (C.done) this.msg(CQCH === 2 ? 'The Rift is yours. Start a new war to play the other side.' : 'The world is yours, Commander. Chapter II is open, and your Titan Foundry is ready.', 'good');
+  },
+  cqPickSide() {   // first visit to Chapter II: choose a side
+    AUD.setMode('menu'); this.hide('#scrTitle', '#scrCamp', '#hud', '#labels'); this.V.active = false;
+    const card = (side, f, title, txt) => `<button class="side-pick" data-side="${side}" style="--c:${FACDEF[f].css}">${por(FACDEF[f].key)}<b>${title}</b><span>${txt}</span></button>`;
+    this.modal(`<div class="tag" style="text-align:center">Chapter II · The Rift</div><h2 style="text-align:center;margin:4px 0 10px">Choose your side</h2>
+      <div class="sides">${card('vanguard', 1, 'Vanguard Coalition', 'Your army plus the <b>Titan Foundry</b>. Burn the Brood out of its hive lands.')}${card('brood', 5, 'The Brood', 'Play the swarm: skitters, ravagers, wyrms and <b>Gorvax</b>, a kaiju hero. Spawn 35% faster.')}</div>
+      <button class="btn alt" id="spBack" style="width:100%;margin-top:10px">Back</button>`);
+    $('#spBack').onclick = () => { this.closeModal(); this.cqCh = 1; this.conquest(1); };
+    document.querySelectorAll('.side-pick').forEach(b => b.onclick = () => { AUD.init(); AUD.sfxPlay('ready'); const side = b.dataset.side; cqChapter(2, side); this.cqSide = side; store.set('conquest2', cqNew(2, side)); this.closeModal(); this.cqCh = 2; this.conquest(2); });
   },
   cqLaunch(C, g, defend) { const st = this.cqStage(C, g, defend); this.conq = { rid: g.id, defend, st }; this.cqClose(); this.start(st); },
   cqAfter(win) {
@@ -3717,7 +3907,8 @@ Object.assign(UI.prototype, {
     if (!C.threat && Math.random() < Math.min(.65, .35 + C.turn * .02)) {
       const opts = []; for (const m of C.regs.filter(x => x.owner === 1)) for (const e of C.regs) if (e.owner > 1 && cqAdj(e, m)) opts.push([m, e.owner]);
       if (opts.length) { const [t, f] = opts[(Math.random() * opts.length) | 0]; C.threat = { rid: t.id, f }; L.push(`⚔ The ${FAC[f].name} are invading ${t.name}!`); } }
-    if (C.regs.every(x => x.owner === 1)) { C.done = true; L.push('The whole world flies your flag. Conquest complete!'); }
+    if (C.regs.every(x => x.owner === 1) && !C.done) { C.done = true; L.push(CQCH === 2 ? 'The Rift is yours. Chapter II complete!' : 'The whole world flies your flag. Chapter I complete! Reward: Titan Foundry. Chapter II · The Rift is open.');
+      if (CQCH === 1) { store.set('cq1done', true); store.set('titan', true); this.cqReward = true; } }
     if (!C.regs.some(x => x.owner === 1)) { const home = C.regs.find(x => x.cap === 1); home.owner = 1; L.push('Driven to the sea, you regroup at your capital.'); }
     C.sel = q.defend ? C.sel : g.id; this.cqSave(C);
   },
@@ -3731,7 +3922,7 @@ Object.assign(UI.prototype, {
     await loadAssets(p => { $('#loadMsg').textContent = `Loading Blender models… ${Math.round(p * 100)}%`; $('#loadBar').style.width = Math.max(4, p * 100) + '%'; });
     V.kit = new UnitKit(V.scene); G = new Game(V); V.game = G; U = new UI(V, G);
   } catch (e) { $('#loadMsg').textContent = 'Could not start: ' + e.message; throw e; }
-  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero };
+  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero, store, cqChapter, cqNew, HERO, isBrood, race: () => RACE };
   U.title();
   { const L = $('#loading'); L.classList.add('out'); setTimeout(() => L.remove(), 600); }
   let last = performance.now(), time = 0, hudT = 0, fs = last;
