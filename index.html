@@ -123,6 +123,17 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .ts{position:fixed;left:0;right:0;pointer-events:none;backdrop-filter:blur(2.2px);-webkit-backdrop-filter:blur(2.2px)}
 #tsT{top:0;height:15%;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
 #tsB{bottom:0;height:11%;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+#bossBar{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+#bossBar b{font:400 15px "Black Ops One",sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 #1d2219,0 0 6px var(--c)}
+#bossBar span{display:block;width:min(320px,60vw);height:12px;border:2px solid #1d2219;border-radius:7px;background:#1d2219;overflow:hidden}
+#bossBar em{display:block;height:100%;width:100%;background:linear-gradient(#ff8a8a,#d8323c);transition:width .2s}
+.hlbl.boss b{font-size:14px;color:#ffd0d0}.hlbl.boss .hp{width:92px;height:10px}.hlbl.boss .hp em{background:linear-gradient(#ff8a8a,#d8323c)}
+.bossTag{margin:4px auto 8px;padding:6px 10px;border-radius:8px;background:#2a1416;color:#ffd0d0;font:400 13px "Black Ops One",sans-serif;letter-spacing:.05em;text-align:center}
+body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:25;box-shadow:inset 0 0 120px 30px rgba(0,0,0,.45)}
+.mvp{display:grid;gap:6px;margin:8px 0;padding:8px;border-radius:10px;background:#f4f1e6;border:2px solid #e2dccb}
+.mvp .mvpL{display:flex;align-items:center;gap:10px}.mvp .mvpL img,.mvp .mvpi{width:46px;height:46px;border-radius:8px;object-fit:contain;background:#fff;display:grid;place-items:center;font-size:24px;color:#d4a017}
+.mvp b{display:block;font:700 15px "Chakra Petch",sans-serif;color:#1d2219}.mvp small{display:block;font:600 12px "Chakra Petch",sans-serif;color:#5d5a4e}
+.mvp .mvpR{border-top:1px solid #e2dccb;padding-top:6px}.mvp .mvpB{font:700 12px "Chakra Petch",sans-serif;color:#b3262f}
 </style>
 <canvas id="cv"></canvas>
 <div id="labels"></div>
@@ -383,7 +394,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "4.6", "date": "21 Dec 2026 15:30", "notes": "v4.6 \u00b7 Brood bases grow living defences (spine spitters, bile mortars, spore pods, thorn hedges, nerve polyps, watcher eyes, chitin ridges, spawn eggs); the Brood Titan is infested and corrupted; heroes now clearly fire on enemy heroes, moving troops and bases, leading moving targets; acid, bile and spore sprite effects; fixed a crash when a Spectre Titan spawned"};
+const BUILD = {"v": "4.7", "date": "21 Dec 2026 22:30", "notes": "v4.7 \u00b7 every hero gets a tap-to-cast ultimate (Gorvax Burrow Eruption, Orbital Barrage, Inferno Charge, Sandstorm, Phase Collapse); factions play differently: Brood creep swallows nearby neutral bases, Spectre bases cloak, Crimson troops leave burning ground; boss operation every 5th op; slow-motion beat when you take an enemy capital; end-of-battle MVP and best capture"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -2633,6 +2644,7 @@ class Game {
   use(k, b) {
     if (RESERVE[k]) return this.deployReserve(k, b);
     if (k === 'hs2') return this.heroStrike(b);
+    if (k === 'ult') return this.heroUlt(b, 1);
     if (k === 'titan') return this.useTitan(b);
     if (k === 'hero' && this.heroOf(1)) { const H = this.heroOf(1); if (!this.heroMove(H, b)) return false; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `${HERO[1]} moving to guard ${b.def.name}` : `${HERO[1]} moving to assault ${b.def.name}`, 'good'); return true; }
     if (!this.canUse(k, b)) return false;
@@ -3146,7 +3158,7 @@ Object.assign(Game.prototype, {
       if (s.siege) { const b = s.siege;
         if (b.owner === f) { s.siege = null; s.park = true; s.at = b; }
         else { const dps = (s.titan ? 8 : 4.2) * L * pow(s) * (s.bzT > 0 ? 2 : 1) * (f === 1 && !this.demo ? 1 + this.pe('fire') : 1 + this.adapt), k = dps * dt / this.defOf(b);
-          b.count -= k; b.hitT = .3; s.xp += k; if (f === 1) this.stats.killed += k; if (rf === 3) this.cash[f] += k * 1.5;
+          b.count -= k; b.hitT = .3; s.xp += k; if (f === 1) { this.stats.killed += k; const K = s.titan ? 'titanDmg' : 'heroDmg'; this.stats[K] = (this.stats[K] || 0) + k; } if (rf === 3) this.cash[f] += k * 1.5;
           s.n -= (1 + Math.max(0, b.count) * .045) * dt; s.yaw = Math.atan2(b.x - s.x, b.z - s.z);
           if (b.count < 0) { b.count = 2; this.capture(b, f); s.xp += 10; s.siege = null; s.park = true; s.at = b; } } }
       if (f === 1 && !s.titan) { const r = 2.2, m = s.lv >= 3 ? 1.8 : 1.5; for (const b of this.bases) if (b.owner === 1 && Math.hypot(b.x - s.x, b.z - s.z) < r) b.hb = m; }
@@ -3376,7 +3388,7 @@ Object.assign(Game.prototype, {
     const bz = RACE[f] === 5; for (const k of [-1, 1]) { const from = new THREE.Vector3(s.x + c * k * .36 + sn * .45, y0, s.z - sn * k * .36 + c * .45), to = new THREE.Vector3(tx + k * .08, ty, tz); if (bz) { this.fx.bolt(from, to, 0xff4fc0, 16, .1); this.fx.sGlow(from.x, from.y, from.z, 0xff4fc0, .45, .3); this.fx.sFlash(from.x, from.y, from.z, 0xffc0ea, .35); } else { this.fx.bolt(from, to, 0xffb347, 22, .07); this.fx.muzzle(from, 0xffc870, .35); } }
     AUD.sfxPlay('cannon', .7);
     this.later.push({ t: .18, fn: () => { if (bz) { this.bioSplat(tx, ty, tz, 1.4); this.fx.explosion(tx, ty, tz, .6); } else { this.fx.explosion(tx, ty, tz, 1.25); this.fx.sparks(tx, ty + .1, tz, 0xffb347, 8); }
-      for (const q of this.squads) if (q.n > 0 && q.owner !== f && Math.hypot(q.x - tx, q.z - tz) < .6) { const dmg = (q.hero ? 4 : 3.4 * q.U.armor) * (s.mult || 1); q.n -= dmg; if (q.hero) q.lastHit = f; if (f === 1) this.stats.killed += dmg; }
+      for (const q of this.squads) if (q.n > 0 && q.owner !== f && Math.hypot(q.x - tx, q.z - tz) < .6) { const dmg = (q.hero ? 4 : 3.4 * q.U.armor) * (s.mult || 1); q.n -= dmg; if (q.hero) q.lastHit = f; if (f === 1) { this.stats.killed += dmg; this.stats.titanDmg = (this.stats.titanDmg || 0) + dmg; } }
       if (base && base.owner !== f) { const k = 5 * (s.mult || 1) / this.defOf(base); base.count -= k; base.hitT = .4; if (f === 1) this.stats.killed += k; } } });
   },
   // biped walk for the kaiju and the Titan: planted footfalls, tail sway, jaw, turret tracking
@@ -3625,7 +3637,7 @@ Object.assign(Game.prototype, {
       const air = best.U.air, d0 = Math.hypot(best.x - s.x, best.z - s.z), spd = rf === 5 ? 9 : 16, lead = best.park ? 0 : d0 / spd * best.U.speed * (best.spd || 1);
       const tx = best.x + (best.ux || 0) * lead, tz = best.z + (best.uz || 0) * lead;
       s.fireT = rf === 5 ? .75 : .6; const dmg = 1.6 * L * P * (best.hero ? 1.5 : best.U.armor) * (air ? .7 : 1); best.n -= dmg; s.xp += dmg; if (best.hero) best.lastHit = f;
-      if (f === 1) this.stats.killed += dmg; if (rf === 3) this.cash[f] += dmg * 1.5;
+      if (f === 1) { this.stats.killed += dmg; this.stats.heroDmg = (this.stats.heroDmg || 0) + dmg; } if (rf === 3) this.cash[f] += dmg * 1.5;
       if (rf === 5 && !air) for (const q of S) if (q !== best && q.n > 0 && q.owner !== f && !q.U.air && Math.hypot(q.x - tx, q.z - tz) < .4) q.n -= dmg * .35 * q.U.armor;   // acid splash
       s.yaw = Math.atan2(tx - s.x, tz - s.z); s.aimY = s.yaw;
       if (seen) { const from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .32, y0, s.z + Math.cos(s.yaw) * .32), to = new THREE.Vector3(tx, gy(best), tz);
@@ -3637,7 +3649,7 @@ Object.assign(Game.prototype, {
     if (!b) { let bd = R + .5; for (const c of this.bases) if (c.owner > 0 && c.owner !== f) { const d = Math.hypot(c.x - s.x, c.z - s.z) - c.def.r * BS; if (d < bd) { bd = d; b = c; } } }
     if (!b) { s.fireT = .25; return; }
     s.fireT = rf === 5 ? .7 : .55; s.yaw = Math.atan2(b.x - s.x, b.z - s.z); s.aimY = s.yaw;
-    if (b !== s.siege) { const k = .9 * L * P / this.defOf(b); b.count = Math.max(1, b.count - k); b.hitT = .3; s.xp += k; if (f === 1) this.stats.killed += k; }   // shots on the move chip the garrison
+    if (b !== s.siege) { const k = .9 * L * P / this.defOf(b); b.count = Math.max(1, b.count - k); b.hitT = .3; s.xp += k; if (f === 1) { this.stats.killed += k; this.stats.heroDmg = (this.stats.heroDmg || 0) + k; } }   // shots on the move chip the garrison
     if (seen) { const from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .32, y0, s.z + Math.cos(s.yaw) * .32), to = new THREE.Vector3(b.x + (Math.random() - .5) * .45, b.y + .25 + Math.random() * .2, b.z + (Math.random() - .5) * .45);
       this.heroVolley(s, from, to, col, rf, 1.2, true); }
   },
@@ -3694,6 +3706,156 @@ function infestTitan(g, P, sz) {
   INF.titans.push({ g, pts: pts.map(p => { const l = p.clone(); g.worldToLocal(l); return l; }) });
 }
 
+
+
+// ---------- v4.7: hero ultimates, faction traits (Brood creep, Spectre cloak, Crimson fire), boss ops, slow-mo, MVP screen ----------
+const HULT = {
+  1: ['Orbital Barrage', 'Heavy shells rain on a base and every enemy around it', 60, 'Barrage'],
+  2: ['Inferno Charge', 'Charges into a base, setting it and nearby troops ablaze', 55, 'Inferno'],
+  3: ['Sandstorm', 'A storm stuns a base and grinds down troops around it', 55, 'Storm'],
+  4: ['Phase Collapse', 'Blinks to a base and shuts down every defence nearby', 55, 'Collapse'],
+  5: ['Burrow Eruption', 'Burrows underground and erupts under a base, swallowing its garrison', 60, 'Erupt'],
+};
+const _heroInit47 = Game.prototype.heroInit, _heroAbil47 = Game.prototype.heroAbil, _load47 = Game.prototype.load, _upd47 = Game.prototype.update,
+  _draw47 = Game.prototype.draw, _cap47 = Game.prototype.capture, _defOf47 = Game.prototype.defOf, _heroDied47 = Game.prototype.heroDied, _end47 = Game.prototype.end;
+Object.assign(Game.prototype, {
+  load(si, demo = false) { const bb = document.getElementById('bossBar'); if (bb) bb.remove(); this.fires = []; this.slowT = 0; this.boss = null; this.bossT = 0;
+    const r = _load47.call(this, si, demo); this.fires = []; this.bossOp = !this.demo && !(si && typeof si === 'object') && typeof this.si === 'number' && (this.si + 1) % 5 === 0 && !!this.st.enemies; this.boss = null; this.bossT = 0; return r; },
+  heroInit() { _heroInit47.call(this); this.ab.ult = { on: false, cd: 15, max: HULT[RACE[1]][2] }; },
+  heroAbil() { _heroAbil47.call(this); if (this.demo || !this.ab.ult) return; const on = !!this.heroOf(1); if (this.ab.ult.on !== on) { this.ab.ult.on = on; this.emit('abil'); } },
+  defOf(b) { return _defOf47.call(this, b) * (b.cloakT > 0 ? 1.6 : 1); },
+  // ===== hero ultimates: one tap-to-cast move per hero, on a cooldown =====
+  heroUlt(b, f = 1) {
+    const H = this.heroOf(f); if (!H || !b || b.owner === f || H.burT > 0) return false;
+    if (f === 1) { const a = this.ab.ult; if (!a || !a.on || a.cd > 0) return false; a.cd = a.max; this.stats.ults = (this.stats.ults || 0) + 1; }
+    const rf = RACE[f], [name] = HULT[rf], T = this.terrain, fx = this.fx, gy = (x, z) => Math.max(0, T.heightAt(x, z)), good = f === 1;
+    const hitTroops = (x, z, r, frac, heroDmg) => { let k = 0; for (const q of this.squads) if (q.n > 0 && q.owner !== f && !q.U.air && Math.hypot(q.x - x, q.z - z) < r) { const d = q.hero ? heroDmg : q.n * frac; q.n -= d; k += d; if (q.hero) q.lastHit = f; } if (good) { this.stats.killed += k; this.stats.heroDmg = (this.stats.heroDmg || 0) + k; } H.xp += k; };
+    const hitBase = frac => { if (b.owner === f) return; const k = Math.max(0, b.count) * frac; b.count -= k; b.hitT = .5; b.jig = .4; H.xp += k; if (good) { this.stats.killed += k; this.stats.heroDmg = (this.stats.heroDmg || 0) + k; } };
+    const edge = () => { const a = Math.atan2(H.x - b.x, H.z - b.z), r = b.def.r * BS * 1.25; return [b.x + Math.sin(a) * r, b.z + Math.cos(a) * r]; };
+    const goSiege = () => { H.to = b; H.done = false; H.park = false; H.siege = null; H.at = null; };
+    const seen = good || !this.fogOn || b.vis; if (seen) this.emit('stamp', b, name.toUpperCase() + '!', good ? 'good' : 'bad');
+    if (!good && b.owner === 1) this.emit('msg', `Enemy ${HERO[f]} unleashes ${name} on ${b.def.name}!`, 'bad');
+    AUD.say(good ? name : 'Enemy ultimate', 'ult' + rf);
+    if (rf === 5) {   // Burrow Eruption: dive underground, tunnel to the base, burst up through it
+      H.burT = 1.5; H.delay = 1.5; const x0 = H.x, z0 = H.z; this.bioSplat(x0, gy(x0, z0), z0, 1.2); AUD.sfxPlay('rumble');
+      for (let i = 1; i <= 8; i++) this.later.push({ t: i * .15, fn: () => { const u = i / 8, x = x0 + (b.x - x0) * u, z = z0 + (b.z - z0) * u; fx.dust(x, gy(x, z), z); fx.sGlow(x, gy(x, z) + .05, z, 0xff3fb4, .35, .5); fx.ring(x, gy(x, z) + .03, z, 0x7a4a2a, .05, .4, .4, .7); } });
+      this.later.push({ t: 1.3, fn: () => { fx.ring(b.x, b.y + .05, b.z, 0x7a4a2a, .2, 1.6, .5); AUD.sfxPlay('wyrm', .9); } });
+      this.later.push({ t: 1.5, fn: () => { const [ex, ez] = edge(); H.x = ex; H.z = ez; if (H.hero) H.hero.position.set(ex, gy(ex, ez), ez); H.burT = 0; H.roarT = 1.4;
+        this.bioSplat(b.x, b.y + .1, b.z, 2.2); fx.explosion(b.x, b.y + .2, b.z, 1.4); fx.shake(.3); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; fx.add.emit(b.x, b.y + .2, b.z, { vx: Math.cos(a) * 2.6, vy: 2.4, vz: Math.sin(a) * 2.6, grav: -6, life: .9, s0: .14, s1: .05, r: .45, g: .3, b: .2, drag: 1.5 }); }
+        hitBase(.45); b.stun = Math.max(b.stun || 0, 3); hitTroops(b.x, b.z, 1.3, .6, 15); goSiege(); this.slowT = Math.max(this.slowT || 0, good ? .5 : 0); } });
+    } else if (rf === 1) {   // Orbital Barrage: ten heavy shells walk across the base
+      AUD.sfxPlay('charge');
+      for (let i = 0; i < 10; i++) this.later.push({ t: .4 + i * .14, fn: () => { const a = Math.random() * TAU, r = Math.random() * 1.1, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r, y = gy(x, z) + .1;
+        fx.beam(x, y + 3, z, 3, .06, 0xbfe6ff, .18); fx.explosion(x, y, z, 1.05); fx.sFlash(x, y + .3, z, 0xffffff, .5); AUD.sfxPlay('boom', .5); } });
+      this.later.push({ t: 1.9, fn: () => { hitBase(.35); b.stun = Math.max(b.stun || 0, 2); hitTroops(b.x, b.z, 1.4, .45, 12); fx.shake(.25); } });
+    } else if (rf === 2) {   // Inferno Charge: dash to the base, leaving a trail of fire, then set it ablaze
+      const x0 = H.x, z0 = H.z, [ex, ez] = edge(); H.delay = .7; AUD.sfxPlay('charge');
+      for (let i = 1; i <= 7; i++) this.later.push({ t: i * .09, fn: () => { const u = i / 7, x = x0 + (ex - x0) * u, z = z0 + (ez - z0) * u; H.x = x; H.z = z; this.addFire(x, z, f, 7); fx.sGlow(x, gy(x, z) + .2, z, 0xff7a20, .5, .35); } });
+      this.later.push({ t: .7, fn: () => { b.burn = Math.max(b.burn || 0, 8); hitBase(.3); hitTroops(b.x, b.z, 1.2, .4, 10); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, r = b.def.r * BS * 1.4; this.addFire(b.x + Math.cos(a) * r, b.z + Math.sin(a) * r, f, 8); }
+        fx.explosion(b.x, b.y + .2, b.z, 1.2); fx.sBoom(b.x, b.y + .2, b.z, 1.4); AUD.sfxPlay('boom'); goSiege(); } });
+    } else if (rf === 3) {   // Sandstorm: a swirling storm stuns the base and grinds down troops for six seconds
+      AUD.sfxPlay('rumble'); b.stun = Math.max(b.stun || 0, 4); hitBase(.25); const until = this.time + 6;
+      const tick = () => { if (this.time > until || this.over) return; for (let k = 0; k < 6; k++) { const a = Math.random() * TAU, r = .3 + Math.random() * 1.5, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r; fx.sGlow(x, gy(x, z) + .2 + Math.random() * .5, z, 0xe8c070, .45, .6); }
+        fx.smoke.emit(b.x + (Math.random() - .5) * 2, b.y + .3, b.z + (Math.random() - .5) * 2, { vx: (Math.random() - .5) * 2, vy: .3, life: 1, s0: .3, s1: .9, r: .9, g: .78, b: .55, a: .6, drag: 1 });
+        for (const q of this.squads) if (q.n > 0 && q.owner !== f && !q.U.air && Math.hypot(q.x - b.x, q.z - b.z) < 1.7) { const d = (q.hero ? 1 : 1.4 * q.U.armor) * .2; q.n -= d; q.slowT = .4; if (good) { this.stats.killed += d; this.stats.heroDmg = (this.stats.heroDmg || 0) + d; } }
+        this.later.push({ t: .2, fn: tick }); };
+      tick();
+    } else {   // Phase Collapse: blink to the base and shut down every defence around it
+      const [ex, ez] = edge(); fx.ring(H.x, gy(H.x, H.z) + .2, H.z, 0xc89bff, .2, 1.4, .5); H.x = ex; H.z = ez; if (H.hero) H.hero.position.set(ex, gy(ex, ez), ez); fx.ring(ex, gy(ex, ez) + .2, ez, 0xc89bff, 1.4, .2, .5);
+      AUD.sfxPlay('zap', .9); b.stun = Math.max(b.stun || 0, 7); hitBase(.15);
+      for (const c of this.bases) if (c !== b && c.owner !== f && c.owner > 0 && Math.hypot(c.x - b.x, c.z - b.z) < 2.6) { c.stun = Math.max(c.stun || 0, 4); fx.ring(c.x, c.y + .2, c.z, 0xc89bff, .2, 1.2, .6); }
+      for (let k = 0; k < 3; k++) this.later.push({ t: k * .15, fn: () => { fx.ring(b.x, b.y + .2, b.z, 0xc89bff, .1, 2.6, .7); fx.sGlow(b.x, b.y + .5, b.z, 0xb48cff, 1.2, .5); } });
+      goSiege();
+    }
+    return true;
+  },
+  // ===== Crimson burning ground =====
+  addFire(x, z, owner, life = 6) { const F = this.fires || (this.fires = []); if (F.length > 70) F.shift(); F.push({ x, z, owner, t: life, T: life, e: Math.random() }); },
+  updFires(dt) {
+    const F = this.fires; if (!F || !F.length) return; const T = this.terrain, fx = this.fx, lite = fx.lite > 1;
+    for (const p of F) { p.t -= dt; const y = Math.max(0, T.heightAt(p.x, p.z)); p.e += dt * (lite ? 1.5 : 3) * Math.min(1, p.t / 1.5 + .2);
+      if (p.e >= 1) { p.e -= 1; fx.sGlow(p.x + (Math.random() - .5) * .18, y + .06 + Math.random() * .1, p.z + (Math.random() - .5) * .18, Math.random() < .5 ? 0xd8400c : 0xff6a1a, .2, .45); if (Math.random() < .3) fx.smoke.emit(p.x, y + .15, p.z, { vy: .5, life: .9, s0: .08, s1: .3, r: .25, g: .2, b: .18, a: .45, drag: 1 }); }
+      for (const q of this.squads) if (q.n > 0 && q.owner !== p.owner && !q.U.air && !q.titan && Math.abs(q.x - p.x) < .3 && Math.abs(q.z - p.z) < .3) { const d = (q.hero ? .8 : 1.5 * q.U.armor) * dt; q.n -= d; if (p.owner === 1) this.stats.killed += d; } }
+    this.fires = F.filter(p => p.t > 0);
+  },
+  // ===== Brood creep: hives slowly swallow nearby neutral bases =====
+  updCreep(dt) {
+    for (const b of this.bases) { if (b.owner !== 0 || b.def.sea) { b.creep = 0; continue; }
+      let hive = null, n = 0; for (const c of this.bases) if (c.owner > 0 && isBrood(c.owner) && Math.hypot(c.x - b.x, c.z - b.z) < 4.2) { n++; hive = hive || c; }
+      if (!hive) { b.creep = Math.max(0, (b.creep || 0) - dt * .05); continue; }
+      b.creep = Math.min(1, (b.creep || 0) + dt * .04 * Math.min(2, n)); b.count -= dt * .6 * Math.min(2, n) * b.creep;
+      if (Math.random() < dt * 3) { const a = Math.random() * TAU, r = Math.random() * b.def.r * BS * 1.6; this.fx.sGlow(b.x + Math.cos(a) * r, b.y + .06, b.z + Math.sin(a) * r, 0xc8287f, .3 + .3 * b.creep, .9); }
+      if (Math.random() < dt * .5) this.fx.ring(b.x, b.y + .04, b.z, 0xc8287f, b.def.r * BS * .4, b.def.r * BS * (1 + b.creep), .9, .5);
+      if (b.count <= .5) { b.count = 3; b.creep = 0; this.capture(b, hive.owner); this.bioSplat(b.x, b.y + .1, b.z, 1.4); if (!this.demo) this.emit('msg', hive.owner === 1 ? `Our creep swallowed ${b.def.name}` : `The Brood creep swallowed ${b.def.name}`, hive.owner === 1 ? 'good' : 'bad'); } }
+  },
+  // ===== Spectre cloaking: their bases flicker out of sight for a few seconds =====
+  updCloak(dt) {
+    for (const b of this.bases) { const sp = b.owner > 0 && RACE[b.owner] === 4;
+      if (!sp) { if (b.cloakT > 0) b.cloakT = 0; b.clT = undefined; continue; }
+      if (b.clT === undefined) b.clT = 8 + Math.random() * 20;
+      if (b.cloakT > 0) { b.cloakT -= dt; if (Math.random() < dt * 4) this.fx.sGlow(b.x + (Math.random() - .5), b.y + .3 + Math.random() * .4, b.z + (Math.random() - .5), 0xb48cff, .35, .5); if (b.cloakT <= 0) this.fx.ring(b.x, b.y + .2, b.z, 0xb48cff, .2, 1.4, .5); continue; }
+      b.clT -= dt; if (b.clT <= 0) { b.clT = 22 + Math.random() * 14; b.cloakT = 8; this.fx.ring(b.x, b.y + .2, b.z, 0xb48cff, 1.4, .2, .5); this.fx.sGlow(b.x, b.y + .5, b.z, 0xb48cff, 1, .5);
+        if (!this.demo && b.owner !== 1 && (!this.fogOn || b.vis)) this.emit('msg', `${b.def.name} has cloaked: its garrison is hidden and harder to hit`, 'bad'); } }
+  },
+  // ===== Boss operations: every fifth op the enemy warlord's hero leads in person =====
+  updBoss(dt) {
+    if (!this.bossOp || this.over) return;
+    if (!this.boss) { this.bossT += dt; if (this.bossT < 12 || this.bossDone) return; const f = this.st.enemies.find(e => this.bases.some(b => b.owner === e)); if (!f) return;
+      const mine = this.bases.filter(b => b.owner === f), tg = this.bases.filter(b => b.owner === 1).sort((a, c) => Math.min(...mine.map(m => Math.hypot(m.x - a.x, m.z - a.z))) - Math.min(...mine.map(m => Math.hypot(m.x - c.x, m.z - c.z))))[0];
+      const old = this.heroOf(f); if (old) { old.n = 0; old.done = true; }
+      const s = tg && this.spawnHero(f, tg); if (!s) { this.bossT = 8; return; }
+      s.boss = true; s.lv = 3; s.hpMax = s.hp0 * HHP[3] * 3.6; s.n = s.hpMax; s.ultCd = 18; if (s.hero) s.hero.scale.setScalar(1.45); this.boss = s;
+      this.emit('msg', `BOSS: ${HERO[f]} leads ${FAC[f].name} in person!`, 'bad'); this.emit('stamp', tg, 'BOSS INCOMING!', 'bad'); AUD.sfxPlay('alarm'); AUD.say('Boss incoming', 'boss');
+      const d = document.createElement('div'); d.id = 'bossBar'; d.innerHTML = `<b>BOSS · ${HERO[f]}</b><span><em></em></span>`; d.style.setProperty('--c', FAC[f].css); document.body.appendChild(d); return; }
+    const s = this.boss, d = document.getElementById('bossBar');
+    if (s.n <= 0 || !this.squads.includes(s)) { this.boss = null; this.bossDone = true; if (d) d.remove(); return; }
+    if (d) d.querySelector('em').style.width = (Math.max(0, s.n / s.hpMax) * 100).toFixed(1) + '%';
+  },
+  heroDied(s) {
+    if (s.boss) { s.boss = false; if (s.hero) s.hero.scale.setScalar(1); if (!this.demo) { const c = 150; if (s.lastHit === 1) this.cash[1] += c; this.slowT = 1.2; this.fx.shake(.3); this.emit('msg', `BOSS DEFEATED: ${HERO[s.owner]} is down! +$${c}`, 'good'); if (s.sx !== undefined) this.emit('stamp', { sx: s.sx, sy: s.sy }, 'BOSS DOWN!', 'good'); AUD.say('Boss defeated', 'bossd'); this.stats.boss = HERO[s.owner]; } const d = document.getElementById('bossBar'); if (d) d.remove(); }
+    if (s.hero && s.hero.scale.x !== 1 && !s.titan) s.hero.scale.setScalar(1);
+    return _heroDied47.call(this, s);
+  },
+  // ===== capital captures get a slow-motion beat; track the best capture for the end screen =====
+  capture(b, owner) {
+    const prev = b.owner, lv = b.lv, kit = this.usedSlots ? this.usedSlots(b) : 0, H = this.heroOf(1), byHero = owner === 1 && H && (H.siege === b || H.to === b);
+    _cap47.call(this, b, owner);
+    if (this.demo || owner !== 1) return;
+    if (byHero) this.stats.heroCaps = (this.stats.heroCaps || 0) + 1;
+    const capital = b.type === 'hq' && prev > 1, sc = (capital ? 6 : 1) * (prev > 1 ? 2 : 1) * (b.def.value || 10) * lv + kit * 12;
+    if (!this.stats.best || sc > this.stats.best.sc) this.stats.best = { sc, name: b.def.name, why: capital ? `${FAC[prev].name} capital` : prev > 1 ? `taken from ${FAC[prev].name}` : 'neutral ground', t: this.time };
+    if (capital) { this.slowT = 1.3; this.emit('stamp', b, 'CAPITAL TAKEN!', 'good'); AUD.say('Enemy capital taken', 'capt'); this.fx.sBoom(b.x, b.y + .4, b.z, 2); }
+  },
+  end(win) { const bb = document.getElementById('bossBar'); if (bb) bb.remove(); return _end47.call(this, win); },
+  update(dt) {
+    _upd47.call(this, dt); if (!this.root || !this.bases) return;
+    this.updFires(dt); this.updCreep(dt); this.updCloak(dt); this.updBoss(dt);
+    // Crimson troops scorch the ground they fight over
+    for (const q of this.squads) { if (q.n <= 0 || RACE[q.owner] !== 2 || q.U.air || q.delay > 0) continue; q.fireT2 = (q.fireT2 ?? Math.random() * 1.5) - dt;
+      if (q.fireT2 <= 0) { q.fireT2 = q.hero ? .6 : 1.6; let near = q.hero; if (!near) for (const o of this.squads) if (o.owner !== q.owner && o.n > 0 && Math.abs(o.x - q.x) < 1.2 && Math.abs(o.z - q.z) < 1.2) { near = true; break; } if (!near && q.to && q.to.owner !== q.owner && Math.hypot(q.to.x - q.x, q.to.z - q.z) < 1.6) near = true; if (near) this.addFire(q.x, q.z, q.owner, 5); } }
+    // enemy heroes cast their ultimates too
+    if (!this.over) for (const s of this.squads) { if (!s.hero || s.titan || s.owner === 1 && !this.demo || s.n <= 0 || s.delay > 0 || !(s.drop >= .6)) continue; if (this.si < 3 && !this.demo && !s.boss) continue;
+      s.ultCd = (s.ultCd ?? 35 + Math.random() * 20) - dt; if (s.ultCd > 0) continue;
+      let best = null, bd = 3.2; for (const b of this.bases) if (b.owner > 0 && b.owner !== s.owner) { const d = Math.hypot(b.x - s.x, b.z - s.z) - (b.owner === 1 ? .8 : 0); if (d < bd) { bd = d; best = b; } }
+      if (best && this.heroUlt(best, s.owner)) s.ultCd = s.boss ? 28 : 55 + Math.random() * 15; else s.ultCd = 4; }
+  },
+  draw(dt, time) {
+    _draw47.call(this, dt, time); if (!this.bases) return;
+    for (const b of this.bases) { const on = !(b.cloakT > 0); if (b.cloakVis === on) continue; b.cloakVis = on; if (b.M && b.M.g) b.M.g.visible = on; if (b.add) for (const k in b.add) { const o = b.add[k]; if (o && o.g && o.g.isObject3D) o.g.visible = on; } }
+    for (const s of this.squads) if (s.hero && s.burT > 0) s.hero.visible = false;
+    for (const s of this.squads) if (s.boss && s.hl && !s.hlB) { s.hlB = 1; s.hl.classList.add('boss'); }
+  },
+});
+// end-of-battle MVP + best capture panel
+function mvpHTML(st) {
+  const r = RACE[1], hd = Math.round(st.heroDmg || 0), td = Math.round(st.titanDmg || 0), caps = st.heroCaps || 0, ults = st.ults || 0;
+  const mvp = hd || caps ? `<div class="mvpL">${codexImg('h_' + r, 'i')}<div><b>MVP · ${HERO[1]}</b><small>${hd} enemy losses dealt · ${caps} base${caps === 1 ? '' : 's'} taken${ults ? ` · ${ults} ultimate${ults === 1 ? '' : 's'}` : ''}</small></div></div>`
+    : td ? `<div class="mvpL">${codexImg('titan', 'i')}<div><b>MVP · Titan</b><small>${td} enemy losses dealt</small></div></div>`
+    : `<div class="mvpL"><div class="mvpi">★</div><div><b>MVP · Your army</b><small>${Math.round(st.killed || 0)} enemy losses · ${st.sent || 0} troops sent</small></div></div>`;
+  const B = st.best, t = B ? Math.floor(B.t) : 0;
+  const best = B ? `<div class="mvpR"><b>Best capture</b><small>${B.name} · ${B.why} · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</small></div>` : `<div class="mvpR"><b>Best capture</b><small>No bases taken</small></div>`;
+  return `<div class="mvp">${mvp}${best}${st.boss ? `<div class="mvpB">Boss defeated: ${st.boss}</div>` : ''}</div>`;
+}
 
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
 class View {
@@ -3818,7 +3980,7 @@ class View {
       v.set(b.x, b.y + (b.type === 'obelisk' ? 2.05 : b.type === 'uplink' ? 1.75 : 1.3), b.z).project(this.cam);
       const x = (v.x * .5 + .5) * w, y = (-v.y * .5 + .5) * h; b.sx = x; b.sy = y + 22;
       b.lbl.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
-      const fogd = game.fogOn && !b.vis && b.owner > 1;
+      const fogd = (game.fogOn && !b.vis && b.owner > 1) || (b.cloakT > 0 && b.owner > 1 && !game.demo);
       if (fogd) { if (b.shown !== -2) { b.shown = -2; b.lblN.textContent = '?'; b.lbl.classList.add('fog'); } } else { if (b.shown === -2 || b.shown === -1) { b.lbl.classList.remove('fog'); b.shown = -1; } }
       const n = Math.floor(b.count + 1e-6);
       if (!fogd && n !== b.shown) { if (n < b.shown && b.hitT > 0 && b.lbl.animate && !(b.popT > performance.now())) { b.popT = performance.now() + 180; b.lbl.animate([{ scale: 1.3 }, { scale: 1 }], { duration: 180, easing: 'ease-out' }); } b.shown = n; b.lblN.textContent = n; }
@@ -3915,6 +4077,7 @@ const ABPIC = {
   hs1: '<svg viewBox="0 0 48 48"><path d="M14 6v38" stroke="#fff" stroke-width="4"/><path d="M16 8h22l-6 7 6 7H16z" fill="#ffd23f"/><path d="M24 40l6-6 6 6M24 33l6-6 6 6" stroke="#fff" stroke-width="3.5" fill="none"/></svg>',
   hs2: '<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M24 5v13M24 34v13M3 26h13M32 26h13" stroke="#fff" stroke-width="3.5"/><circle cx="24" cy="26" r="5" fill="#ff5a3c"/></svg>',
   worm: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="42" rx="19" ry="5" fill="#6b3f2a"/><path d="M8 42c0-16 6-30 18-30s14 10 10 18" stroke="#c23f8c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M8 42c0-16 6-30 18-30s14 10 10 18" stroke="#ff7ad0" stroke-width="2.5" fill="none" stroke-dasharray="3 5"/><circle cx="36" cy="31" r="6.5" fill="#2a0f22"/><path d="M31 27l2 3M36 24v3.5M41 27l-2 3M31 35l2-2M41 35l-2-2" stroke="#fff" stroke-width="2"/></svg>',
+  ult: '<svg viewBox="0 0 48 48"><path d="M24 3l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z" fill="#ffd23f" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg>',
   lance: '<svg viewBox="0 0 48 48"><circle cx="24" cy="8" r="6" fill="#fff"/><rect x="20" y="12" width="8" height="26" fill="#bfe6ff"/><ellipse cx="24" cy="41" rx="16" ry="5" fill="#ffd23f"/></svg>',
 };
 // ---------- Commander portraits (original characters) ----------
@@ -4034,7 +4197,7 @@ class UI {
   }
   brief(i) { applyRace(STAGES[i] && STAGES[i].race || null);
     const s = STAGES[i], f = s.enemies[0]; AUD.setMode('brief');
-    this.modal(`<div class="tag">Operation ${i + 1} of ${STAGES.length}</div><h2>${s.name}</h2>
+    this.modal(`<div class="tag">Operation ${i + 1} of ${STAGES.length}</div><h2>${s.name}</h2>${(i + 1) % 5 === 0 ? `<div class="bossTag">BOSS OPERATION · ${HERO[f]} leads in person</div>` : ''}
       <div class="vs n${s.enemies.length}"><div class="side me" style="--c:${FAC[1].css}">${por(FAC[1].key)}<b>${facShort(FAC[1])}</b><small>You</small></div><div class="vsx">VS</div>
         <div class="foes">${s.enemies.map(e => `<div class="side" style="--c:${FAC[e].css}">${por(FAC[e].key)}<b>${facShort(FAC[e])}</b><small>${FAC[e].cmd.split(' ').slice(-1)[0]}</small></div>`).join('')}</div></div>
       ${s.enemies.map(e => `<div class="fq" style="--c:${FAC[e].css}">“${FAC[e].quote}”<em>${FAC[e].cmd}, ${FAC[e].name}</em><i class="trait"><b>${TRAIT[e].tag}:</b> ${TRAIT[e].txt}</i></div>`).join('')}
@@ -4063,8 +4226,8 @@ class UI {
     this.handAnim = { a: hq, b: t }; this.show('#hand');
   }
   buildAbil() {
-    const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], isBrood(1) ? ['lance', 'Wyrm', 'Burrow wyrm erupts under a base and swallows its garrison'] : ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
-    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_' + RACE[1], 'i') : k === 'titan' ? codexImg('titan', 'i') : `<span class="pic">${k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
+    const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['ult', HULT[RACE[1]][3], HULT[RACE[1]][0] + ': ' + HULT[RACE[1]][1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], isBrood(1) ? ['lance', 'Wyrm', 'Burrow wyrm erupts under a base and swallows its garrison'] : ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
+    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k] && g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_' + RACE[1], 'i') : k === 'titan' ? codexImg('titan', 'i') : `<span class="pic">${k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
     const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
     $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
@@ -4075,7 +4238,7 @@ class UI {
       const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
       if (k.startsWith('sp') && !g.spHeld(k)) { AUD.sfxPlay('click'); this.msg(`Retake the ${FAC[+k.slice(2)].name} HQ to use ${HQSP[+k.slice(2)].name}`, 'bad'); return; }
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? (isBrood(1) ? 'Capture a Sat Uplink to wake the Burrow Wyrm' : 'Capture a Sat Uplink to charge the Lance') : 'Still recharging', ''); return; }
-      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'hs2' ? `${HSK[RACE[1]].s2[0]}: tap an enemy base` : k === 'titan' ? (g.titanOf(1) ? 'Tap any base: the Titan marches there' : 'Tap a base: the Titan walks out of your Foundry toward it') : 'Tap an enemy base to strike', 2500); this.updAbil();
+      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'ult' ? `${HULT[RACE[1]][0]}: tap an enemy base` : k === 'hs2' ? `${HSK[RACE[1]].s2[0]}: tap an enemy base` : k === 'titan' ? (g.titanOf(1) ? 'Tap any base: the Titan marches there' : 'Tap a base: the Titan walks out of your Foundry toward it') : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
     $('#abil').classList.toggle('many', $('#abil').children.length > 4);
     this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); };
@@ -4261,7 +4424,7 @@ class UI {
       <div class="bigstars">${[1, 2, 3].map(k => STAR(k <= stars).replace('<svg', `<svg class="${k <= stars ? 'on' : ''}" style="animation-delay:${k * .25}s"`)).join('')}</div>
       <div class="stats"><div><b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><span>Time</span></div><div><b>${st.captured}</b><span>Bases captured</span></div><div><b>${C.regs.filter(x => x.owner === 1).length}/${C.regs.length}</b><span>World held</span></div></div>
       <div class="cqnews">${news.map(n => `<div>${n}</div>`).join('')}</div>
-      <div class="earn">+${earn} war funds · +${mGain} Merit</div>
+      ${mvpHTML(st)}<div class="earn">+${earn} war funds · +${mGain} Merit</div>
       ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>PROMOTED · ${rankName(rk)}</b><small>Upgrade caps +2</small></div></div>` : ''}
       <div class="row"><button class="btn alt" id="rArm">Armory</button><button class="btn go" id="rWar">War map</button></div></div>`);
     const back = () => { this.V.active = false; this.hide('#hud'); this.G.load(0, true); this.V.idle = true; AUD.setMode('menu'); this.closeModal(); this.conquest(); };
@@ -4280,7 +4443,7 @@ class UI {
       <div class="bigstars">${[1, 2, 3].map(k => STAR(k <= stars).replace('<svg', `<svg class="${k <= stars ? 'on' : ''}" style="animation-delay:${k * .25}s"`)).join('')}</div>
       ${!win ? `<div class="brief">${por(FAC[STAGES[i].enemies[0]].key)}<div class="quote">“${['Predictable.', 'Your flag burns well, Commander.', 'Another day, another island.'][i % 3]}”<em>${FAC[STAGES[i].enemies[0]].cmd}</em></div></div>` : last ? `<div class="brief">${por('vanguard')}<div class="quote">“Every island is ours. Outstanding work, Commander. The war is over.”<em>${FAC[1].cmd}</em></div></div>` : ''}
       <div class="stats"><div><b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><span>Time (par ${Math.floor(STAGES[i].par / 60)}:${String(STAGES[i].par % 60).padStart(2, '0')})</span></div><div><b>${st.captured}</b><span>Bases captured</span></div><div><b>${st.sent}</b><span>Troops deployed</span></div></div>
-      <div class="earn"><span class="coin" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:inline-grid;place-items:center;color:#7a4b00;font:700 12px 'Chakra Petch'">$</span>+${earn} war funds <small style="font:600 12px 'Chakra Petch';color:#7a7768">(total ${P.funds})</small></div>
+      ${mvpHTML(st)}<div class="earn"><span class="coin" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c9890c);display:inline-grid;place-items:center;color:#7a4b00;font:700 12px 'Chakra Petch'">$</span>+${earn} war funds <small style="font:600 12px 'Chakra Petch';color:#7a7768">(total ${P.funds})</small></div>
       ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>PROMOTED · ${rankName(rk)}</b><small>Upgrade caps +2${(() => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === rk) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === rk) l.push(RESERVE[k].name); return l.length ? ' · new: ' + l.join(', ') : ''; })()}</small></div></div>` : ''}
       <button class="armory-btn" id="rArm" style="width:100%;margin:6px 0 8px"><span class="coin">$</span><b>ARMORY</b><small>${rankName(rk)} · +${mGain} Merit</small></button>
       <div class="row">${win && !last ? `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rNext">Next op</button>` : `<button class="btn alt" id="rMap">Map</button><button class="btn go" id="rRetry">${win ? 'Replay' : 'Retry'}</button>`}</div></div>`);
@@ -4613,11 +4776,12 @@ Object.assign(UI.prototype, {
     requestAnimationFrame(frame);
     let dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
     if (G.root && !U.paused && !U.upB) {
-      let sdt = dt * (V.active ? V.speed : 1);
+      const sk = G.slowT > 0 ? .28 : 1; if (G.slowT > 0) G.slowT -= dt; if ((sk < 1) !== !!frame.sm) { frame.sm = sk < 1; document.body.classList.toggle('slowmo', frame.sm); }
+      let sdt = dt * (V.active ? V.speed : 1) * sk;
       while (sdt > 0) { const s = Math.min(sdt, .034); G.update(s); sdt -= s; }
       G.draw(dt, time);
     }
-    V.fx.update(U.paused || U.upB ? 0 : dt); V.updateCamera(dt, time);
+    V.fx.update(U.paused || U.upB ? 0 : dt * (G.slowT > 0 ? .4 : 1)); V.updateCamera(dt, time);
     if (G.bases) V.labels(G);
     if (V.sel.length || V.ptr) V.drawDrag();
     hudT -= dt; if (hudT <= 0) { hudT = .1; U.hud(time); }
