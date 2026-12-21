@@ -383,7 +383,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "4.5", "date": "21 Dec 2026 11:45", "notes": "v4.5 \u00b7 Brood Burrow Wyrm replaces the sky laser; Gorvax shows in briefings, banner and manual and stands bigger in battle; new Brood portrait; land stays green up close with coloured border bands; sharper picture and outlines kept on when the device is busy; sprite muzzle flashes, tracers, fireballs and smoke for firefights and special weapons"};
+const BUILD = {"v": "4.6", "date": "21 Dec 2026 15:30", "notes": "v4.6 \u00b7 Brood bases grow living defences (spine spitters, bile mortars, spore pods, thorn hedges, nerve polyps, watcher eyes, chitin ridges, spawn eggs); the Brood Titan is infested and corrupted; heroes now clearly fire on enemy heroes, moving troops and bases, leading moving targets; acid, bile and spore sprite effects; fixed a crash when a Spectre Titan spawned"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1294,7 +1294,7 @@ function buildHero(fac, kind) {
   if (byName.body) { P.body = q0(byName.body); P.bodyY = P.body.position.y; }
   P.kind = titanK ? 'titan' : fac; if (byName.tail) P.tail = q0(byName.tail); if (byName.head) P.head = q0(byName.head); if (byName.jaw) P.jaw = q0(byName.jaw);
   if (byName.hipR && byName.kneeR) for (const [s, sx] of [['R', 1], ['L', -1]]) P.legs.push([q0(byName['hip' + s]), q0(byName['knee' + s]), sx]);
-  if (fac === 4) for (let i = 0; i < 3; i++) P.legs.push([q0(byName['hip_' + i]), q0(byName['knee_' + i]), i]);
+  if (fac === 4 && !titanK) for (let i = 0; i < 3; i++) P.legs.push([q0(byName['hip_' + i]), q0(byName['knee_' + i]), i]);
   for (let i = 0; i < 6; i++) if (byName['wheel_' + i]) P.wheels.push(q0(byName['wheel_' + i]));
   mergeStatic(g, P.keep); ink(g); for (const k of P.keep) if (!k.isMesh) ink(k);
   g.traverse(o => { if (o.isMesh && o.material !== MAT.ink) for (const m of [].concat(o.material)) enhanceMat(m, m === glow ? { rim: 0, wear: 0 } : { rim: .3, panel: 11, wear: .18, env: .45, scale: 26 }); });
@@ -1340,6 +1340,7 @@ function buildHero(fac, kind) {
     const rest = {}; for (const n in bones) rest[n] = bones[n].quaternion.clone();
     P.hf = { root, bones, rest, y0: root.position.y }; P.legs = [];
   }
+  if (titanK && fac === 5) infestTitan(g, P, sz);
   const mast = new THREE.Group(); mast.visible = fac !== 5; { const wp = P.bannerAt.clone(); P.banHost.worldToLocal(wp); mast.position.copy(wp); } P.banHost.add(mast);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(.008, .01, sz.y * .55, 6), enhanceMat(new THREE.MeshStandardMaterial({ color: 0xc4cad0, metalness: .9, roughness: .3 }), { rim: .4, wear: .1, env: 1 })); pole.position.y = sz.y * .27; mast.add(pole);
   const fg = new THREE.PlaneGeometry(sz.y * .32, sz.y * .2, 8, 3); fg.translate(sz.y * .16, 0, 0);
@@ -2428,7 +2429,7 @@ class Game {
       if (b.add.tur.A.head) b.add.tur.A.head.rotation.y = b.tyaw;
       if (b.tcd > 0) continue; b.tcd = 1 / UPG.gunRof[b.gun]; best.n -= best.U.armor; if (best.hero) best.lastHit = b.owner; this.heat += .02;
       const from = new THREE.Vector3(tp.x + Math.sin(b.tyaw) * .2, b.y + .45, tp.z + Math.cos(b.tyaw) * .2), to = new THREE.Vector3(best.x, best.U.air ? 1.1 : Math.max(0, T.heightAt(best.x, best.z)) + .12, best.z);
-      this.fx.bolt(from, to, best.U.air ? 0x9fe8ff : 0xffc860, 15, .045); this.fx.muzzle(from, 0xffd27a, .22); this.fx.sparks(to.x, to.y, to.z, 0xffd070, 3); AUD.sfxPlay('cannon', .45);
+      if (isBrood(b.owner)) this.bioShot(from, to, 0xff6fd0, .055, 12); else { this.fx.bolt(from, to, best.U.air ? 0x9fe8ff : 0xffc860, 15, .045); this.fx.muzzle(from, 0xffd27a, .22); this.fx.sparks(to.x, to.y, to.z, 0xffd070, 3); AUD.sfxPlay('cannon', .45); }
       if (best.n <= 0 && best.U.air) this.fx.explosion(best.x, 1.05, best.z, .7);
     }
     this.defences(dt, S); this.heroes(dt, S); this.defences2(dt, S);
@@ -2583,21 +2584,21 @@ class Game {
         for (const s of S) if (s.n > 0 && s.owner !== b.owner && !s.U.air) { const d = Math.hypot(s.x - b.x, s.z - b.z); if (d < 3 && d > .5 && (!best || s.n > best.n)) best = s; }
         if (best) { const p = A.art.g.position, want = Math.atan2(best.x - p.x, best.z - p.z); let dy = want - b.ayaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.ayaw += dy * Math.min(1, dt * 6); A.art.yaw.rotation.y = b.ayaw;
           if (b.acd <= 0 && Math.abs(dy) < .3) { b.acd = 2.4; const lead = 1.1 * best.U.speed, tx = best.x + best.ux * lead, tz = best.z + best.uz * lead;
-            const mx = p.x + Math.sin(b.ayaw) * .5, mz = p.z + Math.cos(b.ayaw) * .5; this.fx.muzzle(new THREE.Vector3(mx, b.y + .45, mz), 0xffb060, .4); this.fx.puff(mx, b.y + .45, mz, .5, .3);
-            this.shells.push({ kind: 'shell', x0: mx, y0: b.y + .45, z0: mz, tx, tz, ty: Math.max(0, T.heightAt(tx, tz)), t: 0, dur: 1.1, owner: b.owner, arc: 1.6 }); AUD.sfxPlay('howitzer', .55); } }
+            const mx = p.x + Math.sin(b.ayaw) * .5, mz = p.z + Math.cos(b.ayaw) * .5; if (isBrood(b.owner)) { this.fx.sGlow(mx, b.y + .45, mz, 0xb6ff5a, .45, .35); this.fx.sparks(mx, b.y + .45, mz, 0xc8ff6a, 4); } else { this.fx.muzzle(new THREE.Vector3(mx, b.y + .45, mz), 0xffb060, .4); this.fx.puff(mx, b.y + .45, mz, .5, .3); }
+            this.shells.push({ kind: 'shell', bio: isBrood(b.owner), x0: mx, y0: b.y + .45, z0: mz, tx, tz, ty: Math.max(0, T.heightAt(tx, tz)), t: 0, dur: 1.1, owner: b.owner, arc: 1.6 }); AUD.sfxPlay('howitzer', .55); } }
       }
       if (A.bar) {   // electric barrier: drains and slows every enemy ground squad inside the fence
         const R = A.bar.R; A.bar.band.material.opacity = .26 + Math.random() * .12; let zaps = 0;
         for (const s of S) { if (s.n <= 0 || s.owner === b.owner || s.U.air) continue; const d = Math.hypot(s.x - b.x, s.z - b.z); if (d > R + .1) continue;
           s.n -= 2.6 * dt * s.U.armor; s.slowT = .3; zaps++;
           if (Math.random() < dt * 7) { const [px, pz] = A.bar.pts[(Math.random() * 8) | 0]; const a = new THREE.Vector3(b.x + px, b.y + .36, b.z + pz), c = new THREE.Vector3(s.x, Math.max(0, T.heightAt(s.x, s.z)) + .12, s.z);
-            this.fx.beamTo(a, c, 0x8fe6ff, .03, .12); this.fx.sparks(c.x, c.y, c.z, 0x9fe8ff, 3); AUD.sfxPlay('zap', .5); } }
+            const bc = isBrood(b.owner) ? 0xff4fc0 : 0x8fe6ff; this.fx.beamTo(a, c, bc, .03, .12); this.fx.sparks(c.x, c.y, c.z, bc, 3); if (bc !== 0x8fe6ff) this.fx.sGlow(c.x, c.y, c.z, 0xb6ff5a, .22, .3); AUD.sfxPlay('zap', .5); } }
         A.bar.band.material.opacity += zaps ? .25 : 0;
       }
       if (A.dome2) {   // missile dome: homing interceptors against aircraft
         A.dome2.radar.rotation.y += dt * 3; b.dcd -= dt; if (b.dcd > 0) continue; let best = null, bd = 3.4;
         for (const s of S) if (s.n > 0 && s.owner !== b.owner && s.U.air) { const d = Math.hypot(s.x - b.x, s.z - b.z); if (d < bd) { bd = d; best = s; } }
-        if (best) { b.dcd = 1.2; const p = A.dome2.g.position; for (let k = 0; k < 2; k++) this.shells.push({ kind: 'missile', x0: p.x + (k - .5) * .12, y0: b.y + .55, z0: p.z, target: best, t: -k * .15, dur: .75, owner: b.owner, arc: .9 }); AUD.sfxPlay('missile', .6); }
+        if (best) { b.dcd = 1.2; const p = A.dome2.g.position; for (let k = 0; k < 2; k++) this.shells.push({ kind: 'missile', bio: isBrood(b.owner), x0: p.x + (k - .5) * .12, y0: b.y + .55, z0: p.z, target: best, t: -k * .15, dur: .75, owner: b.owner, arc: .9 }); AUD.sfxPlay('missile', .6); }
       }
     }
     for (const sh of this.shells) {
@@ -2605,16 +2606,17 @@ class Game {
       if (sh.kind === 'missile' && sh.target) { sh.tx = sh.target.x; sh.tz = sh.target.z; sh.ty = 1.05; }
       const x = lerp(sh.x0, sh.tx, u), z = lerp(sh.z0, sh.tz, u), y = lerp(sh.y0, sh.ty, u) + Math.sin(u * Math.PI) * sh.arc;
       if (!sh.m) { const G = this.shellGeo || (this.shellGeo = { ball: new THREE.SphereGeometry(.05, 8, 6), cone: new THREE.ConeGeometry(.03, .14, 6), torp: new THREE.CapsuleGeometry(.03, .14, 3, 6) }); sh.m = mk(sh.kind === 'shell' || sh.kind === 'nav' ? G.ball : sh.kind === 'torp' ? G.torp : G.cone, sh.kind === 'shell' || sh.kind === 'nav' ? MAT.dark : sh.kind === 'torp' ? MAT.dark : MAT.red, 0, 0, 0, this.root); }
+      if (sh.bio && !sh.bioSet) { sh.bioSet = 1; const M = bioMats(); sh.m.geometry = this.shellGeo.ball; sh.m.material = sh.kind === 'missile' ? M.spore : M.glob; sh.m.scale.setScalar(sh.kind === 'missile' ? 1.1 : 1.7); }
       const px = sh.m.position.x, py = sh.m.position.y, pz = sh.m.position.z; sh.m.position.set(x, y, z);
       if (sh.kind === 'torp') { sh.m.lookAt(x + (x - px), y, z + (z - pz)); sh.m.rotateX(Math.PI / 2); if (Math.random() < .7) this.fx.smoke.emit(x, .03, z, { vy: .2, life: .5, s0: .06, s1: .18, r: .85, g: .95, b: 1, a: .7, drag: 2 }); }
       if (sh.kind === 'missile') { sh.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); sh.m.rotateX(Math.PI / 2); this.fx.add.emit(x, y, z, { vy: .1, life: .25, s0: .07, s1: .02, r: 1, g: .7, b: .3 }); }
-      if (Math.random() < .6) this.fx.puff(x, y, z, .25, .1);
+      if (sh.bio) { if (Math.random() < .85) this.fx.sGlow(x, y, z, sh.kind === 'missile' ? 0xb6ff5a : 0xff4fc0, sh.kind === 'missile' ? .14 : .22, .3); } else if (Math.random() < .6) this.fx.puff(x, y, z, .25, .1);
       if (u >= 1) { sh.done = true; this.root.remove(sh.m);
         if (sh.kind === 'nav' || sh.kind === 'torp') { const t = sh.base; this.fx.explosion(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 1.1 : .8); this.fx.ring(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 0x9fe0ff : 0xffa040, .1, .8, .45); AUD.sfxPlay('boom', .5); this.heat += .05;
           if (t.owner > 0 && t.owner !== sh.owner) { t.count = Math.max(0, t.count - sh.kill / this.defOf(t)); t.hitT = .3; t.jig = .3; } }
-        else if (sh.kind === 'shell') { this.fx.explosion(sh.tx, sh.ty + .05, sh.tz, .8); this.fx.ring(sh.tx, sh.ty + .05, sh.tz, 0xffa040, .1, .7, .4); AUD.sfxPlay('boom', .5); this.heat += .05;
+        else if (sh.kind === 'shell') { if (sh.bio) this.bioSplat(sh.tx, sh.ty + .05, sh.tz, 1.1); else { this.fx.explosion(sh.tx, sh.ty + .05, sh.tz, .8); this.fx.ring(sh.tx, sh.ty + .05, sh.tz, 0xffa040, .1, .7, .4); } AUD.sfxPlay('boom', .5); this.heat += .05;
           for (const s of S) if (s.n > 0 && s.owner !== sh.owner && !s.U.air && Math.hypot(s.x - sh.tx, s.z - sh.tz) < .6) s.n -= 7 * s.U.armor; }
-        else { const s = sh.target; this.fx.explosion(sh.tx, 1.05, sh.tz, .55); if (s && s.n > 0) s.n -= 3 * s.U.armor; }
+        else { const s = sh.target; if (sh.bio) this.bioSplat(sh.tx, 1.05, sh.tz, .6); else this.fx.explosion(sh.tx, 1.05, sh.tz, .55); if (s && s.n > 0) s.n -= 3 * s.U.armor; }
       }
     }
     this.shells = this.shells.filter(s => !s.done);
@@ -3068,19 +3070,19 @@ Object.assign(Game.prototype, {
         if (b.mineN > 0) { const Rr = b.def.r * BS * 1.55;
           for (const s of S) { if (b.mineN <= 0) break; if (s.n <= 0 || s.owner === b.owner || s.U.air || s.mined === b || s.delay > 0) continue; const d = Math.hypot(s.x - b.x, s.z - b.z); if (d > Rr + .2 || d < Rr - .5) continue;
             s.mined = b; b.mineN--; const loss = s.hero ? 8 : Math.min(s.n * .45, 12) * (s.unit === 'tank' ? .7 : 1); s.n -= loss; if (s.hero) s.lastHit = b.owner; if (b.owner === 1) this.stats.killed += loss;
-            this.fx.explosion(s.x, gy(s) - .1, s.z, .85); this.fx.sparks(s.x, gy(s), s.z, 0xffa040, 6); AUD.sfxPlay('boom', .45); this.setMines(b); } } }
+            if (isBrood(b.owner)) this.bioSplat(s.x, gy(s) - .1, s.z, 1.1); else { this.fx.explosion(s.x, gy(s) - .1, s.z, .85); this.fx.sparks(s.x, gy(s), s.z, 0xffa040, 6); } AUD.sfxPlay('boom', .45); this.setMines(b); } } }
       if (b.stun > 0) continue;
       if (A.tes) { b.tcd2 = (b.tcd2 || 0) - dt;
         if (b.tcd2 <= 0) { const p = A.tes.g.position, top = new THREE.Vector3(p.x, b.y + .66 * A.tes.g.scale.y, p.z), Rr = 1.6 * rk, hit = [];
           for (const s of S) if (s.n > 0 && s.owner !== b.owner && !s.U.air && !(s.cloak && !b.radar)) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < Rr) hit.push([d, s]); }
           if (hit.length) { hit.sort((x, y) => x[0] - y[0]); b.tcd2 = 1.5; let from = top;
-            for (const [, s] of hit.slice(0, 3)) { const to = new THREE.Vector3(s.x, gy(s), s.z); this.zigzag(from, to); const dmg = s.hero ? 2 : 2.6 * s.U.armor; s.n -= dmg; s.slowT = .6; if (s.hero) s.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg; this.fx.sparks(to.x, to.y, to.z, 0x9fe8ff, 4); from = to; }
+            const bz = isBrood(b.owner); if (bz) this.fx.sGlow(top.x, top.y, top.z, 0xff3fc8, .5, .35); for (const [, s] of hit.slice(0, 3)) { const to = new THREE.Vector3(s.x, gy(s), s.z); this.zigzag(from, to, bz ? 0xff4fd8 : 0x8fe6ff); if (bz) this.fx.sGlow(to.x, to.y, to.z, 0xff4fd8, .25, .25); const dmg = s.hero ? 2 : 2.6 * s.U.armor; s.n -= dmg; s.slowT = .6; if (s.hero) s.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg; this.fx.sparks(to.x, to.y, to.z, 0x9fe8ff, 4); from = to; }
             AUD.sfxPlay('zap', .7); this.heat += .02; } else b.tcd2 = .3; } }
       if (A.snp) { b.scd = (b.scd ?? 1) - dt; const p = A.snp.g.position, Rr = 2.8 * rk; let best = null, bs = -1e9;
         for (const s of S) { if (s.n <= 0 || s.owner === b.owner || s.U.air || (s.cloak && !b.radar)) continue; const d = Math.hypot(s.x - p.x, s.z - p.z); if (d > Rr) continue; const sc = (s.hero ? 1000 : 0) + s.n - d; if (sc > bs) { bs = sc; best = s; } }
         if (best) { A.snp.head.rotation.y = Math.atan2(best.x - p.x, best.z - p.z) - A.snp.g.rotation.y;
           if (b.scd <= 0) { b.scd = 2; const dmg = best.hero ? 7 : 2.5 * best.U.armor; best.n -= dmg; if (best.hero) best.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg;
-            const from = new THREE.Vector3(p.x, b.y + .75 * A.snp.g.scale.y, p.z), to = new THREE.Vector3(best.x, gy(best), best.z); this.fx.bolt(from, to, 0xffffff, 34, .022); this.fx.muzzle(from, 0xfff2c0, .14); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 3); AUD.sfxPlay('rifle', .9); } } }
+            const from = new THREE.Vector3(p.x, b.y + .75 * A.snp.g.scale.y, p.z), to = new THREE.Vector3(best.x, gy(best), best.z); if (isBrood(b.owner)) this.bioShot(from, to, 0xb6ff5a, .04, 20, 0xc8ff6a, .6); else { this.fx.bolt(from, to, 0xffffff, 34, .022); this.fx.muzzle(from, 0xfff2c0, .14); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 3); AUD.sfxPlay('rifle', .9); } } } }
     }
   },
   // ================= heroes =================
@@ -3151,13 +3153,7 @@ Object.assign(Game.prototype, {
       // auto-cannon: nearest enemy ground squad, otherwise the base it is assaulting
       s.fireT -= dt;
       if (s.titan) { if (s.fireT <= 0) this.titanFire(s, S); }
-      else if (s.fireT <= 0) { let best = null, bd = 1.5; for (const q of S) if (q.n > 0 && q.owner !== f && !q.U.air) { const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } }
-        const seen = !this.fogOn || f === 1 || s.vis, y0 = Math.max(0, T.heightAt(s.x, s.z)) + .45, col = rf === 4 ? 0xc89bff : rf === 2 ? 0xff9060 : rf === 5 ? 0xff5fc0 : 0xffd27a;
-        if (best) { s.fireT = .55; const dmg = 1.6 * L * pow(s) * best.U.armor; best.n -= dmg; s.xp += dmg; if (best.hero) best.lastHit = f; if (f === 1) this.stats.killed += dmg; if (rf === 3) this.cash[f] += dmg * 1.5;
-          s.yaw = Math.atan2(best.x - s.x, best.z - s.z);
-          if (seen) { const from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .3, y0, s.z + Math.cos(s.yaw) * .3), to = new THREE.Vector3(best.x, Math.max(0, T.heightAt(best.x, best.z)) + .15, best.z); this.fx.bolt(from, to, col, 18, .06); this.fx.muzzle(from, col, .25); this.fx.sparks(to.x, to.y, to.z, col, 3); AUD.sfxPlay('cannon', .3); } }
-        else if (s.siege) { s.fireT = .5; if (seen) { const b = s.siege, from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .3, y0, s.z + Math.cos(s.yaw) * .3), to = new THREE.Vector3(b.x + (Math.random() - .5) * .4, b.y + .3, b.z + (Math.random() - .5) * .4); this.fx.bolt(from, to, col, 18, .06); this.fx.muzzle(from, col, .25); AUD.sfxPlay('cannon', .3); } }
-        else s.fireT = .25; }
+      else if (s.fireT <= 0) this.heroFire(s, S);
       if (s.lv < 3 && s.xp * s.xpm >= HXP[s.lv + 1]) this.heroLevel(s);
       if (f !== 1 || this.demo) this.heroAI(s, dt, S);
     }
@@ -3377,9 +3373,9 @@ Object.assign(Game.prototype, {
     else { base = s.siege; if (!base) { let bd2 = 2.2; for (const b of this.bases) if (b.owner > 0 && b.owner !== f) { const d = Math.hypot(b.x - s.x, b.z - s.z); if (d < bd2) { bd2 = d; base = b; } } }
       if (!base) { s.fireT = .3; return; } tx = base.x + (Math.random() - .5) * .5; tz = base.z + (Math.random() - .5) * .5; ty = base.y + .3; }
     s.fireT = 1.15; s.aimY = Math.atan2(tx - s.x, tz - s.z); const y0 = Math.max(0, T.heightAt(s.x, s.z)) + 1.35, c = Math.cos(s.aimY), sn = Math.sin(s.aimY);
-    for (const k of [-1, 1]) { const from = new THREE.Vector3(s.x + c * k * .36 + sn * .45, y0, s.z - sn * k * .36 + c * .45), to = new THREE.Vector3(tx + k * .08, ty, tz); this.fx.bolt(from, to, 0xffb347, 22, .07); this.fx.muzzle(from, 0xffc870, .35); }
+    const bz = RACE[f] === 5; for (const k of [-1, 1]) { const from = new THREE.Vector3(s.x + c * k * .36 + sn * .45, y0, s.z - sn * k * .36 + c * .45), to = new THREE.Vector3(tx + k * .08, ty, tz); if (bz) { this.fx.bolt(from, to, 0xff4fc0, 16, .1); this.fx.sGlow(from.x, from.y, from.z, 0xff4fc0, .45, .3); this.fx.sFlash(from.x, from.y, from.z, 0xffc0ea, .35); } else { this.fx.bolt(from, to, 0xffb347, 22, .07); this.fx.muzzle(from, 0xffc870, .35); } }
     AUD.sfxPlay('cannon', .7);
-    this.later.push({ t: .18, fn: () => { this.fx.explosion(tx, ty, tz, 1.25); this.fx.sparks(tx, ty + .1, tz, 0xffb347, 8);
+    this.later.push({ t: .18, fn: () => { if (bz) { this.bioSplat(tx, ty, tz, 1.4); this.fx.explosion(tx, ty, tz, .6); } else { this.fx.explosion(tx, ty, tz, 1.25); this.fx.sparks(tx, ty + .1, tz, 0xffb347, 8); }
       for (const q of this.squads) if (q.n > 0 && q.owner !== f && Math.hypot(q.x - tx, q.z - tz) < .6) { const dmg = (q.hero ? 4 : 3.4 * q.U.armor) * (s.mult || 1); q.n -= dmg; if (q.hero) q.lastHit = f; if (f === 1) this.stats.killed += dmg; }
       if (base && base.owner !== f) { const k = 5 * (s.mult || 1) / this.defOf(base); base.count -= k; base.hitT = .4; if (f === 1) this.stats.killed += k; } } });
   },
@@ -3454,6 +3450,250 @@ Object.assign(Game.prototype, {
   animAddons(dt, time) { _animP1.call(this, dt, time); if (this.broodM) { this.broodM.sac.emissiveIntensity = 1.1 + Math.sin(time * 3) * .5; this.broodM.creep.emissiveIntensity = .22 + Math.sin(time * 1.3) * .08; } },
 });
 Game.prototype.update = function (dt) { _updC2.call(this, dt); if (this.root) this.titanTick(dt); };
+
+// ---------- v4.6: the Brood grows living defences, infested Titan, clearer hero attacks ----------
+let BIOMAT = null;
+function bioMats() {
+  if (BIOMAT) return BIOMAT; const S = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .05, ...o });
+  BIOMAT = { flesh: S(0x6a2a5c, { emissive: 0x2a0622, emissiveIntensity: .35 }), flesh2: S(0x8c3a74, { emissive: 0x3a0830, emissiveIntensity: .3 }),
+    chitin: S(0x2e1b36, { roughness: .32, metalness: .15 }), bone: S(0xe8dcc2, { roughness: .45 }),
+    sac: S(0xff5fc0, { emissive: 0xe0359c, emissiveIntensity: 1.4, roughness: .3 }), acid: S(0xc8ff6a, { emissive: 0x6fdc2a, emissiveIntensity: 1.3, roughness: .25 }),
+    eye: S(0xfff0c8, { roughness: .2, emissive: 0x6a4020, emissiveIntensity: .2 }), pupil: S(0x140812, { roughness: .2 }),
+    glob: new THREE.MeshBasicMaterial({ color: 0xff5fc0 }), spore: new THREE.MeshBasicMaterial({ color: 0xc8ff6a }) };
+  return BIOMAT;
+}
+const blob = (r, sx, sy, sz, mat, x, y, z, p) => { const m = mk(new THREE.SphereGeometry(r, 12, 9), mat, x, y, z, p); m.scale.set(sx, sy, sz); return m; };
+const spike = (r, h, mat, x, y, z, rx, ry, rz, p) => { const g = new THREE.ConeGeometry(r, h, 6); g.translate(0, h / 2, 0); const m = mk(g, mat, x, y, z, p); m.rotation.set(rx, ry, rz); return m; };
+// a curled tendril from a to b, sagging by `sag`
+const tendril = (a, b, sag, r, mat, p) => { const m = a.clone().lerp(b, .5); m.y += sag; const c = new THREE.QuadraticBezierCurve3(a, m, b); return mk(new THREE.TubeGeometry(c, 10, r, 6), mat, 0, 0, 0, p); };
+const BV = (x, y, z) => new THREE.Vector3(x, y, z);
+function bioMound(g, r, M) {   // fleshy root mound every organism grows from
+  blob(r, 1, .42, 1, M.flesh, 0, .02, 0, g); blob(r * .7, 1, .5, 1, M.flesh2, 0, .06, 0, g);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + .3; tendril(BV(Math.cos(a) * r * .6, .04, Math.sin(a) * r * .6), BV(Math.cos(a) * r * 1.35, .005, Math.sin(a) * r * 1.35), .05, .016, M.flesh, g); }
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 1; blob(.026, 1, 1.2, 1, M.sac, Math.cos(a) * r * .75, .05, Math.sin(a) * r * .75, g); }
+}
+const BIO_DEF = {
+  // Spine Spitter: a muscular stalk whose maw spits bone spines; more spines per mark, flak grows two spore stalks
+  tur(b) {
+    const M = bioMats(), g = new THREE.Group(), head = new THREE.Group(), hx = FAC[b.owner].hex, t = new THREE.MeshStandardMaterial({ color: hx, roughness: .45, metalness: .1 }), t2 = t.clone(),
+      glow = new THREE.MeshStandardMaterial({ color: hx, emissive: hx, emissiveIntensity: 1.8 });
+    t.userData.trim = t2.userData.trim = true; bioMound(g, .2, M);
+    tendril(BV(0, .05, 0), BV(0, .15, .02), -.02, .05, M.flesh2, g); head.position.y = .15; g.add(head);
+    blob(.13, 1, .9, 1.15, M.flesh, 0, .07, 0, head); blob(.12, 1.05, .55, 1.1, M.chitin, 0, .12, -.02, head);
+    for (let i = 0; i < 4; i++) { const s = mk(new THREE.TorusGeometry(.115 - i * .01, .012, 5, 14, Math.PI), t, 0, .1, -.08 + i * .05, head); s.rotation.y = Math.PI / 2; s.rotation.z = Math.PI / 2; }
+    mk(new THREE.TorusGeometry(.05, .016, 6, 16), M.sac, 0, .07, .15, head);
+    blob(.04, 1, 1, .5, M.acid, 0, .07, .145, head);
+    const n = b.gun >= 3 ? 8 : b.gun === 2 ? 6 : 4;
+    for (let i = 0; i < n; i++) { const a = i / n * TAU; spike(.012, .09, M.bone, Math.cos(a) * .055, .07 + Math.sin(a) * .055, .14, Math.PI / 2 + Math.sin(a) * .25, 0, -Math.cos(a) * .25, head); }
+    for (let i = 0; i < 5; i++) spike(.014, .1 + (b.gun - 1) * .03, M.bone, (i - 2) * .035, .17, -.05 - Math.abs(i - 2) * .015, -.55, 0, (i - 2) * .25, head);
+    for (const x of [-.07, .07]) blob(.018, 1, 1, 1, glow, x, .11, .1, head);
+    if (b.gun >= 2) for (const x of [-1, 1]) { blob(.05, 1, .8, 1.2, M.flesh2, x * .13, .06, -.02, head); blob(.022, 1, 1, 1, M.sac, x * .14, .07, .04, head); }
+    if (b.gun >= 3) for (const x of [-1, 1]) spike(.02, .2, M.chitin, x * .12, .14, -.06, -.3, 0, -x * .5, head);
+    if (b.flak) for (const x of [-.06, .06]) { const st = tendril(BV(x, .14, -.04), BV(x * 1.4, .36, .02), .02, .012, M.flesh2, head); blob(.03, 1, 1.3, 1, M.acid, x * 1.4, .37, .02, head); st.castShadow = true; }
+    return { g, A: { head }, trim: t, trim2: t2, glow, emb: {}, mk: b.gun, flak: !!b.flak };
+  },
+  // Bile Mortar: a swollen gland on a turning neck that lobs acid globs
+  art() {
+    const M = bioMats(), g = new THREE.Group(), y = new THREE.Group(); g.add(y); bioMound(g, .2, M);
+    blob(.15, 1, 1.05, 1.15, M.flesh, 0, .17, -.02, y); blob(.11, 1, .9, 1, M.sac, 0, .2, -.08, y);
+    for (let i = 0; i < 3; i++) mk(new THREE.TorusGeometry(.13 - i * .015, .012, 5, 16), M.chitin, 0, .14 + i * .05, -.02, y).rotation.x = Math.PI / 2;
+    const bar = new THREE.Group(); bar.position.set(0, .24, .04); bar.rotation.x = -.62; y.add(bar);
+    const tube = cyl(.045, .07, .42, 10, M.flesh2, 0, 0, .2, bar); tube.rotation.x = Math.PI / 2;
+    mk(new THREE.TorusGeometry(.05, .018, 6, 14), M.chitin, 0, 0, .42, bar); blob(.035, 1, 1, .5, M.acid, 0, 0, .41, bar);
+    for (let i = 0; i < 3; i++) mk(new THREE.TorusGeometry(.058 - i * .004, .01, 5, 12), M.bone, 0, 0, .1 + i * .1, bar);
+    return { g, yaw: y, tip: bar };
+  },
+  // Spore Pods: a cluster of pods that launch homing spores at aircraft; the feelers sweep the sky
+  dome2() {
+    const M = bioMats(), g = new THREE.Group(); bioMound(g, .2, M);
+    for (const [dx, dz, h] of [[-.07, -.05, .3], [.07, -.05, .26], [-.06, .07, .24], [.07, .07, .32]]) { const p = mk(new THREE.CapsuleGeometry(.045, h * .5, 4, 8), M.flesh2, dx, h * .5 + .05, dz, g); p.rotation.x = -.2; p.rotation.z = dx * 2;
+      blob(.04, 1, .7, 1, M.acid, dx * 1.25, h + .08, dz * 1.1, g); spike(.008, .05, M.bone, dx, h * .5, dz + .045, .4, 0, 0, g); }
+    const rad = new THREE.Group(); rad.position.set(0, .3, 0); g.add(rad);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; tendril(BV(0, 0, 0), BV(Math.cos(a) * .2, .14, Math.sin(a) * .2), .06, .01, M.flesh, rad); blob(.018, 1, 1, 1, M.sac, Math.cos(a) * .2, .14, Math.sin(a) * .2, rad); }
+    return { g, radar: rad };
+  },
+  // Thorn hedge: living thorn stalks round the base, joined by a pulsing membrane that burns through intruders
+  bar(b) {
+    const M = bioMats(), g = new THREE.Group(), Rr = b.def.r * BS * 1.75, pts = []; g.position.set(b.x, b.y, b.z);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, px = Math.cos(a) * Rr, pz = Math.sin(a) * Rr;
+      blob(.05, 1, .5, 1, M.flesh, px, .02, pz, g); tendril(BV(px, .02, pz), BV(px * .98, .36, pz * .98), .05, .022, M.chitin, g);
+      for (let j = 0; j < 3; j++) spike(.01, .07, M.bone, px * (1 - .005 * j), .1 + j * .09, pz * (1 - .005 * j), Math.PI / 2, -a + Math.PI / 2, 0, g);
+      blob(.045, 1, 1.25, 1, M.sac, px * .98, .37, pz * .98, g); pts.push([px, pz]); }
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(Rr, Rr, .3, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0xff4fc0, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); band.position.y = .17; g.add(band);
+    return { g, band, pts, R: Rr };
+  },
+  // Neural polyp: a ribbed stalk with a crackling nerve-node that arcs bio-lightning between enemies
+  tes() {
+    const M = bioMats(), g = new THREE.Group(), zap = new THREE.MeshStandardMaterial({ color: 0xffb0e8, emissive: 0xff3fc8, emissiveIntensity: 2.4 }); bioMound(g, .18, M);
+    cyl(.035, .07, .52, 9, M.flesh2, 0, .32, 0, g);
+    for (let i = 0; i < 4; i++) mk(new THREE.TorusGeometry(.075 - i * .01, .016, 6, 14), M.chitin, 0, .16 + i * .11, 0, g).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4; tendril(BV(0, .55, 0), BV(Math.cos(a) * .14, .7, Math.sin(a) * .14), -.05, .008, M.flesh, g); blob(.014, 1, 1, 1, M.sac, Math.cos(a) * .14, .7, Math.sin(a) * .14, g); }
+    const ball = blob(.08, 1, 1, 1, zap, 0, .66, 0, g); blob(.1, 1, .7, 1, M.chitin, 0, .6, 0, g);
+    return { g, ball, zap };
+  },
+  // Watcher stalk: a tall eye that tracks the strongest target and spits acid
+  snp() {
+    const M = bioMats(), g = new THREE.Group(), head = new THREE.Group(); bioMound(g, .16, M);
+    tendril(BV(0, .04, 0), BV(0, .66, 0), 0, .03, M.flesh2, g); tendril(BV(.03, .04, 0), BV(.01, .6, .01), .06, .014, M.chitin, g); tendril(BV(-.03, .04, 0), BV(-.01, .55, -.01), -.05, .014, M.chitin, g);
+    for (let i = 0; i < 4; i++) spike(.01, .07, M.bone, 0, .2 + i * .1, 0, .9, i * 1.6, 0, g);
+    head.position.y = .7; g.add(head); blob(.085, 1, 1, 1.05, M.eye, 0, .03, 0, head);
+    blob(.045, 1, 1, .4, M.acid, 0, .03, .07, head); blob(.022, 1, 1, .4, M.pupil, 0, .03, .09, head);
+    blob(.095, 1.05, .55, 1.05, M.chitin, 0, .08, -.01, head); blob(.09, 1.05, .45, 1, M.flesh, 0, -.02, -.01, head);
+    for (const x of [-1, 1]) spike(.014, .1, M.bone, x * .05, .1, -.04, -.6, 0, -x * .5, head);
+    return { g, head };
+  },
+  // Watcher eye (radar): a sweeping eye on a crown of feelers
+  rdr() {
+    const M = bioMats(), g = new THREE.Group(), spin = new THREE.Group(); bioMound(g, .16, M);
+    cyl(.02, .035, .32, 8, M.flesh2, 0, .25, 0, g); spin.position.y = .45; g.add(spin);
+    blob(.1, 1, 1, 1, M.eye, 0, 0, 0, spin); blob(.055, 1, 1, .4, M.acid, 0, 0, .085, spin); blob(.026, 1, 1, .4, M.pupil, 0, 0, .1, spin);
+    blob(.11, 1.05, .5, 1.05, M.chitin, 0, .05, -.01, spin);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; tendril(BV(0, -.05, 0), BV(Math.cos(a) * .16, -.16, Math.sin(a) * .16), .04, .008, M.flesh, spin); }
+    return { g, spin };
+  },
+  // Chitin ridge: bone spikes and flesh mounds instead of sandbags / concrete
+  wal(b) {
+    const M = bioMats(), lv = b.walls, Rr = b.def.r * BS * 1.32, N = 16, g = new THREE.Group(), d = new THREE.Object3D(); g.position.set(b.x, 0, b.z);
+    const gate = k => k % 8 === 3, keep = []; for (let i = 0; i < N; i++) if (!gate(i)) keep.push(i);
+    const hAt = (x, z) => Math.max(b.y - .05, this.terrain.heightAt(b.x + x, b.z + z));
+    const per = lv === 1 ? 3 : 4, mound = new THREE.InstancedMesh(new THREE.SphereGeometry(.07, 9, 7), M.flesh, keep.length * per), sg = new THREE.ConeGeometry(.024, 1, 6); sg.translate(0, .5, 0);
+    const sp = new THREE.InstancedMesh(sg, lv === 3 ? M.chitin : M.bone, keep.length * (lv === 1 ? 2 : 4)), nod = lv === 3 ? new THREE.InstancedMesh(new THREE.SphereGeometry(.03, 8, 6), M.sac, keep.length) : null;
+    for (const im of [mound, sp, nod]) if (im) { im.castShadow = true; im.receiveShadow = true; g.add(im); }
+    const rr = rng(b.i * 13 + 5); let km = 0, ks = 0, kn = 0;
+    for (const i of keep) {
+      for (let j = 0; j < per; j++) { const a = (i + (j + .5) / per) / N * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr; d.position.set(x, hAt(x, z) + .01, z); d.rotation.set(0, -a, 0); const s = (lv === 1 ? .8 : 1.05) * (.85 + rr() * .3); d.scale.set(s * 1.3, s * (lv === 1 ? .45 : .7), s); d.updateMatrix(); mound.setMatrixAt(km++, d.matrix); }
+      const ns = lv === 1 ? 2 : 4; for (let j = 0; j < ns; j++) { const a = (i + (j + .5) / ns) / N * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr, h = (lv === 1 ? .1 : lv === 2 ? .17 : .23) * (.8 + rr() * .4);
+        d.position.set(x, hAt(x, z) + .02, z); d.rotation.set(0, 0, 0); d.rotateY(-a); d.rotateX((rr() - .5) * .3); d.rotateZ(.35 * (j % 2 ? 1 : -1) * (lv === 3 ? 1.3 : 1)); d.scale.set(1, h, 1); d.updateMatrix(); sp.setMatrixAt(ks++, d.matrix); }
+      if (nod) { const a = (i + .5) / N * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr; d.position.set(x, hAt(x, z) + .07, z); d.rotation.set(0, 0, 0); d.scale.setScalar(1); d.updateMatrix(); nod.setMatrixAt(kn++, d.matrix); }
+    }
+    return { g, lv };
+  },
+  // Spawn eggs instead of mines: they burst into acid when troops step close
+  min(b, old) {
+    const M = bioMats(), g = new THREE.Group(); g.position.copy(old.g.position);
+    const eg = new THREE.SphereGeometry(.045, 10, 8); eg.scale(1, 1.35, 1); eg.translate(0, .045, 0); const dg = new THREE.SphereGeometry(.018, 6, 4); dg.translate(0, .07, 0);
+    const body = new THREE.InstancedMesh(eg, M.flesh2, old.n), dot = new THREE.InstancedMesh(dg, M.acid, old.n); body.castShadow = true; g.add(body, dot);
+    return { g, body, dot, pts: old.pts, n: old.n };
+  },
+};
+// merge each organism's static meshes per material (keeps moving heads/necks as their own groups) to spare draw calls
+function mergeKids(node) {
+  for (const c of [...node.children]) if (!c.isMesh && c.children.length) mergeKids(c);
+  const by = new Map(); for (const c of node.children) if (c.isMesh && !c.isInstancedMesh && !c.material.transparent) { if (!by.has(c.material)) by.set(c.material, []); by.get(c.material).push(c); }
+  for (const [mat, list] of by) { if (list.length < 2) continue;
+    const geos = list.map(c => { c.updateMatrix(); const q = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); q.applyMatrix4(c.matrix); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; });
+    const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = m.receiveShadow = true; for (const c of list) node.remove(c); node.add(m); }
+}
+const _addonsB = Game.prototype.addons, _animB = Game.prototype.animAddons;
+Object.assign(Game.prototype, {
+  addons(b) { _addonsB.call(this, b); this.bioDefs(b); },
+  // swap each fitted defence for its living Brood counterpart (keeps pad, pop-in and every handle the combat code uses)
+  bioDefs(b) {
+    const A = b.add; if (!A) return; const brood = isBrood(b.owner);
+    if (A.dome && A.dome.g && A.dome.g.material) { const m = A.dome.g.material; m.wireframe = !brood; m.opacity = brood ? .13 : .16; m.side = brood ? THREE.DoubleSide : THREE.FrontSide; }
+    if (!brood) return;
+    for (const k of ['tur', 'art', 'dome2', 'bar', 'tes', 'snp', 'rdr', 'wal', 'min']) {
+      const o = A[k]; if (!o || o.bio) continue; let n;
+      if (k === 'tur') n = BIO_DEF.tur(b); else if (k === 'bar') n = BIO_DEF.bar(b); else if (k === 'wal') n = BIO_DEF.wal.call(this, b); else if (k === 'min') n = BIO_DEF.min(b, o); else n = BIO_DEF[k](b);
+      if (k !== 'bar' && k !== 'wal' && k !== 'min') { n.g.position.copy(o.g.position); n.g.rotation.copy(o.g.rotation); }
+      n.g.userData = { ...o.g.userData }; if (k !== 'bar') n.g.scale.copy(o.g.scale);
+      if (k !== 'wal' && k !== 'min') mergeKids(n.g);
+      n.g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+      this.root.remove(o.g); this.root.add(n.g); n.bio = true; A[k] = n;
+      if (k === 'tur') { A.turPos = n.g.position; this.paintParts(n, b.owner); if (n.A.head) n.A.head.rotation.y = b.tyaw || 0; }
+      if (k === 'min') this.setMines(b);
+    }
+  },
+  bioSplat(x, y, z, s = 1) {
+    const F = this.fx; F.sGlow(x, y + .05, z, 0xff3fb4, .7 * s, .45); F.sGlow(x, y + .08, z, 0xb6ff5a, .45 * s, .35); F.sFlash(x, y + .12, z, 0xffd6f2, .35 * s);
+    F.sparks(x, y + .05, z, 0xc8ff6a, Math.round(5 * s) + 2); F.ring(x, y + .03, z, 0xff3fb4, .05, .55 * s, .4, .8);
+  },
+  bioShot(from, to, col = 0xff6fd0, w = .05, speed = 12, hit = 0xb6ff5a, vol = .35) {
+    this.fx.bolt(from, to, col, speed, w); this.fx.sFlash(from.x, from.y, from.z, col, .22); const T = to.clone();
+    this.later.push({ t: from.distanceTo(to) / speed, fn: () => { this.fx.sGlow(T.x, T.y, T.z, hit, .32, .3); this.fx.sparks(T.x, T.y, T.z, hit, 3); } });
+    AUD.sfxPlay('rifle', vol);
+  },
+  // hero auto-attack: picks enemy heroes first, then moving troops (air too), then any enemy base in reach; leads moving targets
+  heroFire(s, S) {
+    const f = s.owner, rf = RACE[f], T = this.terrain, L = HLV[s.lv], P = pow(s), R = 2, seen = !this.fogOn || f === 1 || s.vis;
+    const gy = q => q.U.air ? 1.05 : Math.max(0, T.heightAt(q.x, q.z)) + .15, y0 = Math.max(0, T.heightAt(s.x, s.z)) + (rf === 5 ? .75 : .5);
+    const col = rf === 4 ? 0xc89bff : rf === 2 ? 0xff9060 : rf === 5 ? 0xff5fc0 : rf === 3 ? 0xffc040 : 0x8fd8ff;
+    let best = null, bs = -1e9;
+    for (const q of S) { if (q.n <= 0 || q.owner === f || q === s || q.delay > 0 || q.cloak) continue; const d = Math.hypot(q.x - s.x, q.z - s.z); if (d > R) continue;
+      const sc = (q.hero ? 8 : 0) + (q.titan ? 3 : 0) + (q.park ? 0 : 1) - d * 1.4 - (q.U.air ? .8 : 0); if (sc > bs) { bs = sc; best = q; } }
+    if (best) {
+      const air = best.U.air, d0 = Math.hypot(best.x - s.x, best.z - s.z), spd = rf === 5 ? 9 : 16, lead = best.park ? 0 : d0 / spd * best.U.speed * (best.spd || 1);
+      const tx = best.x + (best.ux || 0) * lead, tz = best.z + (best.uz || 0) * lead;
+      s.fireT = rf === 5 ? .75 : .6; const dmg = 1.6 * L * P * (best.hero ? 1.5 : best.U.armor) * (air ? .7 : 1); best.n -= dmg; s.xp += dmg; if (best.hero) best.lastHit = f;
+      if (f === 1) this.stats.killed += dmg; if (rf === 3) this.cash[f] += dmg * 1.5;
+      if (rf === 5 && !air) for (const q of S) if (q !== best && q.n > 0 && q.owner !== f && !q.U.air && Math.hypot(q.x - tx, q.z - tz) < .4) q.n -= dmg * .35 * q.U.armor;   // acid splash
+      s.yaw = Math.atan2(tx - s.x, tz - s.z); s.aimY = s.yaw;
+      if (seen) { const from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .32, y0, s.z + Math.cos(s.yaw) * .32), to = new THREE.Vector3(tx, gy(best), tz);
+        if (s.tgt !== best) { s.tgt = best; this.fx.ring(tx, gy(best) - .1, tz, col, .35, .12, .35, .9); }
+        this.heroVolley(s, from, to, col, rf, best.hero ? 1.3 : 1); }
+      return;
+    }
+    s.tgt = null; let b = s.siege;
+    if (!b) { let bd = R + .5; for (const c of this.bases) if (c.owner > 0 && c.owner !== f) { const d = Math.hypot(c.x - s.x, c.z - s.z) - c.def.r * BS; if (d < bd) { bd = d; b = c; } } }
+    if (!b) { s.fireT = .25; return; }
+    s.fireT = rf === 5 ? .7 : .55; s.yaw = Math.atan2(b.x - s.x, b.z - s.z); s.aimY = s.yaw;
+    if (b !== s.siege) { const k = .9 * L * P / this.defOf(b); b.count = Math.max(1, b.count - k); b.hitT = .3; s.xp += k; if (f === 1) this.stats.killed += k; }   // shots on the move chip the garrison
+    if (seen) { const from = new THREE.Vector3(s.x + Math.sin(s.yaw) * .32, y0, s.z + Math.cos(s.yaw) * .32), to = new THREE.Vector3(b.x + (Math.random() - .5) * .45, b.y + .25 + Math.random() * .2, b.z + (Math.random() - .5) * .45);
+      this.heroVolley(s, from, to, col, rf, 1.2, true); }
+  },
+  heroVolley(s, from, to, col, rf, k = 1, base = false) {
+    const F = this.fx, n = rf === 5 ? 1 : 3, spd = rf === 5 ? 9 : 16, dt = from.distanceTo(to) / spd;
+    for (let i = 0; i < n; i++) this.later.push({ t: i * .09, fn: () => {
+      const a = from.clone(), b = to.clone().add(new THREE.Vector3((Math.random() - .5) * .12, 0, (Math.random() - .5) * .12));
+      if (rf === 5) { F.bolt(a, b, 0xff4fc0, spd, .11 * k); F.sGlow(a.x, a.y, a.z, 0xff4fc0, .35, .25); F.sFlash(a.x, a.y, a.z, 0xffc0ea, .3); AUD.sfxPlay('wyrm', .25); }
+      else { F.bolt(a, b, col, spd, .075 * k); F.muzzle(a, col, .28); AUD.sfxPlay('cannon', .3); }
+      this.later.push({ t: dt, fn: () => { if (rf === 5) this.bioSplat(b.x, b.y, b.z, .8 * k); else { F.sFlash(b.x, b.y + .05, b.z, col, .22 * k); F.sGlow(b.x, b.y, b.z, col, .32 * k, .28); F.sparks(b.x, b.y, b.z, col, 4); if (base && Math.random() < .4) F.explosion(b.x, b.y, b.z, .45); } } });
+    } });
+  },
+  animAddons(dt, time) { _animB.call(this, dt, time); if (BIOMAT) { BIOMAT.sac.emissiveIntensity = 1.1 + Math.sin(time * 3.2) * .55; BIOMAT.acid.emissiveIntensity = 1.1 + Math.sin(time * 2.3 + 1) * .4; BIOMAT.flesh.emissiveIntensity = .3 + Math.sin(time * 1.4) * .12; }
+    for (const b of this.bases) { const A = b.add; if (!A || !isBrood(b.owner)) continue;
+      if (A.bar && A.bar.bio && Math.random() < dt * 2) { const [px, pz] = A.bar.pts[(Math.random() * 8) | 0]; this.fx.sGlow(b.x + px, b.y + .4, b.z + pz, 0xff4fc0, .18, .5); } }
+    for (const { g: h, pts } of INF.titans) { if (!h.visible || !h.parent || !pts.length) continue; if (Math.random() < dt * 5) { const w = pts[(Math.random() * pts.length) | 0].clone(); h.localToWorld(w); this.fx.sGlow(w.x, w.y, w.z, Math.random() < .5 ? 0xff4fc0 : 0xb6ff5a, .16, .7); } }
+    if (INF.mat) INF.mat.sac.emissiveIntensity = 1.2 + Math.sin(time * 4) * .6;
+  },
+});
+// Infested Titan: corrupts the walker's plating and grows pustules, spines, carapace and tendrils over its surface
+const INF = { titans: [], mat: null };
+function infestTitan(g, P, sz) {
+  const M = INF.mat || (INF.mat = { sac: new THREE.MeshStandardMaterial({ color: 0xff5fc0, emissive: 0xe0359c, emissiveIntensity: 1.4, roughness: .3 }), plate: new THREE.MeshStandardMaterial({ color: 0x3a1f44, roughness: .35, metalness: .1 }),
+    bone: new THREE.MeshStandardMaterial({ color: 0xe6d9bd, roughness: .45 }), flesh: new THREE.MeshStandardMaterial({ color: 0x7a2c66, emissive: 0x2a0622, emissiveIntensity: .35, roughness: .5 }), acid: new THREE.MeshStandardMaterial({ color: 0xc8ff6a, emissive: 0x6fdc2a, emissiveIntensity: 1.2 }) });
+  const meshes = [], rot = new THREE.Color(0x3c1a3e); g.updateMatrixWorld(true);
+  // the faction paint rots into dark violet hide; only the glow seams keep the hive's magenta
+  g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.trim && !m.userData.rot) { m.userData.rot = true; m.color.set(m.color.getHex() === 0xe0359c ? 0x5a1f52 : 0x36142f); m.roughness = .5; m.metalness = .05; if (m.emissive) { m.emissive.set(0x2a0622); m.emissiveIntensity = .5; } } });
+  g.traverse(o => { if (!o.isMesh || o.userData.ink || o.material === MAT.ink || o.material.isMeshBasicMaterial || !o.geometry.attributes.normal || o.isSkinnedMesh) return; meshes.push(o); });
+  for (const o of meshes) { const arr = [].concat(o.material).map(m => { if (m === P.glow || m.userData.trim) return m; const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; if (c.color) c.color.lerp(rot, .55); if (c.metalness !== undefined) c.metalness *= .4; return c; }); o.material = Array.isArray(o.material) ? arr : arr[0]; }
+  // sample surface points, area-weighted by vertex count, in each mesh's own space so growths ride the moving parts
+  const tot = meshes.reduce((a, o) => a + o.geometry.attributes.position.count, 0), rr = rng(97), wp = new THREE.Vector3(), ws = new THREE.Vector3(), q = new THREE.Quaternion(), up = BV(0, 1, 0), pts = [];
+  const groups = new Map(), add = (o, geo, mat) => { const k = o.uuid + mat.uuid; if (!groups.has(k)) groups.set(k, { o, mat, list: [] }); groups.get(k).list.push(geo); };
+  const pick = () => { let r = rr() * tot; for (const o of meshes) { const c = o.geometry.attributes.position.count; if (r < c) return [o, (r | 0)]; r -= c; } return [meshes[0], 0]; };
+  const H = sz.y, plan = [['sac', 48], ['bone', 22], ['plate', 26], ['flesh', 26]];
+  for (const [kind, n] of plan) for (let i = 0; i < n; i++) {
+    const [o, vi] = pick(), pa = o.geometry.attributes.position, na = o.geometry.attributes.normal, p = BV(pa.getX(vi), pa.getY(vi), pa.getZ(vi)), nn = BV(na.getX(vi), na.getY(vi), na.getZ(vi)).normalize();
+    o.getWorldScale(ws); const sc = 1 / Math.max(1e-4, (ws.x + ws.y + ws.z) / 3); o.localToWorld(wp.copy(p)); if (wp.y < H * .12) continue;   // keep the feet clean
+    q.setFromUnitVectors(up, nn); let geo;
+    if (kind === 'sac') { const r = H * (.018 + rr() * .022) * sc; geo = new THREE.SphereGeometry(r, 8, 6); geo.scale(1, .75, 1); geo.applyQuaternion(q); }
+    else if (kind === 'bone') { const h = H * (.05 + rr() * .06) * sc; geo = new THREE.ConeGeometry(h * .18, h, 5); geo.translate(0, h * .45, 0); geo.rotateX((rr() - .5) * .6); geo.applyQuaternion(q); }
+    else if (kind === 'plate') { const r = H * (.04 + rr() * .035) * sc; geo = new THREE.SphereGeometry(r, 9, 6, 0, TAU, 0, Math.PI / 2); geo.scale(1.3, .35, 1); geo.rotateY(rr() * TAU); geo.applyQuaternion(q); }
+    else { const r = H * (.03 + rr() * .03) * sc; geo = new THREE.SphereGeometry(r, 8, 6); geo.scale(1.6, .5, 1); geo.rotateY(rr() * TAU); geo.applyQuaternion(q); }
+    geo.translate(p.x, p.y, p.z); add(o, geo, M[kind]); if (kind === 'sac') pts.push(wp.clone());
+  }
+  for (const { o, mat, list } of groups.values()) { const m = new THREE.Mesh(mergeGeometries(list.map(x => x.index ? x.toNonIndexed() : x)), mat); m.castShadow = true; m.userData.inf = true; o.add(m); }
+  // hanging tendrils from the torso
+  const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(BV(0, 0, 0)), tg = [];
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3, r0 = Math.max(sz.x, sz.z) * .32, x = c.x + Math.cos(a) * r0, z = c.z + Math.sin(a) * r0, top = bb.min.y + H * (.62 + rr() * .12), len = H * (.18 + rr() * .2);
+    const cv = new THREE.CatmullRomCurve3([BV(x, top, z), BV(x + Math.cos(a) * H * .03, top - len * .4, z + Math.sin(a) * H * .03), BV(x + Math.cos(a) * H * .02, top - len, z + Math.sin(a) * H * .02 + H * .02)]);
+    tg.push(new THREE.TubeGeometry(cv, 8, H * .008, 5)); }
+  const tm = new THREE.Mesh(mergeGeometries(tg), M.flesh); tm.castShadow = true; (P.body || g).add(tm); if (P.body) { const inv = new THREE.Matrix4().copy(P.body.matrixWorld).invert(); tm.applyMatrix4(inv); }
+  // living crown: three big pustules and a bone crest on the back
+  for (let i = 0; i < 3; i++) { const s = mk(new THREE.SphereGeometry(H * .035, 12, 9), M.sac, c.x + (i - 1) * sz.x * .18, bb.max.y - H * .1, bb.min.z + sz.z * .3, P.body || g); if (P.body) { const w = s.position.clone(); P.body.worldToLocal(w); s.position.copy(w); } }
+  INF.titans.push({ g, pts: pts.map(p => { const l = p.clone(); g.worldToLocal(l); return l; }) });
+}
+
 
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
 class View {
