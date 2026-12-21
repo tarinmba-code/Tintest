@@ -383,7 +383,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "4.4", "date": "21 Dec 2026 04:40", "notes": "Swarm Rises v4.4 \u00b7 Act V: 10 new ops with the Brood as an enemy on winter, volcanic and wasteland fronts (some four-way); Vanguard in navy blue with futuristic power-armour marines, rail tanks and VTOL gunships; Unit Tech armory upgrades per unit type; capturable Titan Foundries so every army can field a Titan"};
+const BUILD = {"v": "4.5", "date": "21 Dec 2026 10:55", "notes": "Brood v4.5 \u00b7 the Brood's special is now the Burrow Wyrm, a giant worm that erupts from underground instead of the sky laser; Gorvax, the Brood hero, now shows in briefings, the hero banner and the field manual, stands bigger on the battlefield and no longer floats; sharper Brood portrait from the Higgsfield Gorvax model"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -649,8 +649,11 @@ const HERO_INFO = {
   1: ['Juggernaut', 'Vanguard quad-track super-tank: twin long cannons, missile pods and enough armour to stroll through tower fire.'],
   2: ['Hellfang', 'Crimson reverse-jointed walker with a flamethrower arm and an autocannon. Burns through garrisons.'],
   3: ['Sandviper', 'Amber six-wheeled armoured scorpion whose arcing tail is a charged rail cannon.'],
-  4: ['Tripod', 'Spectre crystal-cored walker striding on three stilts. Nobody knows what is inside.'] };
-const codexImg = (k, cls = '') => `<img class="cdx ${cls}" src="assets/codex/${k}.webp" alt="" loading="lazy">`;
+  4: ['Tripod', 'Spectre crystal-cored walker striding on three stilts. Nobody knows what is inside.'],
+  5: ['Gorvax', 'The Brood kaiju: armoured violet hide, glowing crystal spines and razor claws. Devours whole squads to heal itself and calls swarms out of its hives.'] };
+// short faction name for small labels: 'The Brood' -> 'Brood', 'Crimson Brotherhood' -> 'Crimson'
+const facShort = F => F.name.replace(/^The /, '').split(' ')[0];
+const codexImg = (k, cls = '') => `<img class="cdx ${cls}" src="assets/codex/${k}.webp?v=${BUILD.v}" alt="" loading="lazy">`;
 const INTEL = {
   citadel: ['citadel', 'Sea Citadel', BT.citadel.desc],
   naval: ['naval', 'Naval Yard', BT.naval.desc],
@@ -666,6 +669,7 @@ const INTEL = {
   gunship: ['air2', 'Gunships', 'Fastest unit in the war. Only HQ guns and Obelisks can shoot them down.'],
   obelisk: ['obelisk', 'Prism Obelisk', BT.obelisk.desc],
   uplink: ['uplink', 'Sat Uplink', BT.uplink.desc],
+  worm: ['lance', 'Burrow Wyrm', 'The Brood do not use lasers. When they hold a Sat Uplink, a giant armoured worm tunnels under one of your bases, bursts out of the ground and swallows most of the garrison. Watch for the ground shaking.'],
   lance: ['lance', 'Orbital Lance', 'Hold an Uplink to charge it. Wipes 75% of a garrison and stuns the base. The enemy can use it too.'],
   hero: ['hero', 'Hero: Juggernaut', 'Your commandable super-tank. Tap the Hero button, then any base: it guards your bases (+50% armour, +50% troops nearby) or assaults enemy ones. Levels up from kills: Lv 2 unlocks Precision Strike, Lv 3 Overdrive. Rally is ready from the start. If it falls it redeploys after a timer. Enemy heroes now fight with their own skills and drop big bounties.'],
   spectre: ['spectre', 'Spectre Collective', 'A third power joins the war. Expect obelisks everywhere and relentless pressure.'],
@@ -862,6 +866,11 @@ class WarAudio {
       case 'jets': this.noise({ filt: 'bandpass', ff: 300, ff2: 2400, q: .7, a: .6, dur: 1.6, g: .35, send: this.sfxRev }); this.osc({ type: 'sawtooth', f: 90, f2: 160, ft: 1.8, a: .5, dur: 1.6, g: .05, filt: 'lowpass', ff: 600 }); break;
       case 'plane': this.osc({ type: 'sawtooth', f: 70, det: [-12, 12], a: .5, hold: 1, dur: 1.2, g: .06, filt: 'lowpass', ff: 400 }); break;
       case 'charge': this.osc({ type: 'sawtooth', f: 80, f2: 1200, ft: 1.3, a: .2, dur: 1.4, g: .08, filt: 'bandpass', ff: 800, ff2: 3000, q: 3 }); this.osc({ type: 'sine', f: 200, f2: 1600, ft: 1.3, dur: 1.4, g: .1 }); break;
+      case 'rumble': this.noise({ filt: 'lowpass', ff: 260, ff2: 90, dur: 2.4, a: .6, g: .75 * v, send: this.sfxRev }); this.osc({ type: 'sine', f: 38, f2: 52, ft: 2.2, a: .8, dur: 2.4, g: .4 * v }); break;
+      case 'wyrm':
+        this.noise({ filt: 'lowpass', ff: 3000, ff2: 120, dur: 1.6, g: .85 * v, send: this.sfxRev }); this.osc({ type: 'sine', f: 60, f2: 28, ft: 1.2, dur: 1.3, g: .55 * v });
+        this.osc({ t: t + .05, type: 'sawtooth', f: 240, f2: 70, ft: .9, a: .05, dur: 1.1, g: .14 * v, filt: 'lowpass', ff: 900, ff2: 300 }); this.osc({ t: t + .08, type: 'sawtooth', f: 330, f2: 95, ft: .8, a: .05, dur: 1, g: .1 * v, filt: 'bandpass', ff: 700, ff2: 400, q: 2 });
+        if (!this.offline) this.ducking(1); break;
       case 'lance':
         this.noise({ filt: 'lowpass', ff: 5000, ff2: 60, dur: 2.6, g: .8, send: this.sfxRev }); this.osc({ type: 'sine', f: 70, f2: 30, ft: 2, dur: 2.2, g: .5 });
         this.braam(t + .05, 50, 1.2); this.ducking(1.2); break;
@@ -1324,8 +1333,10 @@ function buildHero(fac, kind) {
   g.add(aura); P.aura = r2; P.auraM = auraM;
   if (fac === 5 && !titanK && ASSET.h_5hf) {   // Higgsfield-generated, skinned & textured Gorvax replaces the procedural stand-in
     for (const c of g.children) if (c !== aura) c.visible = false;
-    const hf = skClone(ASSET.h_5hf), k = 1.55 / 2.7, root = new THREE.Group(); root.scale.setScalar(k); root.position.y = 1 * k; root.add(hf); g.add(root);
-    const bones = {}; hf.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { const m = o.material = o.material.clone(); m.envMapIntensity = .9; if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; } } } });
+    const hf = skClone(ASSET.h_5hf), k = 2.2 / 2.7, root = new THREE.Group(); root.scale.setScalar(k); root.position.y = 1 * k; root.add(hf); g.add(root);
+    const bones = {}; hf.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { const m = o.material = o.material.clone(); m.envMapIntensity = .9; if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .42; } } } });
+    if (bones.Hips) { g.updateMatrixWorld(true); const hv = root.worldToLocal(bones.Hips.getWorldPosition(new THREE.Vector3())); hf.position.x -= hv.x; hf.position.z -= hv.z; }   // stand on the aura ring's centre
+    { g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(hf, true); if (isFinite(bb.min.y)) root.position.y -= bb.min.y - .01; }   // feet on the ground (the generated mesh floated about a unit high)
     const rest = {}; for (const n in bones) rest[n] = bones[n].quaternion.clone();
     P.hf = { root, bones, rest, y0: root.position.y }; P.legs = [];
   }
@@ -2117,7 +2128,7 @@ class Game {
     // heroes are built before the battle (model clone + outline + shader compile) so a hero drop never stalls a frame
     this.later = [];
     this.heroPool = {}; if (!demo) { for (const f of this.facs) { this.poolHero(f, true); this.poolHero(f, true); } if (this.wantTitan) { const h = buildHero(RACE[1], 'titan'); h.userData.fac = 'titan'; this.root.add(h); this.heroPool.titan1 = [h]; } if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); { let i = 0; for (const f in this.heroPool) for (const h of this.heroPool[f]) h.position.set((i++ - 4) * .9, 2, 0); this.V.renderer.render(this.V.scene, this.V.cam); } for (const f in this.heroPool) this.heroPool[f].forEach(h => { h.visible = false; h.position.set(0, -60, 0); });
-      this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${RACE[f]}.webp`; im.decode && im.decode().catch(() => { }); return im; }); }
+      this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${RACE[f]}.webp?v=${BUILD.v}`; im.decode && im.decode().catch(() => { }); return im; }); }
     this.bases = this.map.bases.map((b, i) => this.makeBase(b, i));
     for (const b of this.bases) if (b.type === 'hq' && b.owner > 1) b.home = b.owner;
     // a warlord capital: their HQ is a fully upgraded fortress, and the bases around it are fortified too
@@ -2354,7 +2365,7 @@ class Game {
     for (const b of this.bases) if (b.burn > 0) { b.burn -= dt; if (b.owner > 1) b.count = Math.max(0, b.count - 1.2 * dt); if (Math.random() < .3) this.fx.add.emit(b.x + (Math.random() - .5) * .8, b.y + .1, b.z + (Math.random() - .5) * .8, { vy: 1, life: .9, s0: .2, s1: .04, r: 1, g: .5, b: .1, a: .85 }); }
     // support powers
     for (const k in this.ab) { const a = this.ab[k]; if (!a.on) continue;
-      if (k === 'lance') { const was = a.cd; if (ups[1] > 0) a.cd = Math.max(0, a.cd - dt); if (was > 0 && a.cd <= 0 && !this.demo) { this.emit('msg', 'Orbital Lance charged', 'good'); AUD.sfxPlay('ready'); AUD.say('Orbital lance ready', 'lr'); } }
+      if (k === 'lance') { const was = a.cd; if (ups[1] > 0) a.cd = Math.max(0, a.cd - dt); if (was > 0 && a.cd <= 0 && !this.demo) { const w = isBrood(1); this.emit('msg', w ? 'Burrow Wyrm ready' : 'Orbital Lance charged', 'good'); AUD.sfxPlay('ready'); AUD.say(w ? 'The wyrm is hungry' : 'Orbital lance ready', 'lr'); } }
       else { const was = a.cd; a.cd = Math.max(0, a.cd - dt); if (was > 0 && a.cd <= 0 && !this.demo) AUD.sfxPlay('ready'); } }
     this.updFlights(dt); this.updStrikes(dt);
     // AI
@@ -2401,7 +2412,7 @@ class Game {
     if (owner === 1) { this.stats.captured++; AUD.sfxPlay('capture'); this.fx.shake(.12); this.emit('msg', `${b.def.name} captured`, 'good'); this.emit('capture', b); }
     else if (prev === 1) { this.stats.lost++; AUD.sfxPlay('lost'); this.fx.shake(.2); this.emit('msg', `${b.def.name} lost to ${FAC[owner].name}`, 'bad'); }
     else AUD.sfxPlay('enemycap');
-    if (b.type === 'uplink' && owner === 1 && this.ab.lance.on) this.emit('msg', 'Uplink online: Orbital Lance charging', 'good');
+    if (b.type === 'uplink' && owner === 1 && this.ab.lance.on) this.emit('msg', isBrood(1) ? 'Uplink taken: the Burrow Wyrm stirs' : 'Uplink online: Orbital Lance charging', 'good');
   }
   power() { const t = [0, 0, 0, 0, 0]; for (const b of this.bases) t[b.owner] += b.count; for (const s of this.squads) t[s.owner] += s.n; return t; }
   alive(f) { return this.bases.some(b => b.owner === f) || this.squads.some(s => s.owner === f); }
@@ -2473,8 +2484,9 @@ class Game {
   }
   aiLance(f) {
     const tg = this.bases.filter(b => this.demo ? b.owner !== f && b.owner > 0 : b.owner === 1).sort((a, b) => b.count - a.count)[0]; if (!tg) return;
-    this.strikes.push({ b: tg, t: 2.6, owner: f, T: 2.6 });
-    if (!this.demo) { this.emit('msg', `Warning: ${FAC[f].name} orbital strike inbound`, 'bad'); AUD.sfxPlay('alarm'); AUD.say('Warning. Enemy orbital strike detected', 'el'); }
+    const worm = isBrood(f); this.strikes.push({ b: tg, t: 2.6, owner: f, T: 2.6, worm });
+    if (!this.demo) { if (worm) { this.emit('msg', `Warning: Brood wyrm tunnelling under ${tg.def.name}!`, 'bad'); AUD.sfxPlay('alarm'); AUD.sfxPlay('rumble'); AUD.say('Warning. Seismic contact under our base', 'ew'); }
+      else { this.emit('msg', `Warning: ${FAC[f].name} orbital strike inbound`, 'bad'); AUD.sfxPlay('alarm'); AUD.say('Warning. Enemy orbital strike detected', 'el'); } }
   }
   // ---- player support powers ----
   spHeld(k) { const f = +k.slice(2); return this.bases.find(x => x.home === f && x.owner === 1); }
@@ -2551,7 +2563,7 @@ class Game {
     if (!this.canUse(k, b)) return false;
     const a = this.ab[k]; a.cd = a.max;
     if (k === 'hero') { if (!this.spawnHero(1, b)) { a.cd = 0; return false; } }
-    else if (k === 'lance') { this.strikes.push({ b, t: 1.3, owner: 1, T: 1.3 }); AUD.sfxPlay('charge'); AUD.say('Orbital strike authorised', 'ol'); }
+    else if (k === 'lance') { const worm = isBrood(1); this.strikes.push({ b, t: 1.3, owner: 1, T: 1.3, worm }); if (worm) { AUD.sfxPlay('rumble'); AUD.say('The wyrm burrows', 'wl'); } else { AUD.sfxPlay('charge'); AUD.say('Orbital strike authorised', 'ol'); } }
     else if (k.startsWith('sp')) this.special(k, b);
     else this.flight(k, b);
     return true;
@@ -2638,6 +2650,7 @@ class Game {
   updStrikes(dt) {
     for (const S of this.strikes) {
       S.t -= dt; const b = S.b;
+      if (S.worm) { this.wormStrike(S, dt); continue; }
       if (!S.ring || Math.random() < .2) { S.ring = true; this.fx.ring(b.x, b.y + .2, b.z, 0xff3030, 1.4, .5, .5, .8); }
       this.fx.add.emit(b.x + (Math.random() - .5) * .6, b.y + 3, b.z + (Math.random() - .5) * .6, { vy: -6, life: .3, s0: .15, s1: .05, r: .6, g: .8, b: 1 });
       if (S.t <= 0) {
@@ -2651,6 +2664,7 @@ class Game {
       }
     }
     this.strikes = this.strikes.filter(s => !s.fired);
+    this.updWorms(dt);
   }
   // ---- per-frame visuals ----
   // toon searchlights: warm light fans sweep the ground in front of every defence tower and gun turret
@@ -3136,6 +3150,98 @@ const uName = (o, k) => (UNAMES[RACE[o]] || UNAMES[1])[{ inf: 0, tank: 1, air: 2
 
 const _addonsP1 = Game.prototype.addons, _animP1 = Game.prototype.animAddons;
 const _updC2 = Game.prototype.update;
+// ---- Brood special: the Burrow Wyrm. The Brood have no satellites: their strike is a giant armoured worm that
+// tunnels under a base (shaking ground, cracks, spraying dirt), erupts in an arc, swallows the garrison and dives back down.
+// Same timing and damage as the Orbital Lance, so balance is unchanged; only who uses it and how it looks differ.
+function buildWyrm() {
+  const g = new THREE.Group(), N = 19, segs = [];
+  const hide = new THREE.MeshStandardMaterial({ color: 0x9a3f86, roughness: .55, metalness: .05 });
+  const plate = new THREE.MeshStandardMaterial({ color: 0x4d2a5a, roughness: .4, metalness: .15 });
+  const belly = new THREE.MeshStandardMaterial({ color: 0xd98aa6, roughness: .7 });
+  const glow = new THREE.MeshStandardMaterial({ color: 0xff3fb4, emissive: 0xff2aa8, emissiveIntensity: 1.6, roughness: .5 });
+  const tooth = new THREE.MeshStandardMaterial({ color: 0xf4ecd8, roughness: .35 });
+  const maw = new THREE.MeshBasicMaterial({ color: 0x3a0828 });
+  const inkM = new THREE.MeshBasicMaterial({ color: 0x140a12, side: THREE.BackSide });
+  const segGeo = new THREE.SphereGeometry(1, 14, 10).scale(1, 1, .8);
+  const plateGeo = new THREE.SphereGeometry(1.08, 14, 8, 0, TAU, 0, Math.PI * .42).scale(1, 1, .72);
+  const spikeGeo = new THREE.ConeGeometry(.22, .7, 6).translate(0, .35, 0);
+  const seamGeo = new THREE.TorusGeometry(.97, .07, 6, 18);
+  for (let i = 0; i < N; i++) {
+    const s = new THREE.Group(), r = .44 * (1 - i / N * .55); s.userData.r = r;
+    const body = new THREE.Mesh(segGeo, i % 2 ? hide : belly); body.scale.setScalar(r); s.add(body);
+    const pl = new THREE.Mesh(plateGeo, plate); pl.scale.setScalar(r); pl.rotation.x = -.15; s.add(pl);
+    const seam = new THREE.Mesh(seamGeo, glow); seam.scale.setScalar(r); seam.position.z = -r * .62; s.add(seam);
+    if (i % 2 === 0 && i < N - 2) { const sp = new THREE.Mesh(spikeGeo, tooth); sp.scale.setScalar(r * .9); sp.position.y = r * .95; sp.rotation.x = -.5; s.add(sp); }
+    const ol = new THREE.Mesh(segGeo, inkM); ol.scale.setScalar(r * 1.09); s.add(ol);
+    body.castShadow = pl.castShadow = true; g.add(s); segs.push(s);
+  }
+  // head: armoured crown, three hinged jaw petals lined with teeth around a glowing throat
+  const head = segs[0], R = .46, jaws = [];
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(R * 1.15, 14, 10, 0, TAU, 0, Math.PI * .5).scale(1, .9, 1.25), plate); crown.rotation.x = -Math.PI / 2 + .15; crown.position.z = .05; head.add(crown);
+  for (const sx of [-1, 1]) { const h = new THREE.Mesh(new THREE.ConeGeometry(.09, .55, 6).translate(0, .27, 0), tooth); h.position.set(sx * .22, .28, -.05); h.rotation.set(-.9, 0, sx * -.45); head.add(h); }
+  const throat = new THREE.Mesh(new THREE.CircleGeometry(R * .8, 18), maw); throat.position.z = R * .55; head.add(throat);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(R * .32, 10, 8), glow); core.position.z = R * .3; head.add(core);
+  for (let k = 0; k < 3; k++) {
+    const hinge = new THREE.Group(); hinge.rotation.z = k / 3 * TAU + Math.PI / 2; hinge.position.z = R * .5; head.add(hinge);
+    const arm = new THREE.Group(); arm.position.y = R * .72; hinge.add(arm);
+    const petal = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8, 0, TAU, 0, Math.PI * .5).scale(R * .55, R * .22, R * 1.05), plate); petal.rotation.x = Math.PI / 2; petal.position.z = R * .55; arm.add(petal);
+    const pIn = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6, 0, TAU, 0, Math.PI * .5).scale(R * .5, R * .16, R * .95), belly); pIn.rotation.x = -Math.PI / 2; pIn.position.set(0, -R * .04, R * .55); arm.add(pIn);
+    for (let t = 0; t < 4; t++) { const th = new THREE.Mesh(new THREE.ConeGeometry(.035, .16, 5).translate(0, -.08, 0), tooth); th.position.set((t - 1.5) * R * .22, -R * .1, R * (.4 + t % 2 * .3)); arm.add(th); }
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(.05, .22, 5).translate(0, .11, 0), tooth); tip.rotation.x = Math.PI / 2; tip.position.z = R * 1.5; arm.add(tip);
+    jaws.push(arm);
+  }
+  g.userData = { segs, jaws, glow, N };
+  return g;
+}
+Object.assign(Game.prototype, {
+  wormStrike(S, dt) {
+    const b = S.b, y0 = b.y, u = 1 - Math.max(0, S.t) / S.T;
+    // telegraph: the ground shudders, cracks open and spits dirt and ichor
+    S.sh = (S.sh || 0) - dt; if (S.sh <= 0) { S.sh = .22 - u * .12; this.fx.ring(b.x, y0 + .12, b.z, 0x7a4a2a, .3, .9 + u * .9, .5, .7); if (!this.demo) this.fx.shake(.04 + u * .09); }
+    for (let i = 0; i < 2 + u * 4; i++) { const a = Math.random() * TAU, r = Math.random() * (.4 + u * .7);
+      this.fx.smoke.emit(b.x + Math.cos(a) * r, y0 + .1, b.z + Math.sin(a) * r, { vx: Math.cos(a) * .6, vy: .8 + Math.random() * 1.4 * u, vz: Math.sin(a) * .6, grav: -5, life: .6 + Math.random() * .4, s0: .06, s1: .18, r: .45, g: .32, b: .2, a: .9, drag: 1.2 }); }
+    if (Math.random() < .3 + u * .4) this.fx.add.emit(b.x + (Math.random() - .5) * .8, y0 + .12, b.z + (Math.random() - .5) * .8, { vy: 1.2, life: .4, s0: .12, s1: .02, r: 1, g: .25, b: .7 });
+    if (S.t > 0) return;
+    S.fired = true;
+    // eruption: damage resolves exactly like the Lance
+    if (b.owner !== S.owner) { if (b.dome) { b.count *= .7; b.stun = 2; this.emit('stamp', b, 'INTERCEPTED', 'good'); } else { b.count *= .25; b.stun = 6; } }
+    for (const s of this.squads) if (s.owner !== S.owner && Math.hypot(s.x - b.x, s.z - b.z) < 1.3) s.n = 0;
+    this.heat += .6; AUD.sfxPlay('wyrm'); if (!this.demo) { this.fx.shake(.9); this.V.punch?.(b.x, b.z, .22, 1); }
+    for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, sp = 1 + Math.random() * 3;
+      this.fx.smoke.emit(b.x, y0 + .15, b.z, { vx: Math.cos(a) * sp, vy: 2 + Math.random() * 4, vz: Math.sin(a) * sp, grav: -8, life: .9 + Math.random() * .6, s0: .1, s1: .3, r: .42, g: .3, b: .19, a: 1, drag: .9 }); }
+    for (let i = 0; i < 18; i++) { const a = Math.random() * TAU, sp = .5 + Math.random() * 2;
+      this.fx.add.emit(b.x, y0 + .3, b.z, { vx: Math.cos(a) * sp, vy: 1.5 + Math.random() * 2.5, vz: Math.sin(a) * sp, grav: -7, life: .7, s0: .14, s1: .04, r: 1, g: .2, b: .65, drag: .8 }); }
+    this.fx.ring(b.x, y0 + .14, b.z, 0xff3fb4, .4, 2.6, .9, .9);
+    const W = this.wyrmPool?.pop() || buildWyrm(); W.visible = true; this.root.add(W);
+    const dir = Math.random() * TAU;
+    // burrow holes where it surfaces and where it dives back in
+    const holes = [];
+    for (const sgn of [-1, 1]) { const hx = b.x + Math.cos(dir) * 1.45 * sgn, hz = b.z + Math.sin(dir) * 1.45 * sgn;
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(.42, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a1a10, transparent: true, depthWrite: false }));
+      const rim = new THREE.Mesh(new THREE.RingGeometry(.4, .58, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6b4a2e, transparent: true, depthWrite: false }));
+      hole.position.set(hx, y0 + .05, hz); rim.position.set(hx, y0 + .045, hz); hole.renderOrder = rim.renderOrder = 4; this.root.add(hole, rim); holes.push(hole, rim); }
+    (this.worms || (this.worms = [])).push({ W, b, x: b.x, z: b.z, y0, dir, t: 0, life: 2.4, holes, chomp: false });
+  },
+  updWorms(dt) {
+    if (!this.worms || !this.worms.length) return;
+    const P = (th, w) => { const R = 1.45; return [w.x + Math.cos(w.dir) * Math.cos(th) * R, w.y0 - .6 + Math.sin(th) * 2.9, w.z + Math.sin(w.dir) * Math.cos(th) * R]; };
+    for (const w of this.worms) {
+      w.t += dt; const u = Math.min(1, w.t / w.life), { segs, jaws, glow, N } = w.W.userData;
+      // head travels over an arch: out of the near hole, over the base, back into the far hole; body trails behind
+      const e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, thH = Math.PI + .35 - (Math.PI + .7) * (e * 1.25 - .05);
+      for (let i = 0; i < N; i++) { const th = thH + i * .165, p = P(th, w), q = P(th - .05, w), sg = segs[i];
+        sg.position.set(p[0], p[1], p[2]); sg.lookAt(q[0], q[1], q[2]); sg.visible = p[1] > w.y0 - .45 && th < Math.PI + .45 && th > -.45; }
+      const open = u < .62 ? Math.min(1, u / .3) : Math.max(0, 1 - (u - .62) / .06);
+      jaws.forEach(j => { j.rotation.x = -(.15 + open * .95); });
+      glow.emissiveIntensity = 1.2 + Math.sin(w.t * 18) * .5;
+      if (!w.chomp && u > .64) { w.chomp = true; AUD.sfxPlay('boom', .7); this.fx.explosion(w.x, w.y0 + .2, w.z, 1.1); if (!this.demo) this.fx.shake(.5); }
+      const hp = P(thH, w); if (hp[1] > w.y0 - .2 && hp[1] < w.y0 + .4 && Math.random() < .7) this.fx.smoke.emit(hp[0], w.y0 + .1, hp[2], { vx: (Math.random() - .5) * 2, vy: 1 + Math.random() * 2, vz: (Math.random() - .5) * 2, grav: -6, life: .7, s0: .08, s1: .22, r: .45, g: .32, b: .2, a: .95, drag: 1 });
+      const ho = u < .85 ? 1 : 1 - (u - .85) / .15; for (const h of w.holes) h.material.opacity = Math.max(0, ho) * (h.geometry.type === 'RingGeometry' ? .8 : .95);
+    }
+    this.worms = this.worms.filter(w => { if (w.t < w.life) return true; this.root.remove(w.W); w.W.visible = false; (this.wyrmPool || (this.wyrmPool = [])).push(w.W);
+      for (const h of w.holes) { this.root.remove(h); h.geometry.dispose(); h.material.dispose(); } return false; });
+  },
+});
 Object.assign(Game.prototype, {
   // ---------- Titan Foundry ----------
   placeFoundry() {   // reward: one of your starting bases is rebuilt as a Titan Foundry (or a nearby free site is handed to you)
@@ -3495,6 +3601,7 @@ const ABPIC = {
   sp4: '<svg viewBox="0 0 48 48"><path d="M27 3L11 27h11l-4 18 19-26H26z" fill="#fff"/><circle cx="24" cy="24" r="20" fill="none" stroke="#e7d4ff" stroke-width="2" stroke-dasharray="4 4"/></svg>',
   hs1: '<svg viewBox="0 0 48 48"><path d="M14 6v38" stroke="#fff" stroke-width="4"/><path d="M16 8h22l-6 7 6 7H16z" fill="#ffd23f"/><path d="M24 40l6-6 6 6M24 33l6-6 6 6" stroke="#fff" stroke-width="3.5" fill="none"/></svg>',
   hs2: '<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M24 5v13M24 34v13M3 26h13M32 26h13" stroke="#fff" stroke-width="3.5"/><circle cx="24" cy="26" r="5" fill="#ff5a3c"/></svg>',
+  worm: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="42" rx="19" ry="5" fill="#6b3f2a"/><path d="M8 42c0-16 6-30 18-30s14 10 10 18" stroke="#c23f8c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M8 42c0-16 6-30 18-30s14 10 10 18" stroke="#ff7ad0" stroke-width="2.5" fill="none" stroke-dasharray="3 5"/><circle cx="36" cy="31" r="6.5" fill="#2a0f22"/><path d="M31 27l2 3M36 24v3.5M41 27l-2 3M31 35l2-2M41 35l-2-2" stroke="#fff" stroke-width="2"/></svg>',
   lance: '<svg viewBox="0 0 48 48"><circle cx="24" cy="8" r="6" fill="#fff"/><rect x="20" y="12" width="8" height="26" fill="#bfe6ff"/><ellipse cx="24" cy="41" rx="16" ry="5" fill="#ffd23f"/></svg>',
 };
 // ---------- Commander portraits (original characters) ----------
@@ -3531,7 +3638,7 @@ const SPK_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><pat
 const SPK_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l6 6M22 9l-6 6" stroke="#ff6b5b" stroke-width="2.4" stroke-linecap="round"/></svg>';
 // photo-real commander portraits (assets/portraits/*.webp); the drawn SVG stays as a fallback while it loads
 POR.brood = POR.brood || '';
-const por = k => `<span class="por pimg" style="background-image:url(assets/portraits/${k}.webp)"><svg viewBox="0 0 100 100">${POR[k]}</svg></span>`;
+const por = k => `<span class="por pimg" style="background-image:url(assets/portraits/${k}.webp?v=${BUILD.v})"><svg viewBox="0 0 100 100">${POR[k]}</svg></span>`;
 const ico = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
 const STAR = on => `<svg viewBox="0 0 24 24"><path d="${ICON.hq}" fill="${on ? '#ffb21a' : '#cfcab8'}" stroke="#1d2219" stroke-width="1.4"/></svg>`;
 // ---------- UI controller ----------
@@ -3601,8 +3708,8 @@ class UI {
     $('#ops').innerHTML = STAGES.map((s, i) => {
       const lock = i + 1 > P.unlocked, st = P.stars[i] || 0, done = st > 0, SF = f => FACDEF[(s.race || [0, 1, 2, 3, 4])[f]], f0 = SF(s.enemies[0]);
       const head = i === 0 ? act('I', 'The Island War', 'Ten operations to break the warlords') : i === 10 ? act('II', 'Wider Theatres', 'Bigger maps, more bases · use zoom') : i === 15 ? act('III', 'World War', 'Always all three warlords · the largest maps') : i === 25 ? act('IV', 'Ocean War', 'Naval yards, sub pens and citadels decide the world') : i === 35 ? act('V', 'The Swarm Rises', 'The Brood joins the war · winter, volcanic and wasteland fronts') : '';
-      const faces = s.enemies.map(f => `<span class="face" style="--c:${SF(f).css};background-image:url(assets/portraits/${SF(f).key}.webp)"></span>`).join('');
-      const meta = lock ? `Clear Op ${i} to unlock` : `${s.n} bases${s.size >= 1.45 ? ' · huge map' : s.size ? ' · large map' : ''} · vs ${s.enemies.map(f => SF(f).name.split(' ')[0]).join(', ')}${s.biome ? ` · ${{ winter: '❄ winter', volcanic: '🌋 volcanic', waste: '☢ wasteland' }[s.biome]}` : ''}`;
+      const faces = s.enemies.map(f => `<span class="face" style="--c:${SF(f).css};background-image:url(assets/portraits/${SF(f).key}.webp?v=${BUILD.v})"></span>`).join('');
+      const meta = lock ? `Clear Op ${i} to unlock` : `${s.n} bases${s.size >= 1.45 ? ' · huge map' : s.size ? ' · large map' : ''} · vs ${s.enemies.map(f => facShort(SF(f))).join(', ')}${s.biome ? ` · ${{ winter: '❄ winter', volcanic: '🌋 volcanic', waste: '☢ wasteland' }[s.biome]}` : ''}`;
       return head + `<button class="card ${lock ? 'locked' : ''} ${i === next && !done ? 'next' : ''} ${done ? 'done' : ''}" style="--c:${f0.css}" data-i="${i}" ${lock ? 'aria-disabled="true"' : ''}>
         <div class="num">${lock ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>' : `<small>OP</small>${i + 1}`}</div>
         <div class="mid"><b>${s.name}${done ? '<span class="ok">CLEARED</span>' : ''}</b><div class="sub">${meta}</div>${!lock && s.intel.length ? `<div class="intel">${s.intel.map(k => INTEL[k][1]).join(' · ')}</div>` : ''}</div>
@@ -3615,11 +3722,11 @@ class UI {
   brief(i) { applyRace(STAGES[i] && STAGES[i].race || null);
     const s = STAGES[i], f = s.enemies[0]; AUD.setMode('brief');
     this.modal(`<div class="tag">Operation ${i + 1} of ${STAGES.length}</div><h2>${s.name}</h2>
-      <div class="vs n${s.enemies.length}"><div class="side me" style="--c:${FAC[1].css}">${por(FAC[1].key)}<b>${FAC[1].name.split(' ')[0]}</b><small>You</small></div><div class="vsx">VS</div>
-        <div class="foes">${s.enemies.map(e => `<div class="side" style="--c:${FAC[e].css}">${por(FAC[e].key)}<b>${FAC[e].name.split(' ')[0]}</b><small>${FAC[e].cmd.split(' ').slice(-1)[0]}</small></div>`).join('')}</div></div>
+      <div class="vs n${s.enemies.length}"><div class="side me" style="--c:${FAC[1].css}">${por(FAC[1].key)}<b>${facShort(FAC[1])}</b><small>You</small></div><div class="vsx">VS</div>
+        <div class="foes">${s.enemies.map(e => `<div class="side" style="--c:${FAC[e].css}">${por(FAC[e].key)}<b>${facShort(FAC[e])}</b><small>${FAC[e].cmd.split(' ').slice(-1)[0]}</small></div>`).join('')}</div></div>
       ${s.enemies.map(e => `<div class="fq" style="--c:${FAC[e].css}">“${FAC[e].quote}”<em>${FAC[e].cmd}, ${FAC[e].name}</em><i class="trait"><b>${TRAIT[e].tag}:</b> ${TRAIT[e].txt}</i></div>`).join('')}
       <div class="fq me" style="--c:${FAC[1].css}">${s.brief}<em>${FAC[1].cmd}, Vanguard Coalition</em></div>
-      <div class="tag">New intel</div><div class="intel">${s.intel.map(k => { const [ic, t, d] = INTEL[k]; return `<div>${CODEX[k] ? codexImg(CODEX[k]) : ico(ic)}<div><b>${t}</b><span>${d}</span></div></div>`; }).join('')}${i >= 2 ? s.enemies.map(f => `<div>${codexImg('h_' + f)}<div><b>Enemy hero: ${HERO_INFO[f][0]}</b><span>${HERO_INFO[f][1]}</span></div></div>`).join('') : ''}</div>
+      <div class="tag">New intel</div><div class="intel">${s.intel.map(k => { const [ic, t, d] = INTEL[k]; return `<div>${CODEX[k] ? codexImg(CODEX[k]) : ico(ic)}<div><b>${t}</b><span>${d}</span></div></div>`; }).join('')}${i >= 2 ? s.enemies.map(f => `<div>${codexImg('h_' + RACE[f])}<div><b>Enemy hero: ${HERO_INFO[RACE[f]][0]}</b><span>${HERO_INFO[RACE[f]][1]}</span></div></div>`).join('') : ''}${s.ai && s.ai.lance && s.enemies.some(f => isBrood(f)) ? `<div>${codexImg('worm')}<div><b>${INTEL.worm[1]}</b><span>${INTEL.worm[2]}</span></div></div>` : ''}</div>
       <div class="obj"><b>${diffNow().name}:</b> ${diffNow().desc}. <b>Objective:</b> eliminate ${s.enemies.map(f => FAC[f].name).join(' and ')}. Win under ${Math.floor(s.par / 60)}:${String(s.par % 60).padStart(2, '0')} for 3 stars.</div>
       <div class="row"><button class="btn alt" id="bBack">Back</button><button class="btn go" id="bGo">Deploy</button></div>`);
     $('#bBack').onclick = () => { AUD.sfxPlay('click'); this.closeModal(); AUD.setMode('menu'); };
@@ -3643,8 +3750,8 @@ class UI {
     this.handAnim = { a: hq, b: t }; this.show('#hand');
   }
   buildAbil() {
-    const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
-    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_' + RACE[1], 'i') : k === 'titan' ? codexImg('titan', 'i') : `<span class="pic">${ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
+    const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], isBrood(1) ? ['lance', 'Wyrm', 'Burrow wyrm erupts under a base and swallows its garrison'] : ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
+    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_' + RACE[1], 'i') : k === 'titan' ? codexImg('titan', 'i') : `<span class="pic">${k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
     const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
     $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
@@ -3654,7 +3761,7 @@ class UI {
       if (k === 'hs1') { if (!g.heroRally()) { AUD.sfxPlay('click'); this.msg(`${HSK[RACE[1]].s1[0]} is still recharging`, ''); } this.updAbil(); return; }
       const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
       if (k.startsWith('sp') && !g.spHeld(k)) { AUD.sfxPlay('click'); this.msg(`Retake the ${FAC[+k.slice(2)].name} HQ to use ${HQSP[+k.slice(2)].name}`, 'bad'); return; }
-      if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? 'Capture a Sat Uplink to charge the Lance' : 'Still recharging', ''); return; }
+      if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? (isBrood(1) ? 'Capture a Sat Uplink to wake the Burrow Wyrm' : 'Capture a Sat Uplink to charge the Lance') : 'Still recharging', ''); return; }
       this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'hs2' ? `${HSK[RACE[1]].s2[0]}: tap an enemy base` : k === 'titan' ? (g.titanOf(1) ? 'Tap any base: the Titan marches there' : 'Tap a base: the Titan walks out of your Foundry toward it') : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
     $('#abil').classList.toggle('many', $('#abil').children.length > 4);
@@ -3678,7 +3785,7 @@ class UI {
   banner(f) {
     const old = $('#heroBanner'); old?.remove();
     const d = document.createElement('div'); d.id = 'heroBanner'; d.className = f === 1 ? 'mine' : 'foe'; d.style.setProperty('--c', FAC[f].css);
-    d.innerHTML = `<img class="cdx" src="assets/codex/h_${RACE[f]}.webp" alt=""><div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
+    d.innerHTML = `<img class="cdx" src="assets/codex/h_${RACE[f]}.webp?v=${BUILD.v}" alt=""><div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
   hint(t, ms) { clearTimeout(this.hT); const h = $('#hint'); if (!t) { h.classList.add('hide'); return; } h.textContent = t; h.classList.remove('hide'); if (ms) this.hT = setTimeout(() => h.classList.add('hide'), ms); }
@@ -3781,7 +3888,7 @@ class UI {
         <div><i>4</i><span>Rings show <b>tower range</b>. Troops crossing a ring take fire, so route around or take the tower first.</span></div>
         <div><i>5</i><span>Use <b>50%</b> to keep a reserve at home, <b>2×</b> to speed up the war, and support powers to break a stalemate.</span></div>
         <div><i>6</i><span>Wipe every enemy base and squad to win. Finish under par time for 3 stars.</span></div></div>`,
-      heroes: `<div class="heroes">${[1, 2, 3, 4].map(f => `<div style="--c:${FAC[f].css}">${codexImg('h_' + f, 'big')}<b>${HERO_INFO[f][0]}</b><span class="kv">${FAC[f].name}</span><span>${HERO_INFO[f][1]}</span></div>`).join('')}</div><p class="kv">Rendered in Blender (Cycles). Same models you command on the battlefield.</p>`,
+      heroes: `<div class="heroes">${[1, 2, 3, 4, 5].map(f => `<div style="--c:${FACDEF[f].css}">${codexImg('h_' + f, 'big')}<b>${HERO_INFO[f][0]}</b><span class="kv">${FACDEF[f].name}</span><span>${HERO_INFO[f][1]}</span></div>`).join('')}</div><p class="kv">Rendered in Blender (Cycles). Same models you command on the battlefield.</p>`,
       bases: Object.entries(BT).map(([k, b]) => `<div class="intel"><div>${codexImg(k)}<div><b>${b.name}</b><span>${b.desc}</span><span class="kv">+${b.prod}/s · cap ${b.cap} · armour ×${b.def}${b.range ? ` · range ${b.range}` : ''}</span></div></div></div>`).join(''),
       units: `<div class="intel">${[['u_inf', 'Infantry', 'Rifle and rocket troops. 1 troop each. The backbone of every army.'], ['u_tank', 'Battle tank', INTEL.tank[2] + ' Carries 4 troops.'], ['u_air', 'Gunship', INTEL.gunship[2] + ' Carries 5 troops.'],
         ['air', 'Airstrike', INTEL.airstrike[2]], ['drop', 'Paradrop', INTEL.paradrop[2]], ['lance', 'Orbital Lance', INTEL.lance[2]]].map(([i, t, d]) => `<div>${i.startsWith('u_') ? codexImg(i) : ico(i)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>`,
