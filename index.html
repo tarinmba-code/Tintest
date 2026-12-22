@@ -98,6 +98,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .hlbl.low .hp em{animation:hlow .5s steps(2) infinite}@keyframes hlow{50%{opacity:.35}}
 .ab.live::before{content:'';position:absolute;left:5px;right:5px;top:-9px;height:5px;border-radius:3px;border:1.5px solid #1d2219;background:linear-gradient(90deg,#4fd36a calc(var(--hp,1)*100%),#1d2219 0);z-index:3}
 .ab.k-hs1,.ab.k-hs2{background:#3a4a26}
+.ab.k-auto{background:#3a3f45;opacity:.85}.ab.k-auto.on{background:radial-gradient(circle at 40% 35%,#7fe07a,#1f7a2c);opacity:1}.ab.k-auto.on .t{background:#1f7a2c}
 #upg{max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain}
 #upg .slots{display:inline-flex;gap:3px;vertical-align:-1px;margin:0 4px}#upg .slots i{width:12px;height:12px;border-radius:3px;border:2px solid #1d2219;background:#fff}#upg .slots i.on{background:#ffd23f}
 #upg button.u.up b{color:#2d5a1e}
@@ -394,7 +395,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.3", "date": "22 Dec 2026 21:09", "notes": "Living Brood colony v5.3 \u00b7 every Brood base is now a living creature, from the caged Hive Heart to the sea Leviathan, and none of its defences is a gun: scythe-tentacles burst from the ground, a hooked tongue snatches aircraft, Bloaters hurl larvae, stingers swarm, vines strangle, eggs burst; Brood names for every base and upgrade"};
+const BUILD = {"v": "5.4", "date": "23 Dec 2026 00:17", "notes": "Faction bases and firefights v5.4 \u00b7 each army now builds its own way: Vanguard armour modules, Crimson basalt furnaces, Amber desert forts, Spectre crystal spires, on land and at sea; troops slow down and shoot it out with their own weapons; heroes hunt the nearest enemy by themselves, with an Auto button to switch it off"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1184,6 +1185,7 @@ function kitMat(o) {
         float chp = smoothstep(.5, .75, mk.g * .95 + (n1 - .5) * .9) * step(.08, mk.g); rChip = chp * hard; c = mix(c, mix(c * 1.5 + .015, mix(vec3(.26, .25, .23), vec3(.12, .06, .035), smoothstep(.35, .65, gr)), hard), chp * .8);
         c = mix(c, vec3(.028, .022, .016), clamp(mk.b * 1.4 + (n1 - .5) * .3 * mk.b, 0., 1.) * .8); c *= mix(.22, 1., mk.r);
         c *= 1. - .45 * smoothstep(.5, .85, rn(vec3(vOP.x * 26., vOP.y * 2.2, vOP.z * 26.))) * (1. - an.y);` : ''}
+        ${o.inst ? '' : `if (k > 5.5) { float fr = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), fa = rn(vOP * 9.) * .6 + rn(vOP * 27.) * .4; rEm = uGl * uGI * (.1 + .75 * fr * fr + .5 * smoothstep(.52, .8, fa)) + vec3(1.) * pow(fr, 5.) * .25; c = uGl * .16; } else`}
         if (k > 2.5) { vec3 e = k < 3.5 ? ${o.inst ? 'mix(vT, vec3(max(vT.r, max(vT.g, vT.b))), .15) * 1.6' : 'uGl * uGI * .9'} : k < 4.5 ? vColor * 1.5 : vec3(2.4, .1, .06); rEm = e; c *= .15; }
         diffuseColor.rgb = c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vPB.y * (.55 + rB.b * .75), .1, 1.); roughnessFactor = mix(mix(roughnessFactor, .42, rChip), .95, rCav * .8);')
@@ -1490,11 +1492,11 @@ function bldKit(type) {
       const geo = mergeVertices(mergeGeometries(L)); L.forEach(g => g.dispose()); geo.computeBoundingSphere(); let N = K.nodes.find(x => x.n === n); if (!N) K.nodes.push(N = { n, p: c.position.clone(), q: c.quaternion.clone() }); N[lod] = geo; } }
   return K;
 }
-function buildReal(type, owner) {
+function buildReal(type, owner, key) {
   const col = FAC[owner].hex, trim = realTrim(new THREE.MeshStandardMaterial({ color: col, roughness: .6, metalness: .1, side: THREE.DoubleSide }), { layer: 12, lift: .34 }), trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(.55) }), glow = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.8, roughness: .3 });
   trim.userData.trim = trim2.userData.trim = true; const emb = new THREE.MeshStandardMaterial({ map: EMBG[RACE[owner]], transparent: true, alphaTest: .1 }), holoMat = new THREE.MeshBasicMaterial({ map: EMBG[RACE[owner]], transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
   const A = { spin: [], blink: [], flags: [], pump: null, head: null, muzzle: new THREE.Vector3(0, .4, 0), stacks: [], flare: null, ring: null, holoCone: null, keep: new Set() }, g = new THREE.Group(), gi = { value: 1.5 };
-  const mat = kitMat({ mask: 'b_' + type, u: { t1: trim.color, t2: trim2.color, gl: glow.color, gi }, scale: 2.1, lift: .56, sat: .72, gain: 1.2, dust: .1, bump: .85 }), H = [], Lo = [], K = bldKit(type);
+  const mat = kitMat({ mask: key ? 'k_' + key : 'b_' + type, u: { t1: trim.color, t2: trim2.color, gl: glow.color, gi }, scale: 2.1, lift: { c: .4, a: .6 }[key?.[0]] ?? .56, sat: { c: 1.05, a: 1.08 }[key?.[0]] ?? .72, gain: 1.2, dust: .1, bump: .85 }), H = [], Lo = [], K = key ? FKIT[key] : bldKit(type); if (key) kitExtras(K.x, g, A, trim, holoMat, col);
   for (const N of K.nodes) { const o = new THREE.Group(); o.name = N.n; o.position.copy(N.p); o.quaternion.copy(N.q); g.add(o); const hi = new THREE.Mesh(N.hi, mat), lo = new THREE.Mesh(N.lo, mat), sh = new THREE.Mesh(N.lo, mat);
     hi.receiveShadow = lo.receiveShadow = true; hi.visible = false; sh.castShadow = true; sh.visible = false; sh.userData.sh = 1; o.add(hi, lo, sh); H.push(hi); Lo.push(lo); SHADOW_ONLY.add(sh); (A.sh ||= []).push(sh); for (const q of [hi, lo, sh]) q.geometry.userData.shared = true;
     if (N.n.startsWith('spin_')) A.spin.push([o, parseFloat(N.n.split('_')[1]) / 100]); else if (N.n === 'head') A.head = o; else if (N.n === 'pump') A.pump = o; else if (N.n === 'ring') { A.ring = o; o.userData.y0 = o.position.y; } }
@@ -1502,10 +1504,11 @@ function buildReal(type, owner) {
   for (const c of K.extra) { const n = nm(c); if (n === 'muzzle') A.muzzle.copy(c.position); else if (n === 'flare') A.flare = c.position.clone(); else if (n.startsWith('stack_')) A.stacks.push(c.position.clone()); else { const o = c.clone(true); g.add(o);
       o.traverse(q => { if (!q.isMesh) return; const k = nm(q); if (k === 'holo_plane') { q.material = holoMat; q.castShadow = false; } else if (k === 'holo_cone') { q.material = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); q.castShadow = false; A.holoCone = q; } else { q.geometry = q.geometry.clone(); q.material = trim; q.castShadow = false; q.geometry.userData.base = q.geometry.attributes.position.array.slice(); A.flags.push(q); } }); if (n === 'spin_90_holo') A.spin.push([o, .9]); } }
   let cur = false; const lod = hi => { if (hi === cur) return; cur = hi; for (const m of H) m.visible = hi; for (const m of Lo) m.visible = !hi; };
-  return { g, trim, trim2, glow, emb, holoMat, A, lod, free() { for (const m of A.sh) SHADOW_ONLY.delete(m); mat.dispose(); } };
+  return { g, key, trim, trim2, glow, emb, holoMat, A, lod, free() { for (const m of A.sh) SHADOW_ONLY.delete(m); mat.dispose(); } };
 }
 function buildBase(type, owner) {
   if (REAL && RACE[owner] === 5 && broodAsset(type)) return buildOrg(type, owner);
+  { const k = facKey(type, owner); if (k) { if (FKIT[k]) return buildReal(type, owner, k); wantKits([k], true); } }
   if (REAL && BLD.includes(type)) return buildReal(type, owner);
   const trim = new THREE.MeshStandardMaterial({ color: FAC[owner].hex, roughness: .45, metalness: .15, side: THREE.DoubleSide }); trim.userData.trim = true;
   const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FAC[owner].hex).multiplyScalar(.55), roughness: .45, metalness: .2, side: THREE.DoubleSide }); trim2.userData.trim = true; trim2.userData.dark = true;
@@ -1820,6 +1823,37 @@ class UnitKit {
     for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) up(m); for (const k in this.A) for (const { m } of this.A[k]) up(m); if (this.SH) for (const [m, s] of this.SH) { m.count = s.count; m.userData.on = s.count > 0; } }
 }
 
+// ---------- v5.4: every faction has its own architecture (realistic style) ----------
+// Compact packed meshes (near + far) and one wear mask per building. They stream in behind the menu, the armies on the map first;
+// until a kit has arrived the grey neutral building stands in, and is swapped the moment it lands.
+const FKEY = [null, 'v', 'c', 'a', 's'], FLAND = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'foundry'], FSEA = ['citadel', 'naval', 'subpen'], FTYPES = [...FLAND, ...FSEA];
+const FKIT = {}, FBUSY = {}, FQ = [];
+const facKey = (type, owner) => { if (!REAL || !FTYPES.includes(type)) return null; const r = owner ? RACE[owner] : 0, k = FKEY[r]; return k ? k + '_' + type : FSEA.includes(type) ? 'v_' + type : null; };
+const b64buf = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+function unpackKit(J, d) {   // -> geometry with the same attributes packKit makes: uv = (layer + metal + paint code, roughness), colour, hmUv = wear mask
+  const n = d.v, P = new Int16Array(b64buf(d.p)), N = new Int8Array(b64buf(d.n)), U = new Uint16Array(b64buf(d.u)), K = new Uint8Array(b64buf(d.k)), p = new Float32Array(n * 3), uv = new Float32Array(n * 2), c = new Float32Array(n * 3), nn = new Float32Array(n * 3);
+  const T = J.m.map(([k, r, g, b, ro, me]) => { const cd = k === 'CRYS' ? 6 : k === 'FIRE' ? 4 : KCODE(k), gl = /^GLASS|^glass/.test(k), pt = cd === 1 || cd === 2, l = pt || gl ? 10 : RLAY(k);
+    return { u: l + (gl ? .5 : pt ? .15 : cd ? 0 : Math.min(1, me)) * .9 + 20 * cd, r: gl ? .1 : pt ? .5 : ro, c: gl ? [.012, .02, .028] : k === 'FIRE' ? [.95, .15, .008] : cd === 4 ? [1, .86, .6] : [r, g, b] }; });
+  for (let i = 0; i < n; i++) { const t = T[K[i]]; for (let j = 0; j < 3; j++) { p[i * 3 + j] = P[i * 3 + j] / 16000; nn[i * 3 + j] = N[i * 3 + j] / 127; c[i * 3 + j] = t.c[j]; } if (!(nn[i * 3] || nn[i * 3 + 1] || nn[i * 3 + 2])) nn[i * 3 + 1] = 1; uv[i * 2] = t.u; uv[i * 2 + 1] = t.r; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('hmUv', new THREE.BufferAttribute(U, 2, true));
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(b64buf(d.i)), 1)); g.computeBoundingSphere(); g.userData.shared = true; return g;
+}
+async function loadKit(key) {
+  const [J, t] = await Promise.all([fetch(`assets/k/k_${key}.json?v=${BUILD.v}`).then(r => { if (!r.ok) throw 0; return r.json(); }), new THREE.TextureLoader().loadAsync(`assets/k/m_k_${key}.webp?v=${BUILD.v}`)]);
+  t.flipY = false; t.anisotropy = 4; RTEX.m['k_' + key] = { value: t };
+  FKIT[key] = { nodes: J.n.map(q => ({ n: q.n, p: new THREE.Vector3(...q.p), q: new THREE.Quaternion(), hi: unpackKit(J, q.hi), lo: unpackKit(J, q.lo) })), extra: [], x: J.x };
+}
+let fRun = 0; const kitDone = new Set();
+function wantKits(keys, first) { for (const k of keys) { if (!k || FKIT[k] || FBUSY[k]) continue; const i = FQ.indexOf(k); if (i >= 0) { if (!first) continue; FQ.splice(i, 1); } first ? FQ.unshift(k) : FQ.push(k); } pumpKits(); }
+function pumpKits() { while (fRun < 3 && FQ.length) { const k = FQ.shift(); fRun++; FBUSY[k] = 1; loadKit(k).then(() => kitDone.add(k)).catch(() => {}).finally(() => { fRun--; FBUSY[k] = 0; pumpKits(); }); } }
+const raceKits = r => FKEY[r] ? FTYPES.map(t => FKEY[r] + '_' + t) : [];
+// the flag, the hologram over the command post and the effect points
+function kitExtras(x, g, A, trim, holoMat, col) {
+  const V = a => new THREE.Vector3(...a); if (x.muzzle) A.muzzle.copy(V(x.muzzle)); if (x.flare) A.flare = V(x.flare); for (const k of ['stack_0', 'stack_1']) if (x[k]) A.stacks.push(V(x[k]));
+  if (x.flag) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.26, .15, 7, 2).translate(.13, 0, 0), trim); f.position.copy(V(x.flag)); f.geometry.userData.base = f.geometry.attributes.position.array.slice(); g.add(f); A.flags.push(f); }
+  if (x.holo) { const o = new THREE.Group(); o.position.copy(V(x.holo)); const h = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), holoMat), c = new THREE.Mesh(new THREE.CylinderGeometry(.12, .005, .2, 16, 1, true).translate(0, -.12, 0), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); o.add(h, c); g.add(o); A.holoCone = c; A.spin.push([o, .9]); }
+}
+
 // ---------- VFX: particle sprites, tracers, shockwave rings, beams ----------
 class Particles {
   constructor(scene, max, additive) {
@@ -1861,7 +1895,7 @@ class Particles {
 // ---------- Sprite FX (v4.5): billboard sprites from one painted atlas, drawn instanced (2 draw calls total) ----------
 // atlas cells: 0 star flash, 1 soft glow, 2 smoke puff, 3 tracer streak (streaks turn to face their direction of travel)
 function spriteAtlas() {
-  const S = 128, c = document.createElement('canvas'); c.width = c.height = S * 2; const x = c.getContext('2d');
+  const S = 128; let c = document.createElement('canvas'); c.width = c.height = S * 2; const x = c.getContext('2d');
   { const cx = S / 2, cy = S / 2, g = x.createRadialGradient(cx, cy, 0, cx, cy, S / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.9)'); g.addColorStop(.45, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.fillRect(0, 0, S, S); x.save(); x.translate(cx, cy); x.fillStyle = 'rgba(255,255,255,.95)';
     for (let k = 0; k < 8; k++) { x.rotate(Math.PI / 4); const L = k % 2 ? S * .3 : S * .47; x.beginPath(); x.moveTo(0, -5); x.lineTo(L, 0); x.lineTo(0, 5); x.closePath(); x.fill(); } x.restore(); }
@@ -1870,6 +1904,15 @@ function spriteAtlas() {
       const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, 'rgba(255,255,255,.6)'); g.addColorStop(.7, 'rgba(235,235,235,.38)'); g.addColorStop(1, 'rgba(220,220,220,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, TAU); x.fill(); } }
   { const g = x.createLinearGradient(S, 0, S * 2, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.7, 'rgba(255,255,255,.85)'); g.addColorStop(.92, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.beginPath(); x.ellipse(S * 1.5, S * 1.5, S * .5, S * .1, 0, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(S * 1.64, S * 1.5, S * .33, S * .04, 0, 0, TAU); x.fill(); }
+  // sheet: 0 star, 1 glow, 2 smoke, 3 tracer | 4 muzzle blast, 5 rocket, 6 impact burst, 7 plasma / acid drop (4 and 5 point along their flight)
+  const c2 = document.createElement('canvas'); c2.width = S * 4; c2.height = S * 2; const y = c2.getContext('2d'); y.drawImage(c, 0, 0, S * 2, S, 0, 0, S * 2, S); y.drawImage(c, 0, S, S * 2, S, S * 2, 0, S * 2, S);
+  const G = (cx, cy, r, st) => { const g = y.createRadialGradient(cx, cy, 0, cx, cy, r); st.forEach(([o, a]) => g.addColorStop(o, `rgba(255,255,255,${a})`)); y.fillStyle = g; y.beginPath(); y.arc(cx, cy, r, 0, TAU); y.fill(); }, R8 = rng(11);
+  { const cy = S * 1.5; for (const [a, L, w] of [[0, .92, .15], [.42, .5, .09], [-.42, .5, .09], [.95, .3, .07], [-.95, .3, .07]]) { y.save(); y.translate(S * .08, cy); y.rotate(a); const g = y.createLinearGradient(0, 0, S * L, 0); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.45, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); y.fillStyle = g; y.beginPath(); y.moveTo(0, -S * .03); y.quadraticCurveTo(S * L * .4, -S * w, S * L, 0); y.quadraticCurveTo(S * L * .4, S * w, 0, S * .03); y.fill(); y.restore(); } G(S * .14, cy, S * .13, [[0, 1], [.5, .8], [1, 0]]); }
+  { const x0 = S, cy = S * 1.5, g = y.createLinearGradient(x0, 0, x0 + S * .62, 0); g.addColorStop(0, 'rgba(255,120,30,0)'); g.addColorStop(.6, 'rgba(255,170,60,.8)'); g.addColorStop(1, 'rgba(255,250,220,1)'); y.fillStyle = g; y.beginPath(); y.moveTo(x0 + S * .02, cy); y.quadraticCurveTo(x0 + S * .45, cy - S * .15, x0 + S * .62, cy - S * .06); y.lineTo(x0 + S * .62, cy + S * .06); y.quadraticCurveTo(x0 + S * .45, cy + S * .15, x0 + S * .02, cy); y.fill();
+    y.fillStyle = '#e9e9e4'; y.beginPath(); y.moveTo(x0 + S * .58, cy - S * .06); y.lineTo(x0 + S * .84, cy - S * .06); y.quadraticCurveTo(x0 + S * .94, cy - S * .04, x0 + S * .98, cy); y.quadraticCurveTo(x0 + S * .94, cy + S * .04, x0 + S * .84, cy + S * .06); y.lineTo(x0 + S * .58, cy + S * .06); y.fill(); y.fillStyle = '#9a9a96'; for (const s of [-1, 1]) { y.beginPath(); y.moveTo(x0 + S * .57, cy + s * S * .05); y.lineTo(x0 + S * .54, cy + s * S * .15); y.lineTo(x0 + S * .7, cy + s * S * .05); y.fill(); } }
+  { const cx = S * 2.5, cy = S * 1.5; for (let k = 0; k < 15; k++) { const a = k / 15 * TAU + R8() * .3, L = S * (.24 + R8() * .24), g = y.createLinearGradient(cx, cy, cx + Math.cos(a) * L, cy + Math.sin(a) * L); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); y.strokeStyle = g; y.lineWidth = 3 + R8() * 5; y.beginPath(); y.moveTo(cx, cy); y.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); y.stroke(); } G(cx, cy, S * .2, [[0, 1], [.5, .7], [1, 0]]); }
+  { const cx = S * 3.5, cy = S * 1.5; G(cx, cy, S * .48, [[0, .55], [.5, .25], [1, 0]]); G(cx, cy, S * .26, [[0, 1], [.7, .9], [1, 0]]); for (let k = 0; k < 6; k++) { const a = R8() * TAU, r = S * (.2 + R8() * .14); G(cx + Math.cos(a) * r, cy + Math.sin(a) * r, S * (.05 + R8() * .06), [[0, .9], [1, 0]]); } }
+  c = c2;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 class SpriteFX {
@@ -1882,20 +1925,20 @@ class SpriteFX {
     this.mat = new THREE.ShaderMaterial({ uniforms: { uTex: { value: tex } }, transparent: true, depthWrite: false, depthTest: !additive, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: `attribute vec3 iPos;attribute vec4 iSz;attribute vec4 iCol;attribute vec3 iDir;varying vec2 vUv;varying vec4 vC;
         void main(){vec4 mv=modelViewMatrix*vec4(iPos,1.);float r=iSz.z;
-          if(iSz.w>2.5){vec2 d=(modelViewMatrix*vec4(iDir,0.)).xy;r=atan(d.y,d.x);}
+          if(iSz.w>2.5&&iSz.w<5.5){vec2 d=(modelViewMatrix*vec4(iDir,0.)).xy;r=atan(d.y,d.x);}
           vec2 p=position.xy*iSz.xy;float c=cos(r),s=sin(r);mv.xy+=vec2(c*p.x-s*p.y,s*p.x+c*p.y);gl_Position=projectionMatrix*mv;
-          vUv=(uv+vec2(mod(iSz.w,2.),1.-floor(iSz.w/2.)))*.5;vC=iCol;}`,
+          vUv=(uv+vec2(mod(iSz.w,4.),1.-floor(iSz.w/4.)))*vec2(.25,.5);vC=iCol;}`,
       fragmentShader: `uniform sampler2D uTex;varying vec2 vUv;varying vec4 vC;void main(){vec4 t=texture2D(uTex,vUv);float a=t.a*vC.a;if(a<.004)discard;gl_FragColor=vec4(${REAL ? `pow(vC.rgb*t.rgb,vec3(2.2))*${additive ? '.95' : '.8'}` : 'vC.rgb*t.rgb'},a);}`
     });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = additive ? 9 : 6; scene.add(this.mesh);
   }
   // o: cell, life, s0/s1 (size), w (aspect for streaks), vx/vy/vz, grav, drag, rot/vr, r/g/b, a, delay, dir (streak dir), fadeIn
-  emit(x, y, z, o) { if (this.p.length >= this.max) this.p.shift(); this.p.push({ x, y, z, t: -(o.delay || 0), life: o.life || .4, cell: o.cell || 0, s0: o.s0 ?? .3, s1: o.s1 ?? o.s0 ?? .3, w: o.w || 1, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, grav: o.grav || 0, drag: o.drag ?? 0, rot: o.rot ?? Math.random() * TAU, vr: o.vr || 0, r: o.r ?? 1, g: o.g ?? 1, b: o.b ?? 1, a: o.a ?? 1, dx: o.dx || 0, dy: o.dy || 0, dz: o.dz || 0, fin: o.fin || 0 }); }
+  emit(x, y, z, o) { if (this.p.length >= this.max) this.p.shift(); this.p.push({ x, y, z, t: -(o.delay || 0), life: o.life || .4, cell: o.cell || 0, s0: o.s0 ?? .3, s1: o.s1 ?? o.s0 ?? .3, w: o.w || 1, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, grav: o.grav || 0, drag: o.drag ?? 0, rot: o.rot ?? Math.random() * TAU, vr: o.vr || 0, r: o.r ?? 1, g: o.g ?? 1, b: o.b ?? 1, a: o.a ?? 1, hold: o.hold, dx: o.dx || 0, dy: o.dy || 0, dz: o.dz || 0, fin: o.fin || 0 }); }
   update(dt) {
     let j = 0, n = 0; const P = this.aPos.array, Z = this.aSz.array, C = this.aCol.array, D = this.aDir.array;
     for (const q of this.p) { q.t += dt; if (q.t >= q.life) continue; this.p[j++] = q; if (q.t < 0) continue;
       const k = Math.exp(-q.drag * dt); q.vx *= k; q.vz *= k; q.vy = q.vy * k + q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rot += q.vr * dt;
-      const u = q.t / q.life, sz = q.s0 + (q.s1 - q.s0) * Math.sqrt(u), al = q.a * (1 - u) * (q.fin ? Math.min(1, u / q.fin) : 1);
+      const u = q.t / q.life, sz = q.s0 + (q.s1 - q.s0) * Math.sqrt(u), al = q.a * (q.hold ? 1 : 1 - u) * (q.fin ? Math.min(1, u / q.fin) : 1);
       P[n * 3] = q.x; P[n * 3 + 1] = q.y; P[n * 3 + 2] = q.z; Z[n * 4] = sz * q.w; Z[n * 4 + 1] = sz; Z[n * 4 + 2] = q.rot; Z[n * 4 + 3] = q.cell;
       C[n * 4] = q.r; C[n * 4 + 1] = q.g; C[n * 4 + 2] = q.b; C[n * 4 + 3] = al; D[n * 3] = q.dx; D[n * 3 + 1] = q.dy; D[n * 3 + 2] = q.dz; n++; }
     this.p.length = j; this.g.instanceCount = n;
@@ -2520,7 +2563,7 @@ class Game {
     this.ab = { hero: { on: un.includes('hero'), cd: 20, max: 80 }, air: { on: un.includes('air'), cd: 8, max: 40 }, drop: { on: un.includes('drop'), cd: 12, max: 35 }, lance: { on: un.includes('lance'), cd: 75, max: 75 }, sp2: { on: false, cd: 0, max: 70 }, sp3: { on: false, cd: 0, max: 60 }, sp4: { on: false, cd: 0, max: 80 } };
     { const A = this.ab, f = k => 1 - this.pe(k); A.hero.max *= f('hero'); A.air.max *= f('air'); A.drop.max *= f('air'); A.lance.max *= f('lance'); A.lance.cd = A.lance.max; }
     this.ai = (demo ? this.facs : st.enemies).map(f => ({ f, t: 2.5 + Math.random() * 2.5, lance: 0, hero: 20 + Math.random() * 30 }));
-    this.heroInit();
+    this.heroInit(); this.heroAuto = store.get('heroAuto', true); if (REAL) wantKits([...new Set(this.demo ? RACE : [...RACE])].flatMap(raceKits), true);
     this.firstSend = false; this.underT = 0;
     this.V.fitCamera(this.map);
   }
@@ -2648,9 +2691,9 @@ class Game {
     if (!this.demo) { if (owner === 1) { AUD.say(`${HERO[1]} deployed`, 'hd'); this.emit('msg', `${HERO[1]} rolling out`, 'good'); } else { if (s.firstSeen) { AUD.sfxPlay('alarm', .6); AUD.say(`Enemy hero ${HERO[owner]} sighted`, 'eh'); } this.emit('msg', s.firstSeen ? `Enemy hero sighted: ${HERO[owner]}` : `${HERO[owner]} has redeployed`, 'bad'); } }
     this.heroSetup(s, owner); return s;
   }
-  reskin(b) {   // a base changing hands between the Brood and anyone else is rebuilt: hive structure <-> regular building
+  reskin(b, quiet) {   // a base changing hands between the Brood and anyone else is rebuilt: hive structure <-> regular building
     const old = b.M, M = buildBase(b.type, b.owner); M.g.position.copy(old.g.position); M.g.scale.copy(old.g.scale); M.g.rotation.copy(old.g.rotation);
-    this.root.remove(old.g); if (old.free) old.free(); this.root.add(M.g); b.M = M; this.fx.puff(b.x, b.y + .3, b.z, 1.2, .6);
+    this.root.remove(old.g); if (old.free) old.free(); this.root.add(M.g); b.M = M; if (!quiet) this.fx.puff(b.x, b.y + .3, b.z, 1.2, .6);
   }
   killHero(s, big) { if (!s.hero) return; this.heroDied(s); const p = s.hero.position; this.fx.explosion(p.x, p.y + .2, p.z, big ? 1.8 : .9); if (big) { this.fx.shake(.25); AUD.sfxPlay('boom'); } const h = s.hero; h.visible = false; h.position.set(0, -60, 0); (this.heroPool[h.userData.fac ?? s.owner] = this.heroPool[h.userData.fac ?? s.owner] || []).push(h); s.hero = null; }
   update(dt) {
@@ -2687,24 +2730,15 @@ class Game {
     for (const s of S) {
       if (s.n <= 0) continue;
       const dx = s.to.x - s.x, dz = s.to.z - s.z, d = Math.hypot(dx, dz);
-      if (s.delay > 0) { s.delay -= dt; continue; } if (s.hero && (s.park || s.siege)) continue;
+      if (s.delay > 0) { s.delay -= dt; continue; } if (s.hero && s.chase && this.heroStep(s, dt)) continue; if (s.hero && (s.park || s.siege)) continue;
       if (d < s.to.def.r * BS * (s.hero ? 1.1 : .62)) { if (s.hero) this.heroArrive(s); else this.arrive(s); continue; }
       s.charge = s.unit === 'inf' && d < 1.05;
       s.ux = dx / d; s.uz = dz / d; s.yaw = Math.atan2(s.ux, s.uz);
       const sp = s.U.speed * (s.U.air ? 1 : (T.heightAt(s.x, s.z) < 0 ? (s.marine ? 1.3 : .8) : 1));
-      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.owner === 1 ? (1 + this.pe('move')) * (this.rallyT > 0 ? 1.4 : 1) : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
+      if (s.slowT > 0) s.slowT -= dt; const ch = (s.charge ? 1.3 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (s.engT > 0 && !s.charge ? .3 : 1) * (s.owner === 1 ? (1 + this.pe('move')) * (this.rallyT > 0 ? 1.4 : 1) : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; s.x += s.ux * sp * ch * dt; s.z += s.uz * sp * ch * dt; s.ph += dt * (s.unit === 'inf' ? 11 * ch : 30);
     }
     // v4.5 firefights: squads in range shoot visibly at each other and at the enemy base they are assaulting (looks only)
-    this.ffT = (this.ffT || 0) - dt;
-    if (this.ffT <= 0 && !this.demo) { this.ffT = .07; const fx = this.fx, V3 = this._ffv || (this._ffv = [new THREE.Vector3(), new THREE.Vector3()]); let shots = 0;
-      const gy2 = q => (q.U.air ? 1.05 : Math.max(0, T.heightAt(q.x, q.z))) + .22, col = q => q.owner === 1 ? 0x6cc8ff : q.U.air ? 0xff9a40 : 0xffc040;
-      for (let i = 0; i < S.length && shots < 8; i++) { const a = S[i]; if (a.n <= 0 || a.hero) continue;
-        for (let j = i + 1; j < S.length; j++) { const b = S[j]; if (b.n <= 0 || b.hero || a.owner === b.owner) continue; const d = Math.hypot(a.x - b.x, a.z - b.z); if (d > 1.7 || d < .15) continue;
-          for (const [p, q] of [[a, b], [b, a]]) if (Math.random() < .85) { V3[0].set(p.x + (Math.random() - .5) * .14, gy2(p), p.z + (Math.random() - .5) * .14); V3[1].set(q.x + (Math.random() - .5) * .16, gy2(q), q.z + (Math.random() - .5) * .16);
-            fx.sFlash(V3[0].x, V3[0].y, V3[0].z, col(p), .2); fx.sShot(V3[0], V3[1], col(p), .075, 8); shots++; }
-          break; } }
-      for (const s of S) { if (shots > 12) break; if (s.n <= 0 || s.hero || !s.to || s.to.owner === s.owner || !s.to.owner) continue; const b = s.to, d = Math.hypot(s.x - b.x, s.z - b.z); if (d > 1.1 || Math.random() < .55) continue;
-        V3[0].set(s.x, gy2(s), s.z); V3[1].set(b.x + (Math.random() - .5) * .4, b.y + .25 + Math.random() * .25, b.z + (Math.random() - .5) * .4); fx.sFlash(V3[0].x, V3[0].y, V3[0].z, col(s), .2); fx.sShot(V3[0], V3[1], col(s), .075, 8); shots++; } }
+    if (!this.demo || this.time > 1) this.firefight(dt, S);
     // head-on clashes
     for (let i = 0; i < S.length; i++) { const a = S[i]; if (a.n <= 0) continue;
       for (let j = i + 1; j < S.length; j++) { const b = S[j]; if (b.n <= 0 || a.owner === b.owner || a.U.air !== b.U.air) continue;
@@ -2731,6 +2765,7 @@ class Game {
       if (REAL && b.M.org && b.type !== 'obelisk') this.orgStrike(b.M.org, from.x, from.y, from.z, best, b.type === 'hq' ? 1 : 1.25);
       else if (REAL && b.M.org) { from.set(b.x, b.y + mz.y * BS, b.z + .26 * BS); this.orgHit(b.M.org, best.x - b.x, best.z - b.z); this.fx.sGlow(from.x, from.y, from.z, 0xff5fa8, .7, .4); for (let i = 0; i < 2; i++) this.fx.beamTo(from, to, i ? 0xffd9ec : 0xff3f98, i ? .012 : .05, .3); this.fx.ring(to.x, to.y, to.z, 0xff4f9c, .4, .05, .35); this.fx.sGlow(to.x, to.y, to.z, 0xff3f98, .55, .4); this.fx.sparks(to.x, to.y, to.z, 0xff9cc8, 6); AUD.sfxPlay('zap', .6); }
       else if (b.type === 'obelisk') { this.fx.beamTo(from, to, FAC[b.owner].hex, .07, .32); this.fx.beamTo(from, to, 0xffffff, .025, .22); this.fx.ring(to.x, to.y, to.z, FAC[b.owner].hex, .05, .35, .3); this.fx.sparks(to.x, to.y, to.z, FAC[b.owner].hex, 8); this.fx.muzzle(from, FAC[b.owner].hex, .4); AUD.sfxPlay('laser', .8); }
+      else if (REAL || RACE[b.owner]) this.baseGun(RACE[b.owner], from, to, b.type === 'tower');
       else if (b.type === 'tower') { this.fx.bolt(from, to, 0xffc860, 13, .06); this.fx.muzzle(from, 0xffd27a, .3); this.fx.explosion(to.x, to.y - .1, to.z, .35); AUD.sfxPlay('cannon', .6); }
       else { this.fx.bolt(from, to, 0xfff2b0, 18, .03); this.fx.muzzle(from, 0xffe9a0, .1); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 2); AUD.sfxPlay('rifle', .45); }
       if (best.n <= 0 && best.U.air) this.fx.explosion(best.x, 1.05, best.z, .8);
@@ -2745,7 +2780,7 @@ class Game {
       if (b.add.tur.A.head) b.add.tur.A.head.rotation.y = b.tyaw;
       if (b.tcd > 0) continue; b.tcd = 1 / UPG.gunRof[b.gun]; best.n -= best.U.armor; if (best.hero) best.lastHit = b.owner; this.heat += .02;
       const from = new THREE.Vector3(tp.x + Math.sin(b.tyaw) * .2, b.y + .45, tp.z + Math.cos(b.tyaw) * .2), to = new THREE.Vector3(best.x, best.U.air ? 1.1 : Math.max(0, T.heightAt(best.x, best.z)) + .12, best.z);
-      if (REAL && b.add.tur.org) this.orgStrike(b.add.tur.org, tp.x, b.y + .3, tp.z, best, .85); else if (isBrood(b.owner)) this.bioShot(from, to, 0xff6fd0, .055, 12); else { this.fx.bolt(from, to, best.U.air ? 0x9fe8ff : 0xffc860, 15, .045); this.fx.muzzle(from, 0xffd27a, .22); this.fx.sparks(to.x, to.y, to.z, 0xffd070, 3); AUD.sfxPlay('cannon', .45); }
+      if (REAL && b.add.tur.org) this.orgStrike(b.add.tur.org, tp.x, b.y + .3, tp.z, best, .85); else if (isBrood(b.owner)) this.bioShot(from, to, 0xff6fd0, .055, 12); else this.baseGun(RACE[b.owner], from, to, false);
       if (best.n <= 0 && best.U.air) this.fx.explosion(best.x, 1.05, best.z, .7);
     }
     this.defences(dt, S); this.heroes(dt, S); this.defences2(dt, S);
@@ -2784,7 +2819,7 @@ class Game {
     s.n = 0;
   }
   capture(b, owner) {
-    const prev = b.owner; b.owner = owner; if ((RACE[prev] === 5) !== (RACE[owner] === 5) && (broodAsset(b.type) || b.M.A.organic)) this.reskin(b); b.queue.length = 0; b.stun = 0; this.paint(b); this.terrain.setOwner(b.i, owner);
+    const prev = b.owner; b.owner = owner; if (((RACE[prev] === 5) !== (RACE[owner] === 5) && (broodAsset(b.type) || b.M.A.organic)) || (b.M.key || null) !== facKey(b.type, owner)) this.reskin(b); b.queue.length = 0; b.stun = 0; this.paint(b); this.terrain.setOwner(b.i, owner);
     b.gun = 0; b.flak = false; b.shield = false; b.art = b.bar = b.dome = false; b.walls = 0; b.tesla = b.sniper = b.mines = b.pump = b.hosp = b.radar = false; b.mineN = 0; this.addons(b); b.slot = {}; if (b.add.tur) this.paintParts(b.add.tur, owner);
     if (!this.demo && owner > 0) { const bounty = Math.round(b.def.value * ECON.bounty * (prev > 0 ? ECON.steal : 1) * (1 + .3 * (b.lv - 1)) * (owner === 1 ? 1 + this.pe('plunder') : 1)); this.cash[owner] += bounty; if (owner === 1) this.emit('cash', b, bounty); }
     this.fx.ring(b.x, b.y + .15, b.z, FAC[owner].hex, .3, 1.8, .8); this.fx.ring(b.x, b.y + .15, b.z, 0xffffff, .2, 1.1, .5, .6);
@@ -2953,7 +2988,7 @@ class Game {
     if (k === 'hs2') return this.heroStrike(b);
     if (k === 'ult') return this.heroUlt(b, 1);
     if (k === 'titan') return this.useTitan(b);
-    if (k === 'hero' && this.heroOf(1)) { const H = this.heroOf(1); if (!this.heroMove(H, b)) return false; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `${HERO[1]} moving to guard ${b.def.name}` : `${HERO[1]} moving to assault ${b.def.name}`, 'good'); return true; }
+    if (k === 'hero' && this.heroOf(1)) { const H = this.heroOf(1); H.chase = null; H.stop = false; H.heal = false; if (!this.heroMove(H, b)) return false; H.manual = 5; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `${HERO[1]} moving to guard ${b.def.name}` : `${HERO[1]} moving to assault ${b.def.name}`, 'good'); return true; }
     if (!this.canUse(k, b)) return false;
     const a = this.ab[k]; a.cd = a.max;
     if (k === 'hero') { if (!this.spawnHero(1, b)) { a.cd = 0; return false; } }
@@ -3092,7 +3127,7 @@ class Game {
         if (P.kind === 5 || P.kind === 'titan') this.walker(s, H, P, h, dt, time);
         else if (P.kind === 2) { for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', Math.sin(o) * .45); localRot(kn, 'x', -Math.max(0, Math.sin(o + 1)) * .5); } P.body.position.y = P.bodyY + Math.abs(Math.cos(ph)) * .03; if (Math.random() < dt * 14) this.fx.add.emit(s.x + Math.sin(s.yaw) * .6, h + .62, s.z + Math.cos(s.yaw) * .6, { vx: Math.sin(s.yaw) * 1.4, vz: Math.cos(s.yaw) * 1.4, vy: .3, life: .35, s0: .1, s1: .28, r: 1, g: .45, b: .1, drag: 2 }); }
         else if (P.kind === 4) { P.legs.forEach(([hip, kn, i]) => { localRot(hip, 'z', Math.sin(ph * .8 + i * 2.1) * .18); localRot(kn, 'z', -Math.sin(ph * .8 + i * 2.1) * .12); }); P.body.position.y = P.bodyY + Math.sin(time * 2) * .04; localRot(P.body, 'y', time); }
-        else { const mv = !(s.park || s.siege); if (mv) s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (mv && Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
+        else { const mv = !(s.park || s.siege || s.stop); if (mv) s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (mv && Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
         if (P.aura) { P.aura.rotation.z = time * .9; P.auraM.opacity = (.65 + .2 * Math.sin(time * 3)) * (REAL ? .16 : 1); }
         if (P.core) { P.core.rotation.y = time * 2; P.core.position.y += Math.sin(time * 3) * .0006; } if (P.rings) P.rings.forEach((r, i) => r.rotation.z = time * (i ? -1.4 : 1.1));
         if (P.flag) { const A = P.flag.geometry.attributes.position, b0 = P.flag0, w = P.flagW; for (let i = 0; i < A.count; i++) { const x = b0[i * 3], u = x / w; A.array[i * 3 + 2] = Math.sin(time * 7 + u * 6) * u * w * .22; A.array[i * 3 + 1] = b0[i * 3 + 1] - u * u * w * .06; } A.needsUpdate = true; }
@@ -3114,7 +3149,7 @@ class Game {
       }
     }
     for (const p of this.party) { const h = Math.max(0, T.heightAt(p.x, p.z)); K.soldier(p.x, h, p.z, Math.atan2(-p.x * .05, 1) + Math.sin(p.ph) * .18, p.ph, p.owner, p.rocket, 'cheer', p.t); }
-    K.end(); for (const s of this.squads) if (s.hero && s.hero.userData.lod) s.hero.userData.lod(K.near !== false); MAT.red.emissiveIntensity = (time * 1.3) % 1 < .5 ? 2.4 : .2; this.animAddons(dt, time);
+    K.end(); for (const s of this.squads) if (s.hero && s.hero.userData.lod) s.hero.userData.lod(K.near !== false); MAT.red.emissiveIntensity = (time * 1.3) % 1 < .5 ? 2.4 : .2; this.animAddons(dt, time); if (REAL) this.kitTick();
     const near = this.kit ? this.kit.near !== false : true; if (T.lod) T.lod(near); if (T.trees) { const nt = !this.kit || (this.kit.tier > 1 && this.V.dyn < 1); for (const [a, b] of T.trees) { a.visible = nt; b.visible = !nt; } }
     for (const b of this.bases) {
       const A = b.M.A; if (b.M.lod) b.M.lod(near);
@@ -3432,7 +3467,7 @@ Object.assign(Game.prototype, {
   },
   heroMove(s, b) {
     if (!b || (b === s.at && (s.park || s.siege))) return false;
-    s.park = false; s.siege = null; s.at = null; s.to = b; s.done = false; s.orderT = 3;
+    s.park = false; s.siege = null; s.at = null; s.chase = null; s.stop = false; s.to = b; s.done = false; s.orderT = 3;
     if (RACE[s.owner] === 4 && s.sk[1] <= 0 && Math.hypot(b.x - s.x, b.z - s.z) > 2.5) {   // Phase Blink
       s.sk[1] = HSK[4].s1[2]; const h0 = Math.max(0, this.terrain.heightAt(s.x, s.z)); this.fx.ring(s.x, h0 + .2, s.z, 0xc89bff, .2, 1.4, .5);
       const a = Math.atan2(s.x - b.x, s.z - b.z), r = b.def.r * BS * 1.2; s.x = b.x + Math.sin(a) * r; s.z = b.z + Math.cos(a) * r;
@@ -3475,7 +3510,7 @@ Object.assign(Game.prototype, {
       if (s.titan) { if (s.fireT <= 0) this.titanFire(s, S); }
       else if (s.fireT <= 0) this.heroFire(s, S);
       if (s.lv < 3 && s.xp * s.xpm >= HXP[s.lv + 1]) this.heroLevel(s);
-      if (f !== 1 || this.demo) this.heroAI(s, dt, S);
+      if (f !== 1 || this.demo) this.heroAI(s, dt, S); else if (this.heroAuto) this.heroHunt(s, dt, S);
     }
     if (this.rallyT > 0) for (const q of S) if (q.owner === 1 && q.n > 0 && Math.random() < dt * 3) this.fx.sparks(q.x, Math.max(0, T.heightAt(q.x, q.z)) + .2, q.z, 0xffd23f, 1);
     this.heroAbil();
@@ -3655,7 +3690,7 @@ Object.assign(Game.prototype, {
   },
   useTitan(b) {
     const a = this.ab.titan, T = this.titanOf(1);
-    if (T) { if (!this.heroMove(T, b)) return false; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `Titan moving to guard ${b.def.name}` : `Titan marching on ${b.def.name}`, 'good'); return true; }
+    if (T) { T.heal = false; if (!this.heroMove(T, b)) return false; T.manual = 5; AUD.sfxPlay('send'); this.emit('msg', b.owner === 1 ? `Titan moving to guard ${b.def.name}` : `Titan marching on ${b.def.name}`, 'good'); return true; }
     if (!a.on || a.cd > 0) return false;
     if (!this.spawnTitan(b, 1)) { this.emit('msg', 'You need a Titan Foundry to build a Titan: capture one on the map', 'bad'); return false; } return true;
   },
@@ -3702,7 +3737,7 @@ Object.assign(Game.prototype, {
   // biped walk for the kaiju and the Titan: planted footfalls, tail sway, jaw, turret tracking
   walker(s, H, P, h, dt, time) {
     if (P.hf) return this.kaijuHF(s, P, h, dt, time);
-    const mv = !(s.park || s.siege), K = P.kind === 5; if (s.roarT > 0) s.roarT -= dt;
+    const mv = !(s.park || s.siege || s.stop), K = P.kind === 5; if (s.roarT > 0) s.roarT -= dt;
     if (mv) s.wph = (s.wph || 0) + dt * (K ? 3.4 : 2.7); const ph = s.wph || 0;
     for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', mv ? Math.sin(o) * (K ? .4 : .34) : 0); localRot(kn, 'x', mv ? -Math.max(0, Math.sin(o + 1)) * .5 : 0); }
     if (P.body) P.body.position.y = P.bodyY + (mv ? Math.abs(Math.cos(ph)) * .03 : Math.sin(time * 1.6 + s.id) * .01);
@@ -3714,7 +3749,7 @@ Object.assign(Game.prototype, {
   },
   // skinned Gorvax: procedural walk / idle / roar / claw-swipe on the generated skeleton
   kaijuHF(s, P, h, dt, time) {
-    const B = P.hf.bones, R = P.hf.rest, mv = !(s.park || s.siege); if (s.roarT > 0) s.roarT -= dt;
+    const B = P.hf.bones, R = P.hf.rest, mv = !(s.park || s.siege || s.stop); if (s.roarT > 0) s.roarT -= dt;
     if (mv) s.wph = (s.wph || 0) + dt * 3.2; const ph = s.wph || 0, sn = Math.sin(ph), cs = Math.cos(ph);
     const q = new THREE.Quaternion(), e = new THREE.Euler();
     const set = (n, x, y = 0, z = 0) => { const b = B[n]; if (!b) return; e.set(x, y, z); b.quaternion.copy(R[n]).multiply(q.setFromEuler(e)); };
@@ -4322,6 +4357,101 @@ function realCreep(m) {
 }
 let ORGMT = null; const ORGM = () => ORGMT ||= { skin: new THREE.MeshStandardMaterial({ color: 0x5a2340, roughness: .42 }), sac: new THREE.MeshStandardMaterial({ color: 0x8c2a44, emissive: 0x4a0c1c, emissiveIntensity: .5, roughness: .3 }) };
 
+// ---------- v5.4: armies really shoot it out, each with its own weapons ----------
+// race: 1 Vanguard rail rifles and guided missiles, 2 Crimson incendiaries, 3 Amber autocannon and rockets, 4 Spectre plasma and beams, 5 Brood acid
+const GUNC = [0xffd890, 0x7fd4ff, 0xff6a2a, 0xffc93a, 0xb68cff, 0x9dff4a];
+Object.assign(FX.prototype, {
+  muz(a, b, color, s = .2) { s *= this.gs || 1; const c = this._sc || (this._sc = new THREE.Color()); c.set(color); const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz) || 1, k = s * .55 / d;
+    this.spA.emit(a.x + dx * k, a.y + dy * k, a.z + dz * k, { cell: 4, life: .1, s0: s, s1: s * 1.25, w: 1.5, dx, dy, dz, r: c.r, g: c.g, b: c.b, a: 1, hold: 1 }); this.spA.emit(a.x, a.y, a.z, { cell: 1, life: .14, s0: s * 1.3, s1: s * 1.9, r: c.r, g: c.g, b: c.b, a: .5 }); },
+  rocket(a, b, color, speed = 5, s = .13, delay = 0, boom = .4) { s *= this.gs || 1; const c = this._sc || (this._sc = new THREE.Color()); c.set(color); const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, T = Math.max(.12, Math.hypot(dx, dy, dz) / speed);
+    this.spA.emit(a.x, a.y, a.z, { cell: 5, life: T, delay, s0: s, s1: s, w: 2.4, vx: dx / T, vy: dy / T, vz: dz / T, dx, dy, dz, r: 1, g: .9, b: .75, a: 1, hold: 1 }); this.spA.emit(a.x, a.y, a.z, { cell: 1, life: T, delay, s0: s * 1.7, s1: s * 1.7, vx: dx / T, vy: dy / T, vz: dz / T, r: c.r, g: c.g, b: c.b, a: .6, hold: 1 });
+    const n = this.lite > 1 ? 3 : 7; for (let i = 0; i < n; i++) { const u = (i + .4) / n; this.spN.emit(a.x + dx * u, a.y + dy * u, a.z + dz * u, { cell: 2, delay: delay + T * u + .03, life: .55, s0: s * .5, s1: s * 1.6, vy: .12, r: .72, g: .7, b: .68, a: .55 }); }
+    this.hitBurst(b, color, boom, delay + T); return delay + T; },
+  glob(a, b, color, s = .1, T = .5, delay = 0) { s *= this.gs || 1; const c = this._sc || (this._sc = new THREE.Color()); c.set(color); const g = 4.5, vx = (b.x - a.x) / T, vz = (b.z - a.z) / T, vy = (b.y - a.y) / T + g * T / 2;
+    this.spA.emit(a.x, a.y, a.z, { cell: 7, life: T, delay, s0: s, s1: s * 1.15, vx, vy, vz, grav: -g, vr: 5, r: c.r, g: c.g, b: c.b, a: 1, hold: 1 }); this.hitBurst(b, color, s * 2.2, delay + T, true); return delay + T; },
+  hitBurst(p, color, s, delay = 0, wet) { const c = this._sc || (this._sc = new THREE.Color()); c.set(color); this.spA.emit(p.x, p.y, p.z, { cell: 6, delay, life: .22, s0: s * .7, s1: s * 1.5, r: c.r, g: c.g, b: c.b, a: 1 }); if (!wet) this.spA.emit(p.x, p.y, p.z, { cell: 1, delay, life: .2, s0: s, s1: s * 1.6, r: 1, g: .8, b: .5, a: .7 });
+    if (this.lite < 2) this.spN.emit(p.x, p.y + .02, p.z, { cell: 2, delay, life: .7, s0: s * .5, s1: s * 1.7, vy: .3, r: wet ? .3 : .42, g: wet ? .42 : .38, b: wet ? .16 : .34, a: .5, fin: .2 }); },
+  round(a, b, color, w = .07, speed = 9, delay = 0) { w *= this.gs || 1; const c = this._sc || (this._sc = new THREE.Color()); c.set(color); const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz) || 1, T = Math.max(.06, d / speed);
+    this.spA.emit(a.x, a.y, a.z, { cell: 3, delay, life: T, s0: w, s1: w, w: Math.min(d * .6, .42) / w, vx: dx / T, vy: dy / T, vz: dz / T, dx, dy, dz, r: c.r, g: c.g, b: c.b, a: 1, hold: 1 }); this.spA.emit(b.x, b.y, b.z, { cell: 0, delay: delay + T, life: .13, s0: w * 2.4, s1: w * 3.6, r: c.r, g: c.g, b: c.b, a: 1 }); return delay + T; },
+});
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+Object.assign(Game.prototype, {
+  // one weapon discharge: r = race of the shooter, u = 'inf' | 'tank' | 'air'
+  gunfire(r, u, a, b) {
+    const F = this.fx, col = GUNC[r] ?? GUNC[0], jit = (k = .1) => _c.set(b.x + (Math.random() - .5) * k, b.y + (Math.random() - .3) * k * .6, b.z + (Math.random() - .5) * k);
+    if (r === 5) { F.muz(a, b, col, .15); F.glob(a, jit(.15), u === 'tank' ? 0xb8ff3a : col, u === 'tank' ? .17 : .09, u === 'tank' ? .6 : .42); if (u !== 'tank') F.glob(a, jit(.25), 0xff5fb0, .06, .36, .08); return; }
+    if (u === 'inf') {
+      F.muz(a, b, col, .17);
+      if (r === 4) { F.round(a, jit(), col, .1, 6.5); F.round(a, jit(), 0xe6d8ff, .06, 6.5, .1); return; }
+      const n = r === 3 ? 3 : 2; for (let i = 0; i < n; i++) F.round(a, jit(.16), i === 1 && r === 1 ? 0xe8f7ff : col, .065, r === 1 ? 12 : 9, i * .07); return; }
+    if (u === 'tank') {
+      F.muz(a, b, col, .34);
+      if (r === 1) { F.beamTo(a, jit(), 0x9fe0ff, .016, .16); F.beamTo(a, _c, 0xffffff, .006, .12); F.hitBurst(_c, col, .3); }
+      else if (r === 4) { F.beamTo(a, jit(), col, .026, .3); F.hitBurst(_c, col, .32, .05); }
+      else if (r === 3) { F.rocket(a, jit(.2), col, 4.6, .12, 0, .32); F.rocket(a, jit(.3), col, 4.6, .12, .14, .32); }
+      else { F.round(a, jit(), col, .13, 7); F.hitBurst(_c, col, .42, a.distanceTo(_c) / 7); if (r === 2) this.fx.sGlow(a.x, a.y, a.z, 0xff4a10, .3, .25); }
+      return; }
+    F.muz(a, b, col, .22);   // aircraft
+    if (r === 4) { F.beamTo(a, jit(), col, .02, .2); F.hitBurst(_c, col, .26, .04); } else if (r === 3) { for (let i = 0; i < 4; i++) F.round(a, jit(.24), col, .06, 11, i * .05); } else F.rocket(a, jit(.15), col, 5.5, .12, 0, .34);
+  },
+  // tower and command-post guns: heavier version of the same weapons
+  baseGun(r, a, b, big) {
+    const F = this.fx, col = GUNC[r] ?? GUNC[0], k = big ? 1 : .7; F.muz(a, b, col, .46 * k);
+    if (r === 1) { F.beamTo(a, b, 0x8fdcff, .034 * k, .22); F.beamTo(a, b, 0xffffff, .012 * k, .16); F.hitBurst(b, col, .55 * k); F.ring(b.x, b.y, b.z, 0x8fdcff, .04, .3 * k, .22, .7); AUD.sfxPlay('laser', .4 * k); }
+    else if (r === 4) { F.beamTo(a, b, col, .05 * k, .34); F.beamTo(a, b, 0xf0e6ff, .014, .26); F.hitBurst(b, col, .6 * k); F.sGlow(b.x, b.y, b.z, col, .5 * k, .4); AUD.sfxPlay('zap', .4 * k); }
+    else if (r === 3) { for (let i = 0; i < (big ? 3 : 2); i++) F.rocket(a, _c.set(b.x + (Math.random() - .5) * .25, b.y, b.z + (Math.random() - .5) * .25), col, 6, .15 * k + .03, i * .09, .42); AUD.sfxPlay('cannon', .45 * k); }
+    else { for (let i = 0; i < (big ? 3 : 1); i++) F.round(a, _c.set(b.x + (Math.random() - .5) * .2, b.y, b.z + (Math.random() - .5) * .2), col, .15 * k, 11, i * .07); F.hitBurst(b, col, .7 * k, a.distanceTo(b) / 11); if (r === 2 && big) this.later.push({ t: .15, fn: () => F.flame(b.x, b.y, b.z, true) }); AUD.sfxPlay('cannon', .5 * k); }
+  },
+  // squads that meet slow down and trade fire. Each side loses the same fighting power per second, so who wins is still decided by numbers and upgrades.
+  firefight(dt, S) {
+    const T = this.terrain, gy = q => (q.U.air ? 1.05 : Math.max(0, T.heightAt(q.x, q.z))) + (q.hero ? .35 : q.unit === 'inf' ? .25 : .27), lite = this.fx.lite || 0; let shots = 0; const cap = lite > 1 ? 4 : 10; this.fx.gs = this.V.zoom >= 1.6 ? 1 : 1.45;
+    const seen = (p, q) => !this.fogOn || p.owner === 1 || q.owner === 1 || p.vis || q.vis;
+    this.ffT = (this.ffT || 0) - dt; const pick = this.ffT <= 0; if (pick) this.ffT = .12;
+    for (const s of S) { if (s.n <= 0 || s.delay > 0) { s.tgt = null; continue; } if (s.engT > 0) s.engT -= dt; if (s.hero) continue;
+      if (pick) { let best = null, bd = 1.75; for (const q of S) { if (q.n <= 0 || q.owner === s.owner || q.delay > 0 || q.cloak) continue; const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < bd) { bd = d; best = q; } } s.tgt = best; }
+      const q = s.tgt; if (q && q.n > 0 && q.owner !== s.owner) {
+        if (!q.hero && q.U.air === s.U.air) { s.engT = .25; if (q.tgt !== s || s.id0 === undefined || S.indexOf(s) < S.indexOf(q)) { const ps = pow(s), pq = pow(q), L = Math.min(s.n * ps, q.n * pq) * (1 - Math.exp(-.36 * dt)), ls = L / ps, lq = L / pq; s.n -= ls; q.n -= lq; if (s.owner === 1) this.stats.killed += lq; else if (q.owner === 1) this.stats.killed += ls; this.heat += dt * .12; } } }
+      s.gunT = (s.gunT ?? Math.random() * .4) - dt; if (s.gunT > 0 || shots >= cap) continue;
+      let tx, ty, tz, B = null; if (q && q.n > 0) { if (!seen(s, q)) continue; tx = q.x + (Math.random() - .5) * .3; ty = gy(q); tz = q.z + (Math.random() - .5) * .3; }
+      else { const b = s.to; if (!b || b.owner === s.owner || !b.def) continue; const d = Math.hypot(s.x - b.x, s.z - b.z); if (d > 1.45) continue; if (this.fogOn && s.owner !== 1 && b.owner !== 1 && !s.vis) continue; B = b; tx = b.x + (Math.random() - .5) * .5; ty = b.y + .2 + Math.random() * .35; tz = b.z + (Math.random() - .5) * .5; }
+      const u = s.unit === 'tank' ? 'tank' : s.U.air ? 'air' : 'inf'; s.gunT = (u === 'inf' ? .2 : u === 'air' ? .42 : .55) * (.75 + Math.random() * .5) * (1 + lite * .5);
+      const w = Math.min(.26, .05 + Math.sqrt(s.n) * .03), px = s.x - s.uz * (Math.random() - .5) * 2 * w + s.ux * .08, pz = s.z + s.ux * (Math.random() - .5) * 2 * w + s.uz * .08;
+      _a.set(px, gy(s) + (u === 'tank' ? .06 : 0), pz); _b.set(tx, ty, tz); this.gunfire(RACE[s.owner], u, _a, _b); shots++; if (u === 'inf' && s.n > 14 && shots < cap) { _a.set(s.x + s.uz * (Math.random() - .5) * 2 * w + s.ux * .05, _a.y, s.z - s.ux * (Math.random() - .5) * 2 * w + s.uz * .05); this.gunfire(RACE[s.owner], u, _a, _b); shots++; } if (Math.random() < .3) AUD.sfxPlay(u === 'inf' ? (RACE[s.owner] === 4 ? 'zap' : 'rifle') : 'cannon', u === 'inf' ? .22 : .2);
+      if (B && B.count > 1 && Math.random() < .6 && !isBrood(B.owner)) { const f = Math.random() * TAU, R = B.def.r * BS * .8; _a.set(B.x + Math.cos(f) * R, B.y + .3, B.z + Math.sin(f) * R); _b.set(s.x + (Math.random() - .5) * .25, gy(s), s.z + (Math.random() - .5) * .25); this.gunfire(B.owner ? RACE[B.owner] : 0, 'inf', _a, _b); shots++; } }
+  },
+  // ---- heroes that look after themselves: seek the nearest enemy, fight, fall back to heal, go again ----
+  setHeroAuto(on) { this.heroAuto = on; store.set('heroAuto', on); for (const s of this.squads) if (s.hero && s.owner === 1) { s.chase = null; s.stop = false; s.manual = 0; s.huntT = 0; if (!on && !s.park && !s.siege) this.heroGuard(s); } },
+  heroGuard(s) { let best = null, bd = 1e9; for (const b of this.bases) if (b.owner === s.owner) { const d = Math.hypot(b.x - s.x, b.z - s.z); if (d < bd) { bd = d; best = b; } } if (best) this.heroMove(s, best); return best; },
+  heroHunt(s, dt, S) {
+    s.chase && (s.chase.n <= 0 || s.chase.owner === s.owner || Math.hypot(s.chase.x - s.x, s.chase.z - s.z) > 4.5) && (s.chase = null, s.stop = false);
+    if (s.manual > 0) { if (s.park) s.manual -= dt; if (s.manual > 0) return; }   // your order comes first; auto resumes a few seconds after it is done
+    s.huntT = (s.huntT || 0) - dt; if (s.huntT > 0) return; s.huntT = .4; const hp = s.n / s.hpMax;
+    if (s.heal) { if (hp > .8 || !this.bases.some(b => b.owner === s.owner)) s.heal = false; else { if (!s.park && !(s.to && s.to.owner === s.owner && !s.siege)) this.heroGuard(s); return; } }
+    if (hp < .3) { s.chase = null; s.stop = false; if (this.heroGuard(s) || s.park) { s.heal = true; if (!this.demo) this.emit('msg', `${s.titan ? 'Titan' : HERO[1]} falling back to repair`, ''); return; } }
+    let sq = null, sd = 3.4; const ph = pow(s) * (HLV[s.lv] || 1) * 2.5;
+    for (const q of S) { if (q.n <= 0 || q.owner === s.owner || q.delay > 0 || q.cloak || q.U.air || (this.fogOn && q.vis === false)) continue; if (q.hero ? q.n > s.n * 1.3 : q.n * pow(q) > s.n * ph) continue; const d = Math.hypot(q.x - s.x, q.z - s.z); if (d < sd) { sd = d; sq = q; } }
+    if (s.siege && !(sq && sd < 1.6)) return;   // finish the base unless troops are right on top of us
+    const pw = s.n * (HLV[s.lv] || 1) * 2.2; let best = null, bs = 1e9, bd = 1e9; for (const b of this.bases) { if (b.owner === s.owner) continue; const str = Math.max(0, b.count) * this.defOf(b); if (str > pw * 1.15) continue; const d = Math.hypot(b.x - s.x, b.z - s.z), sc = d + str / pw * 1.6 + (b.owner ? 0 : 1); if (sc < bs) { bs = sc; bd = d; best = b; } }
+    if (sq && (s.siege || !best || sd < bd + .6)) { if (s.chase !== sq) { s.chase = sq; s.park = false; s.siege = null; s.at = null; if (!s.to) s.to = best || this.bases[0]; } return; }
+    s.chase = null; s.stop = false;
+    if (best) { if (s.to !== best || s.park) this.heroMove(s, best); } else if (!s.park && !s.siege && !(s.to && s.to.owner === s.owner)) this.heroGuard(s);
+  },
+  heroStep(s, dt) {   // moving after a chased squad; returns true while it has one
+    const c = s.chase; if (!c) { s.stop = false; return false; } if (c.n <= 0 || c.owner === s.owner) { s.chase = null; s.stop = false; return false; }
+    const dx = c.x - s.x, dz = c.z - s.z, d = Math.hypot(dx, dz) || 1; s.ux = dx / d; s.uz = dz / d; s.yaw = Math.atan2(s.ux, s.uz); s.stop = d < .85; if (s.stop) return true;
+    const sp = s.U.speed * (this.terrain.heightAt(s.x, s.z) < 0 ? .8 : 1) * (s.spd || 1) * (s.slowT > 0 ? .5 : 1) * (1 + this.pe('move')) * (this.rallyT > 0 ? 1.4 : 1) * (TRAIT[s.owner] || TRAIT[1]).spd; if (s.slowT > 0) s.slowT -= dt; s.x += s.ux * sp * dt; s.z += s.uz * sp * dt; s.ph += dt * 30; return true;
+  },
+});
+Object.assign(Game.prototype, {
+  // swap stand-ins for the real thing as kits arrive
+  kitTick() {
+    if (!kitDone.size || !this.bases) return; let n = 0;
+    for (const b of this.bases) { const k = facKey(b.type, b.owner); if (b.M && b.M.key !== k && FKIT[k]) { this.reskin(b, true); this.paint(b); if (++n > 1) return; }
+      const A = b.add, tk = facKey('tower', b.owner); if (A && A.tur && !A.tur.org && b.owner && A.tur.key !== tk && FKIT[tk] && !isBrood(b.owner)) { this.root.remove(A.tur.g); A.tur.free && A.tur.free(); A.tur = null; this.addons(b); return; } }
+    kitDone.clear();
+  },
+});
+
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
 class View {
   constructor() {
@@ -4699,10 +4829,12 @@ class UI {
   buildAbil() {
     const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['ult', HULT[RACE[1]][3], HULT[RACE[1]][0] + ': ' + HULT[RACE[1]][1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], isBrood(1) ? ['lance', 'Wyrm', 'Burrow wyrm erupts under a base and swallows its garrison'] : ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
     $('#abil').innerHTML = defs.filter(([k]) => g.ab[k] && g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_' + RACE[1], 'i') : k === 'titan' ? codexImg('titan', 'i') : `<span class="pic">${k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
+    if (g.ab.hs1?.on || g.titanOf?.(1)) { const h = $('#abil').querySelector('.k-hero, .k-titan'); if (h) h.insertAdjacentHTML('afterend', `<button class="ab k-auto" data-k="auto" aria-label="Hero auto attack on or off"><span class="pic"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="12" stroke="#fff" stroke-width="4" fill="none"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="4" fill="#ff5a4a"/></svg></span><div class="cd"></div><b class="sec"></b><div class="t">Auto</div></button>`); }
     const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
     $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
+      if (k === 'auto') { g.setHeroAuto(!g.heroAuto); AUD.sfxPlay('select'); this.hint(g.heroAuto ? 'AUTO ON: your hero hunts the nearest enemy and falls back to repair. Tap Move to give an order any time.' : 'AUTO OFF: your hero holds position and waits for your orders.', 3000); this.updAbil(); return; }
       if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
       if (k === 'hs1') { if (!g.heroRally()) { AUD.sfxPlay('click'); this.msg(`${HSK[RACE[1]].s1[0]} is still recharging`, ''); } this.updAbil(); return; }
@@ -4717,6 +4849,7 @@ class UI {
   updAbil() {
     const g = this.G;
     $('#abil').querySelectorAll('.ab:not(.res)').forEach(b => {
+      if (b.dataset.k === 'auto') { const on = !!g.heroAuto, t = b.querySelector('.t'), w = on ? 'Auto on' : 'Auto off'; b.classList.toggle('on', on); if (t.textContent !== w) t.textContent = w; return; }
       const k = b.dataset.k, a = g.ab[k], lockd = (k === 'lance' && !g.ups?.[1]) || (k.startsWith('sp') && !g.spHeld(k));
       b.querySelector('.cd').style.setProperty('--p', `${(lockd ? 1 : a.cd / a.max) * 100}%`);
       b.classList.toggle('ready', a.cd <= 0 && !lockd && this.V.armed !== k); b.classList.toggle('armed', this.V.armed === k); b.classList.toggle('lock', lockd);
@@ -5241,7 +5374,7 @@ Object.assign(UI.prototype, {
     try { await loadReal(); } catch (e) { if (REAL) { store.set('style', 'toon'); location.reload(); await new Promise(() => {}); } } V.setSky();
     V.kit = new UnitKit(V.scene); V.kit.view = V; G = new Game(V); V.game = G; U = new UI(V, G);
   } catch (e) { $('#loadMsg').textContent = 'Could not start: ' + e.message; throw e; }
-  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero, store, cqChapter, cqNew, HERO, isBrood, race: () => RACE };
+  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero, store, cqChapter, cqNew, HERO, isBrood, race: () => RACE, kits: () => Object.keys(FKIT).length };
   U.title();
   { const L = $('#loading'); L.classList.add('out'); setTimeout(() => L.remove(), 600); }
   let last = performance.now(), time = 0, hudT = 0, fs = last;
