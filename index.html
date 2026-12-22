@@ -273,7 +273,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 .cqrow{display:flex;gap:8px}.cqrow .btn{flex:1}
 .cqnews{font:600 12.5px 'Chakra Petch',sans-serif;margin:8px 0;padding:8px 10px;border-radius:10px;background:#efe9d8}.cqnews div{padding:2px 0}
 #btnConq{background:linear-gradient(180deg,#ff6a4d,#c2391f);color:#fff}#btnConq small{display:block;font:600 11px 'Chakra Petch',sans-serif;opacity:.85;letter-spacing:.04em;text-transform:none}
-#scrCamp{background:#0f1410 url(assets/keyart.webp) center 40%/cover no-repeat;overflow:hidden;color:#fff}
+#scrCamp{background:#0f1410 url(assets/keyart.webp) 46% 45%/cover no-repeat;overflow:hidden;color:#fff}
 #scrCamp::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1220f0 0%,#0f1a12d9 35%,#0c120ce6 100%);pointer-events:none}
 #scrCamp>*{position:relative}
 #scrCamp .bar h2{color:#fff;text-shadow:0 3px 0 #000,0 0 18px #ffd23f55;letter-spacing:.02em}
@@ -375,9 +375,9 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="modal" class="hide"><div class="panel" id="panel"></div></div>
 
 <style>
-#loading{position:fixed;inset:0;z-index:50;overflow:hidden;background:#3f8fd6;font:400 22px "Black Ops One",sans-serif;color:#fff;text-align:center;transition:opacity .55s}
+#loading{position:fixed;inset:0;z-index:50;overflow:hidden;background:#14100e;font:400 22px "Black Ops One",sans-serif;color:#fff;text-align:center;transition:opacity .55s}
 #loading.out{opacity:0;pointer-events:none}
-#loading .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 62%;animation:kaZoom 9s ease-out both}
+#loading .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 55%;animation:kaZoom 9s ease-out both}
 @keyframes kaZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #loading::before,#loading::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
 #loading::before{top:0;height:34%;background:linear-gradient(#0b1a2ecc,#0b1a2e00)}
@@ -390,11 +390,11 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 #loading .bar i{display:block;height:100%;width:4%;background:linear-gradient(#8ef05f,#3fae2c);border-radius:6px;transition:width .25s}
 #loading small{display:block;font:600 13px "Chakra Petch",sans-serif;margin:10px auto 0;color:#fff;text-shadow:0 1px 4px #000c}
 </style>
-<div id="loading"><img class="art" src="assets/keyart.webp" alt="Green troops and a heavy tank hero charge across the battlefield toward the red enemy base"><div class="lt">IRON DOMINION<span>Take every base</span></div><div class="lb"><div class="bar"><i id="loadBar"></i></div><small id="loadMsg" style="max-width:86vw;white-space:normal;overflow-wrap:anywhere;max-height:30vh;overflow:hidden">Deploying forces…</small></div></div>
+<div id="loading"><img class="art" src="assets/keyart.webp" alt="A Titan, tanks, walkers, troops and aircraft from every army battle the towering Brood hero Gorvax under a burning sky"><div class="lt">IRON DOMINION<span>Take every base</span></div><div class="lb"><div class="bar"><i id="loadBar"></i></div><small id="loadMsg" style="max-width:86vw;white-space:normal;overflow-wrap:anywhere;max-height:30vh;overflow:hidden">Deploying forces…</small></div></div>
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.0", "date": "22 Dec 2026 17:15", "notes": "Realistic v5.0 \u00b7 photo-scanned terrain, real sky lighting, ambient occlusion and film tone; all-new realistic soldiers with jointed legs, tanks, aircraft, heroes and Titan; real water, lava and forests; Toon and Classic looks stay in Settings"};
+const BUILD = {"v": "5.1", "date": "22 Dec 2026 18:16", "notes": "Realistic heroes v5.1 \u00b7 every hero and the Titan rebuilt with weathered armour plate: rivets, access panels, chipped paint, grime, hydraulics and painted markings; a heavier Hellfang walker; new realistic loading screen with all five armies clashing around Gorvax"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -986,7 +986,8 @@ const AUD = new WarAudio();
 
 // ---------- Realistic art style: photo-scanned CC0 surfaces (Poly Haven), sky lighting, ambient occlusion, bloom, film tone ----------
 // Texture layers: 0 grass, 1 moss/grass, 2 sand, 3 rock, 4 dirt, 5 snow, 6 broken snow, 7 cracked mud, 8 gravel | 9 concrete, 10 worn paint, 11 rusted metal, 12 cloth
-const RL = 13, RTEX = { a: { value: null }, n: { value: null }, w: { value: null }, sky: null };
+const RL = 13, RTEX = { a: { value: null }, n: { value: null }, w: { value: null }, sky: null, m: {} };
+const HMASK = ['h_1', 'h_2', 'h_3', 'h_4', 'titan'];   // baked wear maps: R = occlusion, G = exposed edges, B = crevices
 async function loadReal(onStep) {
   if (!REAL) return; const N = 512, mk = async (pre, srgb) => {
     const data = new Uint8Array(N * N * 4 * RL), cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d', { willReadFrequently: true });
@@ -994,6 +995,7 @@ async function loadReal(onStep) {
     ims.forEach((im, i) => { g.drawImage(im, 0, 0, N, N); data.set(g.getImageData(0, 0, N, N).data, i * N * N * 4); });
     const t = new THREE.DataArrayTexture(data, N, N, RL); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
   const [a, n, w, sky] = await Promise.all([mk('a'), mk('n'), new THREE.TextureLoader().loadAsync('assets/tex/water.webp'), fetch('assets/tex/sky.json').then(r => r.json())]);
+  await Promise.all(HMASK.map(async k => { const t = await new THREE.TextureLoader().loadAsync(`assets/tex/m_${k}.webp`); t.flipY = false; t.anisotropy = 4; RTEX.m[k] = { value: t }; }));
   RTEX.a.value = a; RTEX.n.value = n; w.wrapS = w.wrapT = THREE.RepeatWrapping; RTEX.w.value = w;
   const b = atob(sky.d), px = sky.w * sky.h, f = new Float32Array(px * 4);
   for (let i = 0; i < px; i++) { const e = Math.pow(2, b.charCodeAt(i * 4 + 3) - 136); const y = sky.h - 1 - Math.floor(i / sky.w), k = (y * sky.w + i % sky.w) * 4; f[k] = b.charCodeAt(i * 4) * e; f[k + 1] = b.charCodeAt(i * 4 + 1) * e; f[k + 2] = b.charCodeAt(i * 4 + 2) * e; f[k + 3] = 1; }
@@ -1014,25 +1016,31 @@ function realMat(m, o = {}) {
   const sc = o.scale ?? 1.6, pv = o.layer === undefined, str = o.str ?? 1, bump = o.bump ?? .9, L = o.layer ?? 10;
   m.envMapIntensity = o.env ?? 1;
   m.onBeforeCompile = sh => {
-    sh.uniforms.uTA = RTEX.a; sh.uniforms.uTN = RTEX.n;
+    sh.uniforms.uTA = RTEX.a; sh.uniforms.uTN = RTEX.n; if (o.mask) { sh.uniforms.uMk = RTEX.m[o.mask]; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hmUv; varying vec2 vMk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk = hmUv;'); }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec2 vPB;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvOP = position; vON = normal; vPB = ${pv ? 'uv' : 'vec2(0.)'};`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec2 vPB; vec3 rB; vec2 rDX, rDY;${REAL_FN}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec2 vPB; vec3 rB; vec2 rDX, rDY; float rChip = 0., rCav = 0.;${o.mask ? 'uniform sampler2D uMk; varying vec2 vMk;' : ''}${REAL_FN}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 an = abs(vON); vec2 tuv = an.y > an.x && an.y > an.z ? vOP.xz : an.x > an.z ? vOP.zy : vOP.xy; tuv *= ${sc.toFixed(2)};
         rDX = dFdx(tuv); rDY = dFdy(tuv); if (dot(rDX, rDX) + dot(rDY, rDY) > .09) { rDX *= .02; rDY *= .02; }
         float ly = ${pv ? 'floor(vPB.x + .02)' : L.toFixed(1)};
         vec3 al = textureGrad(uTA, vec3(tuv, ly), rDX, rDY).rgb; rB = textureGrad(uTN, vec3(tuv, ly), rDX, rDY).rgb;
-        ${o.paint ? `float pl = dot(diffuseColor.rgb, vec3(.3, .55, .15)); diffuseColor.rgb = mix(vec3(pl), diffuseColor.rgb, .74) * ${(o.lift ?? .42).toFixed(2)};
+        ${o.paint ? `float pl = dot(diffuseColor.rgb, vec3(.3, .55, .15)); diffuseColor.rgb = mix(vec3(pl), diffuseColor.rgb, .74) * ${(o.lift ?? .42).toFixed(2)}; ${o.mil ? `diffuseColor.rgb = mix(vec3(.085, .088, .082), diffuseColor.rgb, ${(1 - o.mil).toFixed(2)});` : ''}
         ${o.camo ? `float cm = rn(vOP * ${(o.camo).toFixed(1)}) * .65 + rn(vOP * ${(o.camo * 2.3).toFixed(1)}) * .35; diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * .42, vec3(.035, .035, .03), .35), smoothstep(.52, .56, cm)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.3 + .03, smoothstep(.36, .33, cm) * .6);` : ''}` : `diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.15)) * .66;`}
         ${L < 9 && !pv ? `vec3 sl = rlin(al); diffuseColor.rgb = sl * diffuseColor.rgb * 2.2;` : `diffuseColor.rgb *= mix(vec3(1.), rlin(al * 2.) , ${str.toFixed(2)});`}
         float gr = rn(vOP * 7.) * .6 + rn(vOP * vec3(31., 5., 31.)) * .4;                       // rain streaks and grime
         diffuseColor.rgb *= mix(1., .55 + gr * .75, ${(o.grime ?? .7).toFixed(2)});
-        float du = smoothstep(${(o.dust ?? .16).toFixed(3)}, 0., vOP.y) * (.35 + gr * .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .13, .09), du * ${(o.dirt ?? .6).toFixed(2)}); }`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${pv ? 'vPB.y' : 'roughness'}; roughnessFactor = clamp(roughnessFactor * (.55 + rB.b * .75), .16, 1.);`)
-      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = ${pv ? 'clamp(fract(vPB.x + .02) - .02, 0., 1.) / .9' : 'metalness'};`)
+        float du = smoothstep(${(o.dust ?? .16).toFixed(3)}, 0., vOP.y) * (.35 + gr * .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .13, .09), du * ${(o.dirt ?? .6).toFixed(2)});
+        ${o.panel ? `{ vec2 pq = tuv * ${(o.panel / sc).toFixed(2)}; float rw = floor(pq.y); pq.x = pq.x * .62 + rh(vec3(rw, 3., 1.)) * 3.; vec2 pf = fract(pq), pd = min(pf, 1. - pf) / vec2(.62, 1.); float sm = min(pd.x, pd.y), aw = length(fwidth(pq)) * .8; float id = rh(vec3(floor(pq), 5.));
+          float ln = 1. - smoothstep(.012, .02 + aw, sm); diffuseColor.rgb *= (.86 + .28 * id) * (1. - ln * .6 * smoothstep(.35, .05, aw)); vec2 rv = abs(fract(pq * vec2(7., 5.)) - .5); float rvt = (1. - smoothstep(.1, .16, length(rv))) * step(sm, .085) * step(.045, sm); diffuseColor.rgb *= 1. + rvt * .35 * smoothstep(.12, .02, aw); }` : ''}
+        ${o.mask ? `{ vec3 mk = texture2D(uMk, vMk).rgb; float n1 = rn(vOP * 23.), n2 = rn(vOP * 71.); rCav = mk.b;
+          rChip = smoothstep(.52, .74, mk.g * .95 + (n1 - .5) * .7 + (n2 - .5) * .45) * step(.08, mk.g); float pr = smoothstep(.2, .5, mk.g + (n1 - .5) * .5) * (1. - rChip);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.35 + .02, pr * .45); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.3, .29, .27), vec3(.13, .07, .04), smoothstep(.55, .8, n2)), rChip * .9);
+          float gm = clamp(mk.b * 1.5 + (n1 - .5) * .3 * mk.b, 0., 1.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.028, .022, .016), gm * .85); diffuseColor.rgb *= mix(.3, 1., mk.r); }` : ''} }`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${pv ? 'vPB.y' : 'roughness'}; roughnessFactor = clamp(roughnessFactor * (.55 + rB.b * .75), .16, 1.); roughnessFactor = mix(mix(roughnessFactor, .42, rChip), .95, rCav * .8);`)
+      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = ${pv ? 'clamp(fract(vPB.x + .02) - .02, 0., 1.) / .9' : 'metalness'}; metalnessFactor = mix(metalnessFactor, .85, rChip) * (1. - rCav * .7);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nnormal = rPert(normal, -vViewPosition, rDX, rDY, (rB.xy * 2. - 1.) * ${bump.toFixed(2)});`);
   };
-  const key = `real${o.lift}|${sc}|${pv}|${L}|${str}|${bump}|${o.paint || 0}|${o.camo || 0}|${o.grime}|${o.dust}|${o.dirt}`; m.customProgramCacheKey = () => key; m.needsUpdate = true; return m;
+  const key = `real${o.mask ? 'M' : ''}${o.mil}|${o.panel}|${o.lift}|${sc}|${pv}|${L}|${str}|${bump}|${o.paint || 0}|${o.camo || 0}|${o.grime}|${o.dust}|${o.dirt}`; m.customProgramCacheKey = () => key; m.needsUpdate = true; return m;
 }
 const realTrim = (m, o = {}) => realMat(m, { layer: 10, paint: 1, scale: 1.4, ...o });
 // which scanned surface a Blender material name should wear
@@ -1267,7 +1275,7 @@ const poly = (r, n, rot = 0, sx = 1, sz = 1) => Array.from({ length: n }, (_, i)
 const rrect = (w, d, c) => [[-w / 2 + c, -d / 2], [w / 2 - c, -d / 2], [w / 2, -d / 2 + c], [w / 2, d / 2 - c], [w / 2 - c, d / 2], [-w / 2 + c, d / 2], [-w / 2, d / 2 - c], [-w / 2, -d / 2 + c]];
 const stadium = (len, r, n = 6) => { const p = []; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i / n * Math.PI; p.push([len / 2 + Math.cos(a) * r, Math.sin(a) * r]); } for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + i / n * Math.PI; p.push([-len / 2 + Math.cos(a) * r, Math.sin(a) * r]); } return p; };
 const sandRing = (r, p, x = 0, z = 0, y = .12) => { const t = mk(new THREE.TorusGeometry(r, .04, 5, 22), MAT.sand, x, y, z, p); t.rotation.x = Math.PI / 2; t.scale.z = .65; return t; };
-function clean(geo) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); const vc = g.attributes.color; if (vc) { const n = vc.count, f = new Float32Array(n * 3); for (let i = 0; i < n; i++) { f[i * 3] = vc.getX(i); f[i * 3 + 1] = vc.getY(i); f[i * 3 + 2] = vc.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(f, 3)); } for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.morphAttributes = {}; g.clearGroups(); return g; }
+function clean(geo) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); const vc = g.attributes.color; if (vc) { const n = vc.count, f = new Float32Array(n * 3); for (let i = 0; i < n; i++) { f[i * 3] = vc.getX(i); f[i * 3 + 1] = vc.getY(i); f[i * 3 + 2] = vc.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(f, 3)); } for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color', 'hmUv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.morphAttributes = {}; g.clearGroups(); return g; }
 function mg(...list) { return mergeGeometries(list.map(([g, m]) => { const c = clean(g); if (m) c.applyMatrix4(m); return c; })); }
 const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), typeof s === 'number' ? new THREE.Vector3(s, s, s) : Array.isArray(s) ? new THREE.Vector3(...s) : s);
 function mergeStatic(g, keep, top = true) {
@@ -1276,6 +1284,7 @@ function mergeStatic(g, keep, top = true) {
   g.traverse(o => {
     if (!o.isMesh || o === g || o.userData.ink) return; let p = o; while (p && p !== g) { if (keep.has(p)) return; p = p.parent; }
     const geo = clean(o.geometry); geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    if (REAL && o.geometry.userData.mk) geo.setAttribute('hmUv', geo.attributes.uv.clone());
     const bake = BAKE.has(o.material), k = bake ? 'bake' : o.material.uuid;
     if (bake) { const c = o.material.color, n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (REAL) packPBR(geo, o.material.name || o.material.userData.rn, o.material.roughness, o.material.metalness); }
     if (!buckets.has(k)) buckets.set(k, { mat: bake ? MAT.baked : o.material, list: [], shadow: o.castShadow && (bake || !!o.material.userData.trim) }); buckets.get(k).list.push(geo); rm.push(o);
@@ -1340,7 +1349,7 @@ async function loadAssets(onProgress) {
   const loader = new GLTFLoader(); let done = 0;
   await Promise.all(ASSET_NAMES.map(async n => {
     const g = await loadEmbedded(loader, `assets/${n}.json`);
-    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.geometry.userData.shared = true; } });
+    const mk = REAL && /^r_(h_\d|titan)$/.test(n); g.scene.traverse(o => { if (o.isMesh) { if (mk) o.geometry.userData.mk = 1; o.castShadow = true; o.receiveShadow = true; o.geometry.userData.shared = true; } });
     ASSET[n.replace(/^r_(h_\d|titan)$/, '$1')] = g.scene; onProgress?.(++done / ASSET_NAMES.length);
   }));
   buildSeaAssets();
@@ -1456,10 +1465,11 @@ function buildBase(type, owner) {
 }
 // ---------- Faction heroes (Blender models) ----------
 const HERO = { 1: 'Juggernaut', 2: 'Hellfang', 3: 'Sandviper', 4: 'Tripod' }; const HERODEF = { ...HERO, 5: 'Gorvax' };
+const HBAKED = {};
 function buildHero(fac, kind) {
   const titanK = kind === 'titan', FH = FACDEF[fac] || FACDEF[1];
   const trim = new THREE.MeshStandardMaterial({ color: FH.hex, roughness: .45, metalness: .3 }); trim.userData.trim = true;
-  const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FH.hex).multiplyScalar(.55), roughness: .45, metalness: .3 }); trim2.userData.trim = true; if (REAL) { realTrim(trim, { camo: 7 }); realTrim(trim2); }
+  const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FH.hex).multiplyScalar(.55), roughness: .45, metalness: .3 }); trim2.userData.trim = true; const HK = titanK ? 'titan' : 'h_' + fac, HO = { mask: HK, mil: fac === 3 ? .16 : fac === 1 ? .12 : .22, lift: fac === 1 ? .36 : .3, scale: 3, dust: .16, bump: .9, env: .55, panel: titanK ? 5 : 7 }; const heroMk = REAL && RTEX.m[HK]; if (heroMk) { realTrim(trim, { ...HO, camo: titanK ? 3.4 : 5 }); realTrim(trim2, HO); }
   const glow = new THREE.MeshStandardMaterial({ color: FH.hex, emissive: FH.hex, emissiveIntensity: 2.2 });
   const g = (titanK ? ASSET.titan : ASSET['h_' + fac]).clone(true); remap(g, { trim, trim2, glow });
   const P = { legs: [], wheels: [], turret: null, body: null, keep: new Set(), glow }, byName = {};
@@ -1472,6 +1482,7 @@ function buildHero(fac, kind) {
   if (fac === 4 && !titanK) for (let i = 0; i < 3; i++) P.legs.push([q0(byName['hip_' + i]), q0(byName['knee_' + i]), i]);
   for (let i = 0; i < 6; i++) if (byName['wheel_' + i]) P.wheels.push(q0(byName['wheel_' + i]));
   mergeStatic(g, P.keep); ink(g); for (const k of P.keep) if (!k.isMesh) ink(k);
+  if (heroMk) { const hb = HBAKED[HK] ||= realMat(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }), { mask: HK, scale: 3, dust: .22 }); g.traverse(o => { if (o.isMesh && o.material === MAT.baked) o.material = hb; }); }
   g.traverse(o => { if (o.isMesh && o.material !== MAT.ink) for (const m of [].concat(o.material)) enhanceMat(m, m === glow ? { rim: 0, wear: 0 } : { rim: .3, panel: 11, wear: .18, env: .45, scale: 26 }); });
   // hero showpiece: hardware detail on the hull, glowing ground aura, faction banner on a mast, beacon light
   g.updateMatrixWorld(true);
@@ -1500,7 +1511,7 @@ function buildHero(fac, kind) {
       const rings = []; for (let i = 0; i < 2; i++) { const rg = at(new THREE.TorusGeometry(Math.max(hs.x, hs.z) * .72, t * .09, 6, 40), glow, hc.x, ym, hc.z, Math.PI / 2 + i * .5, 0, 0); rings.push(rg); } P.rings = rings; }
     if (fac === 1) for (const sx of [-1, 1]) at(new THREE.CylinderGeometry(t * .04, t * .05, hs.y * .4, 5), steel, hc.x + sx * hs.x * .4, Y1 + hs.y * .18, Z0 + hs.z * .1);
     P.bannerAt = new THREE.Vector3(hc.x - hs.x * .25, Y1 - hs.y * .2, Z0 + hs.z * .12); P.banHost = host; }
-  const auraM = new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.1), transparent: true, opacity: REAL ? .3 : .85, depthWrite: false, side: THREE.DoubleSide });
+  const auraM = new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.1), transparent: true, opacity: REAL ? .16 : .85, depthWrite: false, side: THREE.DoubleSide });
   const aura = new THREE.Group(); aura.position.y = .015;
   const r1 = new THREE.Mesh(new THREE.RingGeometry(R * .92, R, 48), auraM); r1.rotation.x = -Math.PI / 2; aura.add(r1);
   const tick = []; for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2; tick.push(new THREE.RingGeometry(R * .74, R * .84, 6, 1, a0, Math.PI / 12)); }
@@ -2985,7 +2996,7 @@ class Game {
         else if (P.kind === 2) { for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', Math.sin(o) * .45); localRot(kn, 'x', -Math.max(0, Math.sin(o + 1)) * .5); } P.body.position.y = P.bodyY + Math.abs(Math.cos(ph)) * .03; if (Math.random() < dt * 14) this.fx.add.emit(s.x + Math.sin(s.yaw) * .6, h + .62, s.z + Math.cos(s.yaw) * .6, { vx: Math.sin(s.yaw) * 1.4, vz: Math.cos(s.yaw) * 1.4, vy: .3, life: .35, s0: .1, s1: .28, r: 1, g: .45, b: .1, drag: 2 }); }
         else if (P.kind === 4) { P.legs.forEach(([hip, kn, i]) => { localRot(hip, 'z', Math.sin(ph * .8 + i * 2.1) * .18); localRot(kn, 'z', -Math.sin(ph * .8 + i * 2.1) * .12); }); P.body.position.y = P.bodyY + Math.sin(time * 2) * .04; localRot(P.body, 'y', time); }
         else { const mv = !(s.park || s.siege); if (mv) s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (mv && Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
-        if (P.aura) { P.aura.rotation.z = time * .9; P.auraM.opacity = (.65 + .2 * Math.sin(time * 3)) * (REAL ? .35 : 1); }
+        if (P.aura) { P.aura.rotation.z = time * .9; P.auraM.opacity = (.65 + .2 * Math.sin(time * 3)) * (REAL ? .16 : 1); }
         if (P.core) { P.core.rotation.y = time * 2; P.core.position.y += Math.sin(time * 3) * .0006; } if (P.rings) P.rings.forEach((r, i) => r.rotation.z = time * (i ? -1.4 : 1.1));
         if (P.flag) { const A = P.flag.geometry.attributes.position, b0 = P.flag0, w = P.flagW; for (let i = 0; i < A.count; i++) { const x = b0[i * 3], u = x / w; A.array[i * 3 + 2] = Math.sin(time * 7 + u * 6) * u * w * .22; A.array[i * 3 + 1] = b0[i * 3 + 1] - u * u * w * .06; } A.needsUpdate = true; }
         P.glow.emissiveIntensity = 1.8 + Math.sin(time * 5) * .6; continue; }
