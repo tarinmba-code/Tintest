@@ -394,7 +394,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.1", "date": "22 Dec 2026 18:16", "notes": "Realistic heroes v5.1 \u00b7 every hero and the Titan rebuilt with weathered armour plate: rivets, access panels, chipped paint, grime, hydraulics and painted markings; a heavier Hellfang walker; new realistic loading screen with all five armies clashing around Gorvax"};
+const BUILD = {"v": "5.2", "date": "22 Dec 2026 19:59", "notes": "Realistic bases and speed v5.2 \u00b7 every building and the Titan Foundry rebuilt with corrugated steel, weathered concrete, lattice masts, pipework and armoured turrets; much lighter rendering: far-view models, cheaper shadows, off-screen troops skipped, smarter automatic quality that remembers what your phone can hold"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -986,14 +986,15 @@ const AUD = new WarAudio();
 
 // ---------- Realistic art style: photo-scanned CC0 surfaces (Poly Haven), sky lighting, ambient occlusion, bloom, film tone ----------
 // Texture layers: 0 grass, 1 moss/grass, 2 sand, 3 rock, 4 dirt, 5 snow, 6 broken snow, 7 cracked mud, 8 gravel | 9 concrete, 10 worn paint, 11 rusted metal, 12 cloth
-const RL = 13, RTEX = { a: { value: null }, n: { value: null }, w: { value: null }, sky: null, m: {} };
-const HMASK = ['h_1', 'h_2', 'h_3', 'h_4', 'titan'];   // baked wear maps: R = occlusion, G = exposed edges, B = crevices
+const RL = 13, RTEX = { a: { value: null }, n: { value: null }, w: { value: null }, sky: null, m: {}, n3: { value: null } };
+if (REAL) { const n = 32, d = new Uint8Array(n * n * n), r = rng(4242); for (let i = 0; i < d.length; i++) d[i] = r() * 256; const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; RTEX.n3.value = t; }
+const BLD = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'foundry'], HMASK = ['h_1', 'h_2', 'h_3', 'h_4', 'titan', ...BLD.map(k => 'b_' + k)];   // baked wear maps: R = occlusion, G = exposed edges, B = crevices
 async function loadReal(onStep) {
   if (!REAL) return; const N = 512, mk = async (pre, srgb) => {
     const data = new Uint8Array(N * N * 4 * RL), cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d', { willReadFrequently: true });
     const ims = await Promise.all(Array.from({ length: RL }, (_, i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { onStep?.(); ok(im); }; im.onerror = () => no(new Error('texture ' + pre + i)); im.src = `assets/tex/${pre}${i}.webp`; })));
     ims.forEach((im, i) => { g.drawImage(im, 0, 0, N, N); data.set(g.getImageData(0, 0, N, N).data, i * N * N * 4); });
-    const t = new THREE.DataArrayTexture(data, N, N, RL); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+    const t = new THREE.DataArrayTexture(data, N, N, RL); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t; };
   const [a, n, w, sky] = await Promise.all([mk('a'), mk('n'), new THREE.TextureLoader().loadAsync('assets/tex/water.webp'), fetch('assets/tex/sky.json').then(r => r.json())]);
   await Promise.all(HMASK.map(async k => { const t = await new THREE.TextureLoader().loadAsync(`assets/tex/m_${k}.webp`); t.flipY = false; t.anisotropy = 4; RTEX.m[k] = { value: t }; }));
   RTEX.a.value = a; RTEX.n.value = n; w.wrapS = w.wrapT = THREE.RepeatWrapping; RTEX.w.value = w;
@@ -1002,10 +1003,10 @@ async function loadReal(onStep) {
   const s = new THREE.DataTexture(f, sky.w, sky.h, THREE.RGBAFormat, THREE.FloatType); s.mapping = THREE.EquirectangularReflectionMapping; s.minFilter = s.magFilter = THREE.LinearFilter; s.needsUpdate = true; RTEX.sky = s;
 }
 const REAL_FN = `
-uniform highp sampler2DArray uTA; uniform highp sampler2DArray uTN;
+uniform highp sampler2DArray uTA; uniform highp sampler2DArray uTN; uniform highp sampler3D uN3;
 vec3 rlin(vec3 c){ return pow(c, vec3(2.2)); }
 float rh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-float rn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(rh(i), rh(i + vec3(1,0,0)), f.x), mix(rh(i + vec3(0,1,0)), rh(i + vec3(1,1,0)), f.x), f.y), mix(mix(rh(i + vec3(0,0,1)), rh(i + vec3(1,0,1)), f.x), mix(rh(i + vec3(0,1,1)), rh(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float rn(vec3 p){ vec3 i = floor(p), f = p - i; return textureLod(uN3, (i + f * f * (3. - 2. * f) + .5) / 32., 0.).r; }
 vec3 rPert(vec3 N, vec3 P, vec2 dx, vec2 dy, vec2 b){ vec3 q0 = dFdx(P), q1 = dFdy(P), q1p = cross(q1, N), q0p = cross(N, q0); vec3 T = q1p * dx.x + q0p * dy.x, B = q1p * dx.y + q0p * dy.y;
   float d = max(dot(T, T), dot(B, B)); float s = d == 0. ? 0. : inversesqrt(d); return normalize(T * (b.x * s) + B * (b.y * s) + N); }
 `;
@@ -1016,7 +1017,7 @@ function realMat(m, o = {}) {
   const sc = o.scale ?? 1.6, pv = o.layer === undefined, str = o.str ?? 1, bump = o.bump ?? .9, L = o.layer ?? 10;
   m.envMapIntensity = o.env ?? 1;
   m.onBeforeCompile = sh => {
-    sh.uniforms.uTA = RTEX.a; sh.uniforms.uTN = RTEX.n; if (o.mask) { sh.uniforms.uMk = RTEX.m[o.mask]; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hmUv; varying vec2 vMk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk = hmUv;'); }
+    sh.uniforms.uTA = RTEX.a; sh.uniforms.uTN = RTEX.n; sh.uniforms.uN3 = RTEX.n3; if (o.mask) { sh.uniforms.uMk = RTEX.m[o.mask]; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hmUv; varying vec2 vMk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMk = hmUv;'); }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec2 vPB;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvOP = position; vON = normal; vPB = ${pv ? 'uv' : 'vec2(0.)'};`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec2 vPB; vec3 rB; vec2 rDX, rDY; float rChip = 0., rCav = 0.;${o.mask ? 'uniform sampler2D uMk; varying vec2 vMk;' : ''}${REAL_FN}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -1060,9 +1061,9 @@ function realTerrain(T) {
     sp[i * 4 + 2] = clamp(Math.max(T.road[i], smoothstep(1.0, .55, T.d1[i]) * .85, Math.abs(T.farm[i]) * (T.farm[i] > 0 ? .55 : .2)), 0, 1); sp[i * 4 + 3] = T.snow[i]; }
   geo.setAttribute('aSp', new THREE.BufferAttribute(sp, 4));
   const G = RGROUND[T.map.biome] || RGROUND.temperate, m = T.mesh.material, v3 = a => `vec3(${a.map(x => x.toFixed(3)).join(',')})`; m.roughness = 1; m.envMapIntensity = .8;
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, T.fogU, { uTA: RTEX.a, uTN: RTEX.n });
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, T.fogU, { uTA: RTEX.a, uTN: RTEX.n, uN3: RTEX.n3 });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSp; varying vec4 vSp; varying vec3 vFP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFP = (modelMatrix * vec4(transformed, 1.)).xyz; vSp = aSp;');
-    const lay = (i, w, s) => `if (${w} > .012) { vec3 q = vec3(uv * ${s.toFixed(2)}, ${G.l[i].toFixed(1)}); vec3 a = rlin(textureGrad(uTA, q, dx * ${s.toFixed(2)}, dy * ${s.toFixed(2)}).rgb) * ${v3(G.t[i])}; vec3 n = textureGrad(uTN, q, dx * ${s.toFixed(2)}, dy * ${s.toFixed(2)}).rgb; alb += a * ${w}; rB += n * ${w}; wt += ${w}; }`;
+    const lay = (i, w, s) => `if (${w} > .03) { vec3 q = vec3(uv * ${s.toFixed(2)}, ${G.l[i].toFixed(1)}); vec3 a = rlin(textureGrad(uTA, q, dx * ${s.toFixed(2)}, dy * ${s.toFixed(2)}).rgb) * ${v3(G.t[i])}; vec3 n = textureGrad(uTN, q, dx * ${s.toFixed(2)}, dy * ${s.toFixed(2)}).rgb; alb += a * ${w}; rB += n * ${w}; wt += ${w}; }`;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFog; uniform vec4 uFB; uniform float uFogOn; varying vec3 vFP; varying vec4 vSp; vec3 rB; vec2 rDX, rDY; float rEdge;${REAL_FN}`)
       .replace('#include <color_fragment>', `
       { vec2 uv = vFP.xz, dx = dFdx(uv), dy = dFdy(uv); rDX = dx; rDY = dy;
@@ -1084,7 +1085,7 @@ function realTerrain(T) {
 const RWATER = { temperate: [[.1, .24, .21], [.017, .085, .105]], winter: [[.16, .3, .34], [.015, .05, .075]], waste: [[.13, .13, .05], [.04, .05, .022]] };
 function realWater(T) {
   const lava = (BIOMES[T.map.biome] || {}).lava, C = RWATER[T.map.biome] || RWATER.temperate, u = T.wmat.uniforms, v3 = a => `vec3(${a.join(',')})`;
-  u.uWN = RTEX.w; u.uTA = RTEX.a; u.uTN = RTEX.n;
+  u.uWN = RTEX.w; u.uTA = RTEX.a; u.uTN = RTEX.n; u.uN3 = RTEX.n3;
   T.wmat.fragmentShader = `uniform float uT; uniform sampler2D uH; uniform vec4 uB; uniform sampler2D uFog; uniform float uFogOn; uniform sampler2D uWN; varying vec2 vW;
     #include <common>
     ${REAL_FN}
@@ -1106,14 +1107,14 @@ function realWater(T) {
     }`; T.wmat.needsUpdate = true;
 }
 // conifers: drooping, jagged branch tiers; broadleaf: lumpy crown; both lit by the sky like everything else
-function realTreeGeo(kind, seed = 3) {
+function realTreeGeo(kind, seed = 3, lo = false) {
   const R = rng(seed), P = [], C = [], add = (a, b, c, ca, cb, cc) => { P.push(...a, ...b, ...c); C.push(...ca, ...cb, ...cc); };
   if (kind === 'palm') { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * .3, l = .13 + R() * .05, cx = .055, pt = (u, w) => { const r = l * u, y = .3 + .05 * Math.sin(u * 2.2) - u * u * .1; return [cx + Math.cos(a) * r - Math.sin(a) * w, y - Math.abs(w) * .8, Math.sin(a) * r + Math.cos(a) * w]; };
     for (let s = 0; s < 4; s++) { const u = s / 4, v = (s + 1) / 4, wu = .026 * Math.sin((u * .85 + .12) * Math.PI), wv = .026 * Math.sin((v * .85 + .12) * Math.PI), d = [.55, .55, .5], b = [1.15, 1.15, .9]; for (const g of [-1, 1]) { add(pt(u, 0), pt(v, 0), pt(v, wv * g), d, d, b); add(pt(u, 0), pt(v, wv * g), pt(u, wu * g), d, b, b); } } } }
-  else if (kind === 'pine') { const T = 8; for (let t = 0; t < T; t++) { const u = t / (T - 1), y = .07 + u * .34, r = (.135 * (1 - u) + .018), n = 9 - Math.floor(u * 4), off = R() * 6;
+  else if (kind === 'pine') { const T = lo ? 5 : 8; for (let t = 0; t < T; t++) { const u = t / (T - 1), y = .07 + u * .34, r = (.135 * (1 - u) + .018), n = (lo ? 6 : 9) - Math.floor(u * (lo ? 2 : 4)), off = R() * 6;
     for (let k = 0; k < n; k++) { const a = off + k / n * TAU + (R() - .5) * .3, l = r * (.75 + R() * .45), w = .42 / n * 3.4, y1 = y - l * (.42 + R() * .2), top = [0, y + .055, 0], tip = [Math.cos(a) * l, y1, Math.sin(a) * l], s1 = [Math.cos(a - w) * l * .55, y - l * .12, Math.sin(a - w) * l * .55], s2 = [Math.cos(a + w) * l * .55, y - l * .12, Math.sin(a + w) * l * .55], mid = [Math.cos(a) * l * .5, y + .012, Math.sin(a) * l * .5];
-      const d = [.32, .32, .32], b = [.85 + R() * .3, .85 + R() * .3, .8], e = [1.25, 1.25, 1.05]; add(top, mid, s1, d, b, d); add(top, s2, mid, d, d, b); add(mid, tip, s1, b, e, d); add(mid, s2, tip, b, d, e); } } }
-  else { const g = new THREE.IcosahedronGeometry(1, 1), q = g.attributes.position; for (const [cx, cy, cz, r] of [[0, .24, 0, .1], [.07, .2, .03, .075], [-.06, .21, .05, .078], [.01, .19, -.075, .072], [.02, .31, .01, .066]]) for (let i = 0; i < q.count; i += 3) { const v = [], c = [];
+      const d = [.32, .32, .32], b = [.85 + R() * .3, .85 + R() * .3, .8], e = [1.25, 1.25, 1.05]; if (lo) { add(top, tip, s1, b, e, d); add(top, s2, tip, b, d, e); continue; } add(top, mid, s1, d, b, d); add(top, s2, mid, d, d, b); add(mid, tip, s1, b, e, d); add(mid, s2, tip, b, d, e); } } }
+  else { const g = new THREE.IcosahedronGeometry(1, lo ? 0 : 1), q = g.attributes.position; for (const [cx, cy, cz, r] of [[0, .24, 0, .1], [.07, .2, .03, .075], [-.06, .21, .05, .078], [.01, .19, -.075, .072], [.02, .31, .01, .066]]) for (let i = 0; i < q.count; i += 3) { const v = [], c = [];
     for (let j = 0; j < 3; j++) { const x = q.getX(i + j), y = q.getY(i + j), z = q.getZ(i + j), h = Math.sin(x * 9.1 + cx * 50) * Math.sin(y * 7.7) * Math.sin(z * 8.3 + cz * 40) * .22 + 1; v.push([cx + x * r * h, cy + y * r * h * .85, cz + z * r * h]); const s = (.4 + (y * .5 + .5) * .8) * (.82 + .3 * Math.abs(Math.sin(x * 13 + cz * 60) * Math.cos(z * 11 + y * 9))); c.push([s, s, s * .85]); } add(...v, ...c); } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.computeVertexNormals(); if (kind === 'leaf') { const n = geo.attributes.normal, p = geo.attributes.position; for (let i = 0; i < n.count; i++) { const v = new THREE.Vector3(p.getX(i), p.getY(i) - .19, p.getZ(i)).normalize().multiplyScalar(1.3).add(new THREE.Vector3(n.getX(i), n.getY(i), n.getZ(i))).normalize(); n.setXYZ(i, v.x, v.y, v.z); } return geo; }
   const n = geo.attributes.normal, p = geo.attributes.position; for (let i = 0; i < n.count; i++) { const v = new THREE.Vector3(p.getX(i), .06, p.getZ(i)).normalize().multiplyScalar(kind === 'pine' ? 1.1 : .5).add(new THREE.Vector3(n.getX(i), Math.abs(n.getY(i)), n.getZ(i))).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
@@ -1135,21 +1136,65 @@ function realPost(V) {
       gl_FragColor = vec4(vec3(clamp(1. - o * .32, 0., 1.)), 1.); }`);
   const mB = M({ t: { value: rt.texture }, uD: { value: new THREE.Vector2() }, uF: { value: 1 } }, `uniform sampler2D t; uniform vec2 uD; uniform float uF; varying vec2 vUv; void main(){ vec3 c = vec3(0.); float w = 0.; for (int i = -5; i <= 5; i++) { float g = exp(-float(i * i) * .09); vec3 s = min(texture2D(t, vUv + uD * float(i)).rgb, vec3(6.)); c += s * g; w += g; } gl_FragColor = vec4(c / w, 1.); }`);
   const mP = M({ t: { value: rt.texture }, uD: { value: new THREE.Vector2() } }, `uniform sampler2D t; uniform vec2 uD; varying vec2 vUv; void main(){ vec3 c = vec3(0.); float w = 0.; for (int x = 0; x < 4; x++) for (int y = 0; y < 4; y++) { vec3 s = texture2D(t, vUv + (vec2(float(x), float(y)) - 1.5) * uD).rgb; float l = max(s.r, max(s.g, s.b)), k = 1. / (1. + l); c += min(s, vec3(8.)) * smoothstep(1., 2.1, l) * k; w += k; } gl_FragColor = vec4(c / w, 1.); }`);
-  const mC = M({ tC: { value: rt.texture }, tA: { value: ao.texture }, tB: { value: b1.texture }, uA: { value: new THREE.Vector2() }, uOn: { value: 1 } }, `uniform sampler2D tC, tA, tB; uniform vec2 uA; uniform float uOn; varying vec2 vUv;
+  const mC = M({ tC: { value: rt.texture }, tA: { value: ao.texture }, tB: { value: b1.texture }, uA: { value: new THREE.Vector2() }, uOn: { value: 1 }, uBl: { value: 1 } }, `uniform sampler2D tC, tA, tB; uniform vec2 uA; uniform float uOn, uBl; varying vec2 vUv;
     vec3 fit(vec3 v){ vec3 a = v * (v + .0245786) - .000090537, b = v * (.983729 * v + .432951) + .238081; return a / b; }
-    void main(){ vec3 c = texture2D(tC, vUv).rgb; if (uOn > .5) { float o = 0.; for (int x = 0; x < 4; x++) for (int y = 0; y < 4; y++) o += texture2D(tA, vUv + (vec2(float(x), float(y)) - 1.5) * uA).r; c *= mix(vec3(.05, .06, .09), vec3(1.), o / 16.); }
-      c += texture2D(tB, vUv).rgb * .55;
+    void main(){ vec3 c = texture2D(tC, vUv).rgb; if (uOn > .5) { float o = 0.; o = texture2D(tA, vUv + uA * vec2(-1., -1.)).r + texture2D(tA, vUv + uA * vec2(1., -1.)).r + texture2D(tA, vUv + uA * vec2(-1., 1.)).r + texture2D(tA, vUv + uA).r; c *= mix(vec3(.05, .06, .09), vec3(1.), o * .25); }
+      if (uBl > .5) c += texture2D(tB, vUv).rgb * .55;
       const mat3 I = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777), O = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
       c = clamp(O * fit(I * c * 1.85), 0., 1.); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, .96); c = mix(c * vec3(.95, .99, 1.06), c * vec3(1.03, 1., .95), smoothstep(.05, .55, l));
       vec2 q = vUv - .5; c *= 1. - dot(q, q) * .42; c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
       c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5) - .5) * .012; gl_FragColor = vec4(c, 1.); }`);
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mC); q.frustumCulled = false; const sc = new THREE.Scene(); sc.add(q); const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), pass = (R, m, t) => { q.material = m; R.setRenderTarget(t); R.render(sc, cam); };
-  return { rt, on: true, ao: true,
+  return { rt, on: true, ao: true, bloom: true, msaa(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },
     size(W, Hh) { rt.setSize(W, Hh); ao.setSize(W >> 1, Hh >> 1); b1.setSize(W >> 2, Hh >> 2); b2.setSize(W >> 2, Hh >> 2); mC.uniforms.uA.value.set(2 / W, 2 / Hh); },
     render(R, scene, c) { uNF.value.set(c.near, c.far); const t = Math.tan(c.fov * Math.PI / 360); uTan.value.set(t * c.aspect, t);
-      R.setRenderTarget(rt); R.render(scene, c); const sm = R.shadowMap.enabled, nu = R.shadowMap.needsUpdate; mC.uniforms.uOn.value = this.ao ? 1 : 0; if (this.ao) pass(R, mA, ao);
+      R.setRenderTarget(rt); R.render(scene, c); mC.uniforms.uOn.value = this.ao ? 1 : 0; if (this.ao) pass(R, mA, ao);
+      mC.uniforms.uBl.value = this.bloom ? 1 : 0; if (!this.bloom) return pass(R, mC, null);
       mP.uniforms.uD.value.set(1 / rt.width, 1 / rt.height); pass(R, mP, b1); mB.uniforms.t.value = b1.texture; mB.uniforms.uD.value.set(1.3 / b1.width, 0); pass(R, mB, b2); mB.uniforms.t.value = b2.texture; mB.uniforms.uD.value.set(0, 1.3 / b1.height); pass(R, mB, b1); pass(R, mC, null); } };
 }
+
+// ---------- one material per model: paint, trim, metal, glass and lights are told apart per vertex, so a whole building
+// or troop part is a single draw. uv = (scanned layer + metalness * .9 + 20 * code, roughness); code 1 faction paint, 2 dark paint, 3 faction light, 4 lamp, 5 red beacon
+const KCODE = k => k === 'TRIM' ? 1 : k === 'TRIM2' ? 2 : k === 'GLOW' || k === 'VISOR' ? 3 : k === 'lampw' || k === 'lit' ? 4 : k === 'RED' ? 5 : 0;
+function packKit(geo, src, cloth) {   // bake a Blender material into the vertices
+  const k = (src.name || '').replace(/\.\d+$/, ''), c = KCODE(k), gl = /^GLASS|^glass/.test(k), n = geo.attributes.position.count, a = new Float32Array(n * 2), v = new Float32Array(n * 3), vc = geo.attributes.color;
+  const l = c === 1 || c === 2 ? (cloth ? 12 : 10) : gl ? 10 : RLAY(k), col = gl ? [.012, .02, .028] : c === 4 ? [1, .86, .6] : [src.color.r, src.color.g, src.color.b], me = gl ? .5 : c === 1 || c === 2 ? .15 : c ? 0 : Math.min(1, src.metalness), ro = gl ? .1 : c === 1 || c === 2 ? .5 : src.roughness;
+  for (let i = 0; i < n; i++) { a[i * 2] = l + me * .9 + 20 * c; a[i * 2 + 1] = ro; for (let j = 0; j < 3; j++) v[i * 3 + j] = col[j] * (vc && !c ? vc.getComponent(i, j) : 1); }
+  geo.setAttribute('uv', new THREE.BufferAttribute(a, 2)); geo.setAttribute('color', new THREE.BufferAttribute(v, 3)); return geo;
+}
+// o.inst: faction colour comes from the instance colour; otherwise from u = { t1, t2, gl } colours and gi (light strength)
+function kitMat(o) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }), sc = o.scale ?? 2.4, n2 = x => x.toFixed(3); m.userData.real = m.userData.enh = true; m.envMapIntensity = o.env ?? .8; m.color.setScalar(1);
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTA: RTEX.a, uTN: RTEX.n, uN3: RTEX.n3 }, o.mask ? { uMk: RTEX.m[o.mask] } : {}, o.inst ? {} : { uT1: { value: o.u.t1 }, uT2: { value: o.u.t2 }, uGl: { value: o.u.gl }, uGI: o.u.gi });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec2 vPB; flat varying float vK; varying vec3 vT;${o.mask ? ' attribute vec2 hmUv; varying vec2 vMk;' : ''}`)
+      .replace('#include <color_vertex>', `vColor = color; vK = floor(uv.x / 20. + .01); vPB = vec2(uv.x - vK * 20., uv.y); vT = ${o.inst ? '\n#ifdef USE_INSTANCING_COLOR\ninstanceColor\n#else\nvec3(1.)\n#endif\n' : 'vec3(1.)'};`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvOP = position; vON = normal;${o.mask ? ' vMk = hmUv;' : ''}`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec2 vPB; flat varying float vK; varying vec3 vT; vec3 rB; vec2 rDX, rDY; float rChip = 0., rCav = 0.; vec3 rEm = vec3(0.);${o.mask ? ' uniform sampler2D uMk; varying vec2 vMk;' : ''}${o.inst ? '' : ' uniform vec3 uT1, uT2, uGl; uniform float uGI;'}${REAL_FN}`)
+      .replace('#include <color_fragment>', `
+      { float k = floor(vK + .5); vec3 an = abs(vON); vec2 tuv = (an.y > an.x && an.y > an.z ? vOP.xz : an.x > an.z ? vOP.zy : vOP.xy) * ${n2(sc)}; rDX = dFdx(tuv); rDY = dFdy(tuv); if (dot(rDX, rDX) + dot(rDY, rDY) > .09) { rDX *= .02; rDY *= .02; }
+        float ly = floor(vPB.x + .02); vec3 al = rlin(textureGrad(uTA, vec3(tuv, ly), rDX, rDY).rgb * 2.); rB = textureGrad(uTN, vec3(tuv, ly), rDX, rDY).rgb; vec3 c;
+        vec3 t1 = ${o.inst ? 'vT' : 'uT1'}, t2 = ${o.inst ? 'vT * .6' : 'uT2'}; float pt = step(.5, k) * step(k, 2.5);
+        if (pt > .5) { c = k < 1.5 ? t1 : t2; float pl = dot(c, vec3(.3, .55, .15)); c = mix(vec3(pl), c, ${n2(o.sat ?? .78)}) * ${n2(o.lift ?? .4)}; ${o.camo ? `float cm = rn(vOP * ${n2(o.camo)}) * .65 + rn(vOP * ${n2(o.camo * 2.3)}) * .35; c = mix(c, mix(c * .42, vec3(.035, .035, .03), .35), smoothstep(.52, .56, cm)); c = mix(c, c * 1.3 + .02, smoothstep(.36, .33, cm) * .6);` : ''} }
+        else c = pow(vColor, vec3(1.15)) * ${n2(o.gain ?? .66)};
+        c *= al; float gr = rn(vOP * 7.) * .6 + rn(vOP * vec3(31., 5., 31.)) * .4; c *= mix(1., .55 + gr * .75, .7);
+        c = mix(c, vec3(.17, .13, .09), smoothstep(${n2(o.dust ?? .1)}, 0., vOP.y) * (.35 + gr * .5) * .6);
+        ${o.mask ? `vec3 mk = texture2D(uMk, vMk).rgb; float n1 = rn(vOP * 23.); rCav = mk.b; float hard = step(9.5, ly) * step(ly, 11.5);
+        float chp = smoothstep(.5, .75, mk.g * .95 + (n1 - .5) * .9) * step(.08, mk.g); rChip = chp * hard; c = mix(c, mix(c * 1.5 + .015, mix(vec3(.26, .25, .23), vec3(.12, .06, .035), smoothstep(.35, .65, gr)), hard), chp * .8);
+        c = mix(c, vec3(.028, .022, .016), clamp(mk.b * 1.4 + (n1 - .5) * .3 * mk.b, 0., 1.) * .8); c *= mix(.22, 1., mk.r);
+        c *= 1. - .45 * smoothstep(.5, .85, rn(vec3(vOP.x * 26., vOP.y * 2.2, vOP.z * 26.))) * (1. - an.y);` : ''}
+        if (k > 2.5) { vec3 e = k < 3.5 ? ${o.inst ? 'mix(vT, vec3(max(vT.r, max(vT.g, vT.b))), .15) * 1.6' : 'uGl * uGI * .9'} : k < 4.5 ? vColor * 1.5 : vec3(2.4, .1, .06); rEm = e; c *= .15; }
+        diffuseColor.rgb = c; }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vPB.y * (.55 + rB.b * .75), .1, 1.); roughnessFactor = mix(mix(roughnessFactor, .42, rChip), .95, rCav * .8);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = clamp(fract(vPB.x + .02) - .02, 0., 1.) / .9; metalnessFactor = mix(metalnessFactor, .85, rChip) * (1. - rCav * .7);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nnormal = rPert(normal, -vViewPosition, rDX, rDY, (rB.xy * 2. - 1.) * ${n2(o.bump ?? .8)});`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += rEm;');
+  };
+  const key = `kit${o.inst ? 1 : 0}|${o.mask ? 1 : 0}|${sc}|${o.camo}|${o.lift}|${o.sat}|${o.dust}|${o.bump}|${o.gain}`; m.customProgramCacheKey = () => key; return m;
+}
+// Shadow casters can use a lighter stand-in: they are only switched on while the shadow map is being drawn.
+const SHADOW_ONLY = new Set();
+function hookShadows(R) { const sm = R.shadowMap, r0 = sm.render; sm.render = function (l, s, c) { if (sm.enabled && (sm.autoUpdate || sm.needsUpdate) && l.length) { for (const m of SHADOW_ONLY) m.visible = m.userData.on !== false; r0.call(sm, l, s, c); for (const m of SHADOW_ONLY) m.visible = false; } else r0.call(sm, l, s, c); }; }
 
 // ---------- Signature geometry kit: lathe profiles, bevelled extrusions, tube sweeps, faceted buffers ----------
 const MAT = {};
@@ -1197,7 +1242,7 @@ function bioBuildMat(src) {
 // creatures: legs scuttle with distance travelled (phase from world position), wyrm wings flap on the clock
 const BIOU = { binf: { mode: 0, amp: .04, freq: 30 }, btank: { mode: 1, amp: .035, freq: 15 }, bair: { mode: 2, amp: .5, freq: 9 } };
 function bioUnitMat(src, kind, box) {
-  const P = BIOU[kind], m = src.clone(); m.roughness = .42; m.metalness = .1; m.envMapIntensity = 1; m.color.setScalar(1.75); m.emissive.setHex(0x2a0a24);
+  const P = BIOU[kind.replace(/L$/, '')], m = src.clone(); m.roughness = .42; m.metalness = .1; m.envMapIntensity = 1; m.color.setScalar(1.75); m.emissive.setHex(0x2a0a24);
   const h = box.max.y - box.min.y, w = (box.max.x - box.min.x) / 2;
   m.onBeforeCompile = sh => {
     sh.uniforms.uBT = BIO_T;
@@ -1322,6 +1367,8 @@ const ASSET = {};
 const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'u_inf_1', 'u_tank_1', 'u_air_1', 'u_inf_2', 'u_tank_2', 'u_air_2', 'u_inf_3', 'u_tank_3', 'u_air_3', 'u_inf_4', 'u_tank_4', 'u_air_4', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_pit', 'b_pool', 'b_mound', 'b_tower', 'h_5hf'];
 if (REAL) for (let i = ASSET_NAMES.length - 1; i >= 0; i--) { const m = /^u_(inf|tank|air)_(\d)$/.exec(ASSET_NAMES[i]); if (m) { ASSET_NAMES[i] = `r_${m[1]}_${m[2]}`; if (m[1] === 'inf') ASSET_NAMES.push(`r_inf_${m[2]}_lo`); } }
 if (REAL) for (let i = 0; i < ASSET_NAMES.length; i++) if (/^h_[1-4]$|^titan$/.test(ASSET_NAMES[i])) ASSET_NAMES[i] = 'r_' + ASSET_NAMES[i];
+// lighter versions: buildings and vehicles seen from far away, troops when the whole map is on screen, and every shadow
+if (REAL) { for (const k of BLD) { ASSET_NAMES[ASSET_NAMES.indexOf(k)] = 'r_b_' + k; ASSET_NAMES.push(`r_b_${k}_lo`); } for (const f of [1, 2, 3, 4]) ASSET_NAMES.push(`r_inf_${f}_far`, `r_tank_${f}_lo`, `r_air_${f}_lo`); for (const k of ['h_1', 'h_2', 'h_3', 'h_4', 'titan']) ASSET_NAMES.push(`r_${k}_lo`); ASSET_NAMES.push('u_binf_lo', 'u_btank_lo', 'u_bair_lo'); }
 const baseName = n => (n || '').replace(/\.\d+$/, '').replace(/_\d+$/, m => m);
 const nm = o => (o.name || '').replace(/([A-Za-z])\d{3}$/, '$1');
 // Strict hosts (e.g. the iOS artifact viewer) block fetch() of data: URIs, which GLTFLoader uses for
@@ -1349,8 +1396,8 @@ async function loadAssets(onProgress) {
   const loader = new GLTFLoader(); let done = 0;
   await Promise.all(ASSET_NAMES.map(async n => {
     const g = await loadEmbedded(loader, `assets/${n}.json`);
-    const mk = REAL && /^r_(h_\d|titan)$/.test(n); g.scene.traverse(o => { if (o.isMesh) { if (mk) o.geometry.userData.mk = 1; o.castShadow = true; o.receiveShadow = true; o.geometry.userData.shared = true; } });
-    ASSET[n.replace(/^r_(h_\d|titan)$/, '$1')] = g.scene; onProgress?.(++done / ASSET_NAMES.length);
+    const mk = REAL && /^r_(h_\d|titan)(_lo)?$/.test(n); g.scene.traverse(o => { if (o.isMesh) { if (mk) o.geometry.userData.mk = 1; o.castShadow = true; o.receiveShadow = true; o.geometry.userData.shared = true; } });
+    ASSET[n.replace(/^r_(h_\d(?:_lo)?|titan(?:_lo)?)$/, '$1')] = g.scene; onProgress?.(++done / ASSET_NAMES.length);
   }));
   buildSeaAssets();
   EMBG.length = 0; EMB.forEach(t => { const c = t.clone(); c.flipY = false; c.needsUpdate = true; EMBG.push(c); });
@@ -1432,7 +1479,32 @@ function remap(root, m) {
       return GLBMAT[k];
     })(); }
 }
+// Realistic buildings: geometry is merged once per type (near + far version) and shared by every base; one material, one draw per moving part.
+const BKIT = {};
+function bldKit(type) {
+  if (BKIT[type]) return BKIT[type]; const K = BKIT[type] = { nodes: [], extra: [] };
+  for (const [lod, root] of [['hi', ASSET['r_b_' + type]], ['lo', ASSET[`r_b_${type}_lo`]]]) { root.updateMatrixWorld(true);
+    for (const c of root.children) { const n = nm(c); if (/^(flag|muzzle|flare|stack_\d|spin_90_holo)$/.test(n)) { if (lod === 'hi') K.extra.push(c); continue; }
+      const inv = new THREE.Matrix4().copy(c.matrixWorld).invert(), L = []; c.traverse(o => { if (!o.isMesh) return; const g = clean(o.geometry); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); g.setAttribute('hmUv', g.attributes.uv.clone()); L.push(packKit(g, o.material)); });
+      const geo = mergeVertices(mergeGeometries(L)); L.forEach(g => g.dispose()); geo.computeBoundingSphere(); let N = K.nodes.find(x => x.n === n); if (!N) K.nodes.push(N = { n, p: c.position.clone(), q: c.quaternion.clone() }); N[lod] = geo; } }
+  return K;
+}
+function buildReal(type, owner) {
+  const col = FAC[owner].hex, trim = realTrim(new THREE.MeshStandardMaterial({ color: col, roughness: .6, metalness: .1, side: THREE.DoubleSide }), { layer: 12, lift: .34 }), trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(.55) }), glow = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.8, roughness: .3 });
+  trim.userData.trim = trim2.userData.trim = true; const emb = new THREE.MeshStandardMaterial({ map: EMBG[RACE[owner]], transparent: true, alphaTest: .1 }), holoMat = new THREE.MeshBasicMaterial({ map: EMBG[RACE[owner]], transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+  const A = { spin: [], blink: [], flags: [], pump: null, head: null, muzzle: new THREE.Vector3(0, .4, 0), stacks: [], flare: null, ring: null, holoCone: null, keep: new Set() }, g = new THREE.Group(), gi = { value: 1.5 };
+  const mat = kitMat({ mask: 'b_' + type, u: { t1: trim.color, t2: trim2.color, gl: glow.color, gi }, scale: 2.1, lift: .56, sat: .72, gain: 1.2, dust: .1, bump: .85 }), H = [], Lo = [], K = bldKit(type);
+  for (const N of K.nodes) { const o = new THREE.Group(); o.name = N.n; o.position.copy(N.p); o.quaternion.copy(N.q); g.add(o); const hi = new THREE.Mesh(N.hi, mat), lo = new THREE.Mesh(N.lo, mat), sh = new THREE.Mesh(N.lo, mat);
+    hi.receiveShadow = lo.receiveShadow = true; hi.visible = false; sh.castShadow = true; sh.visible = false; sh.userData.sh = 1; o.add(hi, lo, sh); H.push(hi); Lo.push(lo); SHADOW_ONLY.add(sh); (A.sh ||= []).push(sh); for (const q of [hi, lo, sh]) q.geometry.userData.shared = true;
+    if (N.n.startsWith('spin_')) A.spin.push([o, parseFloat(N.n.split('_')[1]) / 100]); else if (N.n === 'head') A.head = o; else if (N.n === 'pump') A.pump = o; else if (N.n === 'ring') { A.ring = o; o.userData.y0 = o.position.y; } }
+  H[0].onBeforeRender = Lo[0].onBeforeRender = () => { gi.value = glow.emissiveIntensity; };
+  for (const c of K.extra) { const n = nm(c); if (n === 'muzzle') A.muzzle.copy(c.position); else if (n === 'flare') A.flare = c.position.clone(); else if (n.startsWith('stack_')) A.stacks.push(c.position.clone()); else { const o = c.clone(true); g.add(o);
+      o.traverse(q => { if (!q.isMesh) return; const k = nm(q); if (k === 'holo_plane') { q.material = holoMat; q.castShadow = false; } else if (k === 'holo_cone') { q.material = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); q.castShadow = false; A.holoCone = q; } else { q.geometry = q.geometry.clone(); q.material = trim; q.castShadow = false; q.geometry.userData.base = q.geometry.attributes.position.array.slice(); A.flags.push(q); } }); if (n === 'spin_90_holo') A.spin.push([o, .9]); } }
+  let cur = false; const lod = hi => { if (hi === cur) return; cur = hi; for (const m of H) m.visible = hi; for (const m of Lo) m.visible = !hi; };
+  return { g, trim, trim2, glow, emb, holoMat, A, lod, free() { for (const m of A.sh) SHADOW_ONLY.delete(m); mat.dispose(); } };
+}
 function buildBase(type, owner) {
+  if (REAL && BLD.includes(type) && !(RACE[owner] === 5 && broodAsset(type))) return buildReal(type, owner);
   const trim = new THREE.MeshStandardMaterial({ color: FAC[owner].hex, roughness: .45, metalness: .15, side: THREE.DoubleSide }); trim.userData.trim = true;
   const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FAC[owner].hex).multiplyScalar(.55), roughness: .45, metalness: .2, side: THREE.DoubleSide }); trim2.userData.trim = true; trim2.userData.dark = true;
   const glow = new THREE.MeshStandardMaterial({ color: FAC[owner].hex, emissive: FAC[owner].hex, emissiveIntensity: 1.8, roughness: .3 });
@@ -1482,6 +1554,11 @@ function buildHero(fac, kind) {
   if (fac === 4 && !titanK) for (let i = 0; i < 3; i++) P.legs.push([q0(byName['hip_' + i]), q0(byName['knee_' + i]), i]);
   for (let i = 0; i < 6; i++) if (byName['wheel_' + i]) P.wheels.push(q0(byName['wheel_' + i]));
   mergeStatic(g, P.keep); ink(g); for (const k of P.keep) if (!k.isMesh) ink(k);
+  if (heroMk && ASSET[HK + '_lo']) {   // far version, also used for every shadow
+    const g2 = ASSET[HK + '_lo'].clone(true), by2 = {}, keep2 = new Set(); remap(g2, { trim, trim2, glow }); g2.traverse(o => { if (o !== g2 && !o.isMesh) by2[nm(o)] = o; }); for (const k of P.keep) { const o = by2[nm(k)]; if (o) keep2.add(o); } mergeStatic(g2, keep2);
+    const H = [], L = []; for (const [a, b] of [[g, g2], ...[...P.keep].map(k => [k, by2[nm(k)]])]) { if (!b) continue; const hi = a.children.filter(o => o.isMesh), lo = b.children.filter(o => o.isMesh); for (const m of hi) { m.castShadow = false; m.visible = false; H.push(m); }
+      for (const m of lo) { const s = new THREE.Mesh(m.geometry, m.material); s.castShadow = true; s.visible = false; SHADOW_ONLY.add(s); m.castShadow = false; a.add(m, s); L.push(m); } }
+    let cur = false; P.lod = hi => { if (hi === cur) return; cur = hi; for (const m of H) m.visible = hi; for (const m of L) m.visible = !hi; }; }
   if (heroMk) { const hb = HBAKED[HK] ||= realMat(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }), { mask: HK, scale: 3, dust: .22 }); g.traverse(o => { if (o.isMesh && o.material === MAT.baked) o.material = hb; }); }
   g.traverse(o => { if (o.isMesh && o.material !== MAT.ink) for (const m of [].concat(o.material)) enhanceMat(m, m === glow ? { rim: 0, wear: 0 } : { rim: .3, panel: 11, wear: .18, env: .45, scale: 26 }); });
   // hero showpiece: hardware detail on the hull, glowing ground aura, faction banner on a mast, beacon light
@@ -1595,19 +1672,23 @@ function accDefs() {
 const SIDES = [['L', 1], ['R', -1]];
 class UnitKit {
   constructor(scene) {
-    const cap = { inf: 1500, tank: 280, air: 160, binf: 1500, btank: 280, bair: 160 }; for (const f of [1, 2, 3, 4]) Object.assign(cap, { ['infL' + f]: 1500, ['inf' + f]: 1500, ['tank' + f]: 280, ['air' + f]: 160 });
+    const cap = { inf: 1500, tank: 280, air: 160, binf: 1500, btank: 280, bair: 160 }; for (const f of [1, 2, 3, 4]) Object.assign(cap, { ['infL' + f]: 1500, ['inf' + f]: 1500, ['infF' + f]: 1500, ['tank' + f]: 280, ['tankL' + f]: 280, ['air' + f]: 160, ['airL' + f]: 160 }); Object.assign(cap, { binfL: 1500, btankL: 280, bairL: 160 });
     const mats = { tint: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .15 }), fixed: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .2 }), glass: MAT.glass, visor: MAT.visor, glow: MAT.visor };
     mats.tintI = mats.tint.clone(); mats.fixedI = mats.fixed.clone();
     if (REAL) { realMat(mats.tint, { layer: 10, paint: 1, camo: 13, scale: 2.6, dust: .1, bump: .7 }); realMat(mats.tintI, { layer: 12, paint: 1, lift: .85, camo: 34, scale: 5, dust: .07, bump: .8 }); realMat(mats.fixed, { scale: 2.8, dust: .1 }); realMat(mats.fixedI, { scale: 5, dust: .07 }); }
     mats.bvc = { tint: enhanceMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, metalness: .2 }), { rim: .2, wear: .12, env: .3, scale: 55 }), tint2: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .2 }), glass: MAT.glass, visor: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, emissive: 0xff5fc0, emissiveIntensity: 1.6 }) };
     // soldiers: cloth/kevlar finish (no panel lines); vehicles: painted armour with panel seams
     enhanceMat(mats.tintI, { rim: .16, wear: .2, env: .18, scale: 55 }); enhanceMat(mats.fixedI, { rim: .15, wear: .2, env: .18, scale: 55 });
-    this.U = {};
-    for (const [kind, an] of [['inf', 'u_inf'], ['tank', 'u_tank'], ['air', 'u_air'], ['binf', 'u_binf'], ['btank', 'u_btank'], ['bair', 'u_bair'], ...[1, 2, 3, 4].flatMap(f => REAL ? [['inf' + f, 'r_inf_' + f], ['infL' + f, `r_inf_${f}_lo`], ['tank' + f, 'r_tank_' + f], ['air' + f, 'r_air_' + f]] : [['inf' + f, 'u_inf_' + f], ['tank' + f, 'u_tank_' + f], ['air' + f, 'u_air_' + f]])]) {
+    this.U = {}; const KI = REAL && kitMat({ inst: 1, scale: 5, lift: .85, camo: 34, dust: .07, sat: .74, bump: .8 }), KV = REAL && kitMat({ inst: 1, scale: 2.6, camo: 13, dust: .1, sat: .74, bump: .7 });
+    this.SH = []; const shadowOf = (geo, src, n) => { const m = new THREE.InstancedMesh(geo, src.material, 1); m.instanceMatrix = src.instanceMatrix; m.count = 0; m.castShadow = true; m.frustumCulled = false; m.visible = false; m.userData.sh = 1; if (src.material.userData.uSrc) m.material = src.material; scene.add(m); SHADOW_ONLY.add(m); this.SH.push([m, src]); };
+    for (const [kind, an] of [['inf', 'u_inf'], ['tank', 'u_tank'], ['air', 'u_air'], ['binf', 'u_binf'], ['btank', 'u_btank'], ['bair', 'u_bair'], ...(REAL ? [['binfL', 'u_binf_lo'], ['btankL', 'u_btank_lo'], ['bairL', 'u_bair_lo']] : []), ...[1, 2, 3, 4].flatMap(f => REAL ? [['inf' + f, 'r_inf_' + f], ['infL' + f, `r_inf_${f}_lo`], ['infF' + f, `r_inf_${f}_far`], ['tank' + f, 'r_tank_' + f], ['tankL' + f, `r_tank_${f}_lo`], ['air' + f, 'r_air_' + f], ['airL' + f, `r_air_${f}_lo`]] : [['inf' + f, 'u_inf_' + f], ['tank' + f, 'u_tank_' + f], ['air' + f, 'u_air_' + f]])]) {
       if (!ASSET[an]) continue;
       const root = ASSET[an]; root.updateMatrixWorld(true); const parts = {};
       for (const c of root.children) {
         const pn = nm(c), inv = new THREE.Matrix4().copy(c.matrixWorld).invert(), groups = {};
+        if (REAL && /\d$/.test(kind)) {   // realistic armies: every part is one mesh, one draw
+          const L = [], ic = kind.startsWith('inf'); c.traverse(o => { if (!o.isMesh) return; const g = clean(o.geometry); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); L.push(packKit(g, o.material, ic)); }); if (!L.length) continue;
+          const m = new THREE.InstancedMesh(mergeVertices(mergeGeometries(L)), ic ? KI : KV, cap[kind]); m.receiveShadow = !/F\d$/.test(kind); m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.setUsage(THREE.DynamicDrawUsage); scene.add(m); parts[pn] = { off: c.position.clone(), q0: c.quaternion.clone(), meshes: [{ m, cls: 'tint' }] }; continue; }
         c.traverse(o => {
           if (!o.isMesh) return; const mm = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
           const k = (o.material.name || '').replace(/\.\d+$/, ''); if (o.material.map) { const geo = clean(o.geometry); geo.applyMatrix4(mm); geo.deleteAttribute('color'); geo.computeBoundingBox(); (groups.tex ||= []).push(geo); groups.tex.src = o.material; return; }
@@ -1628,6 +1709,8 @@ class UnitKit {
       }
       this.U[kind] = parts;
     }
+    // shadows always use the lightest version of each part
+    if (REAL) for (const kind in this.U) { const far = kind.replace(/^(inf)[LF]?(\d)$/, '$1F$2').replace(/^(tank|air)L?(\d)$/, '$1L$2').replace(/^(binf|btank|bair)L?$/, '$1L'); for (const pn in this.U[kind]) { const F = this.U[far] && this.U[far][pn]; if (!F) continue; this.U[kind][pn].meshes.forEach(({ m, cls }, i) => { const q = F.meshes.find(x => x.cls === cls) || F.meshes[i]; if (!q) return; m.castShadow = false; shadowOf(q.m.geometry, m); }); } }
     // faction add-ons: one instanced mesh per (faction, kind, part, material); placed with the part's own transform
     const am = { dark: new THREE.MeshStandardMaterial({ color: 0x2e322b, roughness: .55, metalness: .45 }), bone: new THREE.MeshStandardMaterial({ color: 0xe9e1c8, roughness: .45 }), sand: new THREE.MeshStandardMaterial({ color: 0xd4b27a, roughness: .85 }), leather: new THREE.MeshStandardMaterial({ color: 0x7a4f27, roughness: .75 }),
       steel: new THREE.MeshStandardMaterial({ color: 0xc4cad0, roughness: .28, metalness: .9 }), lens: new THREE.MeshStandardMaterial({ color: 0x0d1a22, roughness: .1, metalness: .6, emissive: 0x3fd0ff, emissiveIntensity: .55 }),
@@ -1648,7 +1731,8 @@ class UnitKit {
     this.S = 1.4; this.M = new THREE.Matrix4(); this.L = new THREE.Matrix4(); this.R = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.v = new THREE.Vector3(); this.sv = new THREE.Vector3(1.4, 1.4, 1.4); this.one = new THREE.Vector3(1, 1, 1);
     this.col = new THREE.Color(); this.col2 = new THREE.Color(); this.colT = new THREE.Color(); this.white = new THREE.Color(1, 1, 1); this.qa = new THREE.Quaternion();
   }
-  begin() { if (REAL) this.lo = !(window.__hiLOD || (this.view && this.view.zoom >= 1.8)); for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.count = 0; for (const k in this.A) for (const { m } of this.A[k]) m.count = 0; }
+  begin() { if (REAL) { const z = window.__hiLOD ? 3 : (this.view && this.view.zoomS) || 1; this.tier = z >= 2.4 && !(this.view && this.view.dyn > 0) ? 2 : z >= 1.35 ? 1 : 0; this.near = z >= 1.8; this.lo = this.tier < 2; const V = this.view; this.cullOn = !!V && z > 1.05 && !window.__noCull; if (this.cullOn) { this._F ||= new THREE.Frustum(); this._PM ||= new THREE.Matrix4(); this._sp ||= new THREE.Sphere(new THREE.Vector3(), .7); V.cam.updateMatrixWorld(); this._F.setFromProjectionMatrix(this._PM.multiplyMatrices(V.cam.projectionMatrix, V.cam.matrixWorldInverse)); } } for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.count = 0; for (const k in this.A) for (const { m } of this.A[k]) m.count = 0; }
+  off(x, y, z) { if (!this.cullOn) return false; this._sp.center.set(x, y, z); return !this._F.intersectsSphere(this._sp); }
   base(x, y, z, ry, rx = 0, rz = 0, sy = 1) { const k = 1 / Math.sqrt(sy), f = this.fsv; this.sv.set(1.4 * k * f[0], 1.4 * sy * f[1], 1.4 * k * f[2]); this.e.set(rx, ry, rz, 'YXZ'); this.q.setFromEuler(this.e); this.v.set(x, y, z); this.M.compose(this.v, this.q, this.sv); return this.M; }
   part(kind, name, axis, ang, color = this.col, color2 = this.col2, zang = 0) {
     const P = this.U[kind][name]; if (!P) return;
@@ -1663,7 +1747,7 @@ class UnitKit {
   fk(kind, fac) { const k = kind + fac; return this.U[k] ? k : kind; }
   // Clash-style poses: 'run' (bouncy squash & stretch), 'charge' (sprint, arm thrown forward), 'cheer' (jumping, arms up)
   soldier(x, y, z, ry, ph, fac, rocket, pose = 'run', t = 0) {
-    if (RACE[fac] === 5) return this.skitter(x, y, z, ry, ph, fac, pose, t);
+    if (this.off(x, y, z)) return; if (RACE[fac] === 5) return this.skitter(x, y, z, ry, ph, fac, pose, t);
     if (REAL) return this.trooper(x, y, z, ry, ph, fac, rocket, pose, t);
     const K = this.fk('inf', fac); this.setFac(K, fac);
     this.col.setHex(FAC[fac].hex).multiplyScalar(.95); this.col2.setHex(FAC[fac].hex).offsetHSL(0, -.05, -.18);
@@ -1687,7 +1771,7 @@ class UnitKit {
   }
   // realistic infantry: hip + knee joints, weapon carried at the ready, slight body roll; no squash or hopping
   trooper(x, y, z, ry, ph, fac, rocket, pose, t) {
-    const K = (this.lo ? 'infL' : 'inf') + fac; this.fac = fac; this.fsv = this.one1; const S = this.S * .92, st = pose === 'cheer', c = pose === 'charge';
+    const K = (this.tier === 0 ? 'infF' : this.tier === 1 ? 'infL' : 'inf') + fac; this.fac = fac; this.fsv = this.one1; const S = this.S * .92, st = pose === 'cheer', c = pose === 'charge';
     this.col.setHex(FAC[fac].hex); this.col2.copy(this.col).multiplyScalar(.6);
     const a = st ? 0 : Math.sin(ph) * (c ? .78 : .58), bob = st ? 0 : Math.abs(Math.cos(ph)) * .008, lean = st ? -.02 + Math.sin(t * 1.6 + ph) * .02 : c ? .24 : .13, H = .165 * S;
     const M = this.M, mk = (px, py, pz, rx, rz = 0) => { this.e.set(rx, 0, rz, 'YXZ'); this.q.setFromEuler(this.e); this.v.set(px, py, pz); return this.L.compose(this.v, this.q, this.one); };
@@ -1701,37 +1785,37 @@ class UnitKit {
   partM(kind, name, P, L) { const U = this.U[kind] && this.U[kind][name]; if (!U) return; if (L) this.R.multiplyMatrices(P, L); else this.R.copy(P);
     for (const { m, cls } of U.meshes) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, this.col); else if (cls === 'tint2') m.setColorAt(i, this.col2); } }
   tankAt(x, y, z, ry, try_, fac, pitch = 0) {
-    if (RACE[fac] === 5) return this.ravagerAt(x, y, z, ry, fac, pitch);
-    const K = this.fk('tank', fac); this.setFac(K, fac); const hov = fac === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
+    if (this.off(x, y, z)) return; if (RACE[fac] === 5) return this.ravagerAt(x, y, z, ry, fac, pitch);
+    const K = this.fk(REAL && this.lo ? 'tankL' : 'tank', fac); this.setFac(K, fac); const hov = fac === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, REAL ? .06 : .25).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.55);
     this.base(x, y, z, ry, pitch + Math.sin(performance.now() * .009 + x * 7) * (REAL ? .008 : .03)); if (!hov) this.part(K, 'gear'); this.part(K, 'hull', null, 0, this.col, this.col2); this.part(K, 'turret', 'y', try_ - ry, this.col, this.col2);
   }
   heliAt(x, y, z, ry, rot, tilt, fac) {
-    if (RACE[fac] === 5) return this.wyrmAt(x, y, z, ry, tilt, fac);
-    const K = this.fk('air', fac); this.setFac(K, fac);
+    if (this.off(x, y, z)) return; if (RACE[fac] === 5) return this.wyrmAt(x, y, z, ry, tilt, fac);
+    const K = this.fk(REAL && this.lo ? 'airL' : 'air', fac); this.setFac(K, fac);
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, REAL ? .06 : .15).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.6);
     this.base(x, y, z, ry, tilt); this.part(K, 'body', null, 0, this.col, this.col2); this.part(K, 'rotor', 'y', rot); this.part(K, 'rotor2', 'y', -rot); this.part(K, 'trot', 'x', rot * 2.3);
   }
   // ---- the Brood: skittering swarmers, armoured ravagers, flapping wyrms ----
   bcol(fac, k2) { this.fac = 5; this.fsv = [1, 1, 1]; this.col.setHex(FAC[fac].hex); this.col2.setHex(FAC[fac].hex).multiplyScalar(k2); }
   skitter(x, y, z, ry, ph, fac, pose, t) {
-    this.bcol(fac, .55); const ch = pose === 'cheer', sw = ch ? Math.sin(t * 18 + ph) * .35 : Math.sin(ph * 1.6) * .75, bob = ch ? Math.abs(Math.sin(t * 8 + ph)) * .05 : Math.abs(Math.cos(ph * 1.6)) * .016;
+    this.bcol(fac, .55); const binfK = REAL && this.lo ? 'binfL' : 'binf', ch = pose === 'cheer', sw = ch ? Math.sin(t * 18 + ph) * .35 : Math.sin(ph * 1.6) * .75, bob = ch ? Math.abs(Math.sin(t * 8 + ph)) * .05 : Math.abs(Math.cos(ph * 1.6)) * .016;
     this.base(x, y + bob, z, ry, ch ? -.5 : pose === 'charge' ? .14 : .05);
-    this.part('binf', 'body', null, 0, this.col, this.col2); this.part('binf', 'legF', 'x', sw, this.col, this.col2); this.part('binf', 'legB', 'x', -sw, this.col, this.col2);
+    this.part(binfK, 'body', null, 0, this.col, this.col2); this.part(binfK, 'legF', 'x', sw, this.col, this.col2); this.part(binfK, 'legB', 'x', -sw, this.col, this.col2);
   }
   ravagerAt(x, y, z, ry, fac, pitch) {
-    this.bcol(fac, .5); const t = performance.now() * .001, ph = t * 7 + x * 5;
+    this.bcol(fac, .5); const btankK = REAL && this.lo ? 'btankL' : 'btank', t = performance.now() * .001, ph = t * 7 + x * 5;
     this.base(x, y + Math.abs(Math.sin(ph)) * .012, z, ry, pitch + Math.sin(ph * 2) * .025);
-    this.part('btank', 'body', null, 0, this.col, this.col2); this.part('btank', 'legL', 'x', Math.sin(ph) * .35, this.col, this.col2); this.part('btank', 'legR', 'x', -Math.sin(ph) * .35, this.col, this.col2);
-    this.part('btank', 'blades', 'x', Math.sin(t * 3 + x * 2) * .22 - .08, this.col, this.col2);
+    this.part(btankK, 'body', null, 0, this.col, this.col2); this.part(btankK, 'legL', 'x', Math.sin(ph) * .35, this.col, this.col2); this.part(btankK, 'legR', 'x', -Math.sin(ph) * .35, this.col, this.col2);
+    this.part(btankK, 'blades', 'x', Math.sin(t * 3 + x * 2) * .22 - .08, this.col, this.col2);
   }
   wyrmAt(x, y, z, ry, tilt, fac) {
-    this.bcol(fac, .55); const t = performance.now() * .001, f = Math.sin(t * 10 + x * 3);
+    this.bcol(fac, .55); const bairK = REAL && this.lo ? 'bairL' : 'bair', t = performance.now() * .001, f = Math.sin(t * 10 + x * 3);
     this.base(x, y + f * .025, z, ry, tilt + .05);
-    this.part('bair', 'body', 'y', Math.sin(t * 3 + x) * .12, this.col, this.col2); this.part('bair', 'wingL', 'z', -f * .65, this.col, this.col2); this.part('bair', 'wingR', 'z', f * .65, this.col, this.col2);
+    this.part(bairK, 'body', 'y', Math.sin(t * 3 + x) * .12, this.col, this.col2); this.part(bairK, 'wingL', 'z', -f * .65, this.col, this.col2); this.part(bairK, 'wingR', 'z', f * .65, this.col, this.col2);
   }
-  end() { const up = m => { m.visible = m.count > 0; if (!m.count) return; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; };
-    for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) up(m); for (const k in this.A) for (const { m } of this.A[k]) up(m); }
+  end() { const rg = a => { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }; let n = 0; const up = m => { m.visible = m.count > 0; if (!m.count) return; n = m.count; rg(m.instanceMatrix); if (m.instanceColor) rg(m.instanceColor); };
+    for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) up(m); for (const k in this.A) for (const { m } of this.A[k]) up(m); if (this.SH) for (const [m, s] of this.SH) { m.count = s.count; m.userData.on = s.count > 0; } }
 }
 
 // ---------- VFX: particle sprites, tracers, shockwave rings, beams ----------
@@ -2068,6 +2152,10 @@ class Terrain {
     this.sweep = dmax.map(d => (d + .4) / 3.4);
     this.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 }));
     this.mesh.receiveShadow = true; this.mesh.castShadow = false; scene.add(this.mesh);
+    if (REAL) {   // skip the sea floor (the water paints its own bed) and keep a half-density ground for the whole-map view
+      const ix = [], S = nx + 1, dry = (x, z, s) => { for (let j = 0; j <= s; j++) for (let i = 0; i <= s; i++) if (this.h[(z + j) * S + x + i] > -.03) return true; return false; }, add = s => { for (let z = 0; z + s <= nz; z += s) for (let x = 0; x + s <= nx; x += s) if (dry(x, z, s)) { const a = z * S + x, b = a + s * S, c = b + s, d = a + s; ix.push(a, b, d, b, c, d); } };
+      add(1); const n1 = ix.length; add(2); geo.setIndex(ix); this.mesh.renderOrder = 1; const n2 = ix.length - n1; let cur = -1; this.lod = near => { const k = near ? 1 : 0; if (k !== cur) { cur = k; near ? geo.setDrawRange(0, n1) : geo.setDrawRange(n1, n2); } }; this.lod(false);
+    }
     // fog of war: a small visibility texture over the whole map darkens and cools terrain and water outside your sight
     const FN = this.fogN = 64; this.fogD = new Uint8Array(FN * FN * 4).fill(255); this.fogV = new Float32Array(FN * FN).fill(1);
     this.fogT = new THREE.DataTexture(this.fogD, FN, FN, THREE.RGBAFormat); this.fogT.magFilter = this.fogT.minFilter = THREE.LinearFilter; this.fogT.flipY = false; this.fogT.needsUpdate = true;
@@ -2096,7 +2184,7 @@ class Terrain {
         float fv=texture2D(uFog,clamp(uv,.001,.999)).r;c=mix(c*vec3(.55,.6,.72),c,mix(1.,fv,uFogOn));
         gl_FragColor=vec4(c,1.);}`
     });
-    this.water = new THREE.Mesh(new THREE.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), this.wmat); scene.add(this.water);
+    this.water = new THREE.Mesh(new THREE.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), this.wmat); scene.add(this.water); if (REAL) this.water.renderOrder = 2;
     this.anim = B.map(() => ({ t: 99 })); this.dirty = true;
     this.owners = B.map(b => b.owner); this.prev = B.map(b => b.owner);
     // toon: land is painted grass, with each faction's colour washed over the territory it holds
@@ -2221,11 +2309,13 @@ class Terrain {
     const pc = new THREE.Color(); const pineCol = t => BIO ? pc.setHSL(BIO.tree[0] + (t[0] * 7 % 1) * .03, BIO.tree[1], BIO.tree[2] + (t[2] * 3 % 1) * .07) : TOON ? pc.setHSL(.3 + (t[0] * 7 % 1) * .05, .52, .3 + (t[2] * 3 % 1) * .07) : pc.setHSL(.31 + (t[0] * 7 % 1) * .05, .45, .26 + (t[2] * 3 % 1) * .07);
     if (REAL) { const tm = this._tm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide, envMapIntensity: .55 }), wn = this.map.biome === 'winter', bn = this.map.biome;
       const rc = t => wn ? pc.setHSL(.38, .1, .3 + (t[2] * 3 % 1 + 1) % 1 * .22) : bn === 'volcanic' ? pc.setHSL(.05, .12, .05) : bn === 'waste' ? pc.setHSL(.13, .3, .13 + (t[2] * 3 % 1 + 1) % 1 * .05) : pc.setHSL(.27 + (t[0] * 7 % 1 + 1) % 1 * .06, .42, .085 + (t[2] * 3 % 1 + 1) % 1 * .06);
-      const leafy = t => !bn && this.noise(t[0] * .6 + 9, t[2] * .6) > .52; mkI(realTreeGeo('pine'), tm, L.pine.filter(t => !leafy(t)), tf, rc); mkI(realTreeGeo('leaf'), tm, L.pine.filter(leafy), tf, t => rc(t).offsetHSL(-.03, 0, .02)); }
+      const leafy = t => !bn && this.noise(t[0] * .6 + 9, t[2] * .6) > .52; this.trees = []; const tree = (k, list, col) => { const hi = mkI(realTreeGeo(k), tm, list, tf, col); if (!hi) return; const twin = () => { const m = new THREE.InstancedMesh(lg, tm, 1); m.instanceMatrix = hi.instanceMatrix; m.instanceColor = hi.instanceColor; m.count = hi.count; m.frustumCulled = false; scene.add(m); return m; }, lg = realTreeGeo(k, 3, true), lo = twin(), sh = twin(); lo.receiveShadow = true; sh.castShadow = true; sh.visible = false; SHADOW_ONLY.add(sh); hi.castShadow = false; hi.visible = false; this.trees.push([hi, lo]); };
+      tree('pine', L.pine.filter(t => !leafy(t)), rc); tree('leaf', L.pine.filter(leafy), t => rc(t).offsetHSL(-.03, 0, .02)); }
     else { mkI(new THREE.ConeGeometry(.12, .2, 7).translate(0, .17, 0), MAT.pineI, L.pine, tf, pineCol);
     mkI(new THREE.ConeGeometry(.085, .17, 7).translate(0, .29, 0), MAT.pineI, L.pine, tf, t => pineCol(t).offsetHSL(0, 0, .05)); }
     const r1 = mkI(REAL ? realRockGeo(.1, 5) : new THREE.DodecahedronGeometry(.09, 0).scale(1, .7, 1).translate(0, .03, 0), MAT.rock, L.rock); if (r1) r1.castShadow = false;
     const r2 = mkI(REAL ? realRockGeo(.06, 11).translate(.12, 0, .06) : new THREE.DodecahedronGeometry(.06, 0).scale(1, .8, 1).translate(.1, .02, .06), MAT.rock, L.rock); if (r2) r2.castShadow = false;
+    if (REAL) scene.children[scene.children.length - 1].receiveShadow = true;
     const palmT = new THREE.CylinderGeometry(.012, .02, .3, 5).translate(0, .15, 0); palmT.rotateZ(.18);
     mkI(palmT, MAT.trunk, L.palm);
     const fr = new THREE.ConeGeometry(.17, .07, 7, 1, true).translate(0, .3, 0); fr.translate(.055, 0, 0);
@@ -2394,7 +2484,8 @@ class Game {
   emit(ev, ...a) { this.on[ev]?.(...a); }
   clear() {
     if (!this.root) return;
-    this.V.scene.remove(this.root);
+    { const t = this.terrain; if (t) { t.fogT && t.fogT.dispose(); for (const u of Object.values((t.wmat && t.wmat.uniforms) || {})) if (u.value && u.value.isTexture && u !== RTEX.w && u !== RTEX.a && u !== RTEX.n && u !== RTEX.n3) u.value.dispose(); } }
+    this.V.scene.remove(this.root); for (const m of SHADOW_ONLY) { let q = m; while (q.parent) q = q.parent; if (q !== this.V.scene) SHADOW_ONLY.delete(m); }
     const keep = new Set(Object.values(MAT));
     this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && !keep.has(o.material)) [].concat(o.material).forEach(m => keep.has(m) || m.dispose()); });
     for (const b of this.bases || []) b.lbl.remove();
@@ -2557,7 +2648,7 @@ class Game {
   }
   reskin(b) {   // a base changing hands between the Brood and anyone else is rebuilt: hive structure <-> regular building
     const old = b.M, M = buildBase(b.type, b.owner); M.g.position.copy(old.g.position); M.g.scale.copy(old.g.scale); M.g.rotation.copy(old.g.rotation);
-    this.root.remove(old.g); this.root.add(M.g); b.M = M; this.fx.puff(b.x, b.y + .3, b.z, 1.2, .6);
+    this.root.remove(old.g); if (old.free) old.free(); this.root.add(M.g); b.M = M; this.fx.puff(b.x, b.y + .3, b.z, 1.2, .6);
   }
   killHero(s, big) { if (!s.hero) return; this.heroDied(s); const p = s.hero.position; this.fx.explosion(p.x, p.y + .2, p.z, big ? 1.8 : .9); if (big) { this.fx.shake(.25); AUD.sfxPlay('boom'); } const h = s.hero; h.visible = false; h.position.set(0, -60, 0); (this.heroPool[h.userData.fac ?? s.owner] = this.heroPool[h.userData.fac ?? s.owner] || []).push(h); s.hero = null; }
   update(dt) {
@@ -3017,9 +3108,10 @@ class Game {
       }
     }
     for (const p of this.party) { const h = Math.max(0, T.heightAt(p.x, p.z)); K.soldier(p.x, h, p.z, Math.atan2(-p.x * .05, 1) + Math.sin(p.ph) * .18, p.ph, p.owner, p.rocket, 'cheer', p.t); }
-    K.end(); MAT.red.emissiveIntensity = (time * 1.3) % 1 < .5 ? 2.4 : .2; this.animAddons(dt, time);
+    K.end(); for (const s of this.squads) if (s.hero && s.hero.userData.lod) s.hero.userData.lod(K.near !== false); MAT.red.emissiveIntensity = (time * 1.3) % 1 < .5 ? 2.4 : .2; this.animAddons(dt, time);
+    const near = this.kit ? this.kit.near !== false : true; if (T.lod) T.lod(near); if (T.trees) { const nt = !this.kit || (this.kit.tier > 1 && this.V.dyn < 1); for (const [a, b] of T.trees) { a.visible = nt; b.visible = !nt; } }
     for (const b of this.bases) {
-      const A = b.M.A;
+      const A = b.M.A; if (b.M.lod) b.M.lod(near);
       for (const [o, sp] of A.spin) o.rotation.y += dt * sp;
       if (A.head) A.head.rotation.y = b.yaw;
       if (A.pump) A.pump.rotation.z = Math.sin(time * 2.2 + b.i) * .35;
@@ -4077,7 +4169,8 @@ class View {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
     if (TOON) { this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; this.post = this.mkPost(); }
     if (REAL) { this.renderer.toneMappingExposure = .95; this.post = realPost(this); }
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = this.mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false; this.dyn = 0; this.fno = 0;
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = this.mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false; this.dyn = REAL ? clamp(store.get('dyn2', this.mobile ? 1 : 0) | 0, 0, 3) : 0; this.fno = 0;
+    if (REAL) hookShadows(this.renderer);
     const sc = this.scene = new THREE.Scene(); sc.background = new THREE.Color(0x1f7f98);
     this.cam = new THREE.PerspectiveCamera(36, 1, .5, 120);
     sc.add(new THREE.HemisphereLight(0xd8ecff, 0x5f7246, REAL ? .12 : TOON ? .95 : 1.3));
@@ -4120,10 +4213,10 @@ class View {
   // Effective quality = the player's setting, lowered further by the frame-rate governor (dyn 0-3).
   applyQ(force) {
     const hi = this.gfx === 'high', d = hi ? this.dyn : 3;
-    const shadows = d < 3, ink = true, post = REAL ? d < 3 : d < 2, ts = d < 2;   // hull outlines (toon only) stay on at every level; only the screen pass drops
-    const pr = Math.min(devicePixelRatio || 1, (REAL && this.mobile ? [1.6, 1.4, 1.2, 1] : [2, 1.75, 1.5, 1.3])[d]);
+    const shadows = d < 3, ink = true, post = REAL ? true : d < 2, ts = d < 2;   // hull outlines (toon only) stay on at every level; only the screen pass drops
+    const pr = Math.min(devicePixelRatio || 1, (REAL && this.mobile ? [1.7, 1.45, 1.2, 1] : [2, 1.75, 1.5, 1.3])[d]);
     if (this.sun.castShadow !== shadows) { this.sun.castShadow = shadows; this.renderer.shadowMap.needsUpdate = true; }
-    MAT.ink.visible = ink && !REAL; if (this.post) { this.post.on = post; this.post.ao = d < 2; } if (this.fx) this.fx.lite = d; document.querySelectorAll('.ts').forEach(e => e.style.display = ts ? '' : 'none');
+    MAT.ink.visible = ink && !REAL; if (this.post) { this.post.on = post; this.post.ao = d < 2; if (REAL) { this.post.bloom = d < 3; this.post.msaa(d < 2 ? 4 : 2); } } if (this.fx) this.fx.lite = d; document.querySelectorAll('.ts').forEach(e => e.style.display = ts ? '' : 'none');
     if (force || this.renderer.getPixelRatio() !== pr) { this.renderer.setPixelRatio(pr); this.resize(); }
   }
   // Shadows move slowly: redraw the shadow map every 2nd frame (every 4th under load).
@@ -4135,15 +4228,17 @@ class View {
     const R = this.renderer; R.setRenderTarget(P.rt); R.render(this.scene, this.cam); R.setRenderTarget(null);
     P.mat.uniforms.uNF.value.set(this.cam.near, this.cam.far); R.render(P.sc, P.cam);
   }
+  saveQ() { store.set('dyn2', this.dyn); }   // the next battle starts at the level this device can hold
   // Frame-rate governor: step quality down when frames are being dropped, back up when there is headroom.
   govern(ms, active) {
     const g = this.gov || (this.gov = { n: 0, sum: 0, sq: 0, cool: 0, good: 0, downs: 0 });
     g.cool -= ms / 1000; if (!active || document.hidden || ms > 250) { g.n = g.sum = g.sq = 0; return; }
-    g.n++; g.sum += ms; g.sq += ms * ms; if (g.n < 90) return;
+    g.n++; g.sum += ms; g.sq += ms * ms; if (g.n < 60) return;
     const avg = g.sum / g.n, sd = Math.sqrt(Math.max(0, g.sq / g.n - avg * avg)); g.n = g.sum = g.sq = 0;
-    const capped = avg > 30 && sd < 2.5;            // steady 30fps cap (e.g. Low Power Mode): not a load problem
-    if (avg > 23 && !capped && this.dyn < 3 && g.cool <= 0) { this.dyn++; g.downs++; g.cool = 2.5; g.good = 0; this.applyQ(); }
-    else if (avg < 15 && this.dyn > 0 && g.downs < 4) { if (++g.good >= 4) { this.dyn--; g.good = 0; g.cool = 4; this.applyQ(); } }
+    const steady = avg > 30 && sd < 2.5;
+    if (g.probe) { const better = avg < g.probe * .8; if (!better && steady) { g.cap = true; this.dyn = g.from; this.applyQ(); } if (better) { this.top = g.from + 1; store.set('dynTop', this.top); } g.probe = 0; g.cool = 2; this.saveQ(); return; }
+    if (avg > 21 && !(steady && g.cap) && this.dyn < 3 && g.cool <= 0) { if (steady) { g.probe = avg; g.from = this.dyn; this.dyn = Math.min(3, this.dyn + 2); } else { this.top = Math.min(3, this.dyn + 1); store.set('dynTop', this.top); this.dyn += avg > 34 && this.dyn < 2 ? 2 : 1; g.downs++; } g.cool = g.probe ? .5 : 2; g.good = 0; this.applyQ(); this.saveQ(); }
+    else if (avg < 17.8 && this.dyn > (this.top ??= store.get('dynTop', 0))) { if (++g.good >= 8) { this.dyn--; g.good = 0; g.cool = 4; this.applyQ(); this.saveQ(); } }
     else g.good = 0;
   }
   portrait() { return innerHeight >= innerWidth * .9; }
