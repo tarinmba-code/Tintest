@@ -394,7 +394,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.2", "date": "22 Dec 2026 19:59", "notes": "Realistic bases and speed v5.2 \u00b7 every building and the Titan Foundry rebuilt with corrugated steel, weathered concrete, lattice masts, pipework and armoured turrets; much lighter rendering: far-view models, cheaper shadows, off-screen troops skipped, smarter automatic quality that remembers what your phone can hold"};
+const BUILD = {"v": "5.3", "date": "22 Dec 2026 21:09", "notes": "Living Brood colony v5.3 \u00b7 every Brood base is now a living creature, from the caged Hive Heart to the sea Leviathan, and none of its defences is a gun: scythe-tentacles burst from the ground, a hooked tongue snatches aircraft, Bloaters hurl larvae, stingers swarm, vines strangle, eggs burst; Brood names for every base and upgrade"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -986,9 +986,9 @@ const AUD = new WarAudio();
 
 // ---------- Realistic art style: photo-scanned CC0 surfaces (Poly Haven), sky lighting, ambient occlusion, bloom, film tone ----------
 // Texture layers: 0 grass, 1 moss/grass, 2 sand, 3 rock, 4 dirt, 5 snow, 6 broken snow, 7 cracked mud, 8 gravel | 9 concrete, 10 worn paint, 11 rusted metal, 12 cloth
-const RL = 13, RTEX = { a: { value: null }, n: { value: null }, w: { value: null }, sky: null, m: {}, n3: { value: null } };
+const RL = 13, RTEX = { a: { value: null }, n: { value: null }, w: { value: null }, sky: null, m: {}, g: {}, n3: { value: null } };
 if (REAL) { const n = 32, d = new Uint8Array(n * n * n), r = rng(4242); for (let i = 0; i < d.length; i++) d[i] = r() * 256; const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; RTEX.n3.value = t; }
-const BLD = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'foundry'], HMASK = ['h_1', 'h_2', 'h_3', 'h_4', 'titan', ...BLD.map(k => 'b_' + k)];   // baked wear maps: R = occlusion, G = exposed edges, B = crevices
+const BLD = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'foundry'], OLAND = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'foundry', 'sea'], ORGN = [...OLAND, ...['lash', 'burst', 'nest', 'polyp', 'gaze', 'feel', 'vine', 'leech', 'pod'].map(k => 'd_' + k)], HMASK = ['h_1', 'h_2', 'h_3', 'h_4', 'titan', ...BLD.map(k => 'b_' + k)];   // baked wear maps: R = occlusion, G = exposed edges, B = crevices
 async function loadReal(onStep) {
   if (!REAL) return; const N = 512, mk = async (pre, srgb) => {
     const data = new Uint8Array(N * N * 4 * RL), cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d', { willReadFrequently: true });
@@ -997,6 +997,7 @@ async function loadReal(onStep) {
     const t = new THREE.DataArrayTexture(data, N, N, RL); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t; };
   const [a, n, w, sky] = await Promise.all([mk('a'), mk('n'), new THREE.TextureLoader().loadAsync('assets/tex/water.webp'), fetch('assets/tex/sky.json').then(r => r.json())]);
   await Promise.all(HMASK.map(async k => { const t = await new THREE.TextureLoader().loadAsync(`assets/tex/m_${k}.webp`); t.flipY = false; t.anisotropy = 4; RTEX.m[k] = { value: t }; }));
+  await Promise.all([...OLAND.map(k => 'g_' + k), 'g_def'].map(async k => { const [c, n] = await Promise.all(['c', 'n'].map(p => new THREE.TextureLoader().loadAsync(`assets/tex/${p}_${k}.webp`))); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, n]) { t.flipY = false; t.anisotropy = 4; } RTEX.g[k] = { c, n }; }));
   RTEX.a.value = a; RTEX.n.value = n; w.wrapS = w.wrapT = THREE.RepeatWrapping; RTEX.w.value = w;
   const b = atob(sky.d), px = sky.w * sky.h, f = new Float32Array(px * 4);
   for (let i = 0; i < px; i++) { const e = Math.pow(2, b.charCodeAt(i * 4 + 3) - 136); const y = sky.h - 1 - Math.floor(i / sky.w), k = (y * sky.w + i % sky.w) * 4; f[k] = b.charCodeAt(i * 4) * e; f[k + 1] = b.charCodeAt(i * 4 + 1) * e; f[k + 2] = b.charCodeAt(i * 4 + 2) * e; f[k + 3] = 1; }
@@ -1274,7 +1275,7 @@ function bioUnitMat(src, kind, box) {
 }
 // Brood colony: each base type borrows one of the three Higgsfield structures (scale, spin) — the Thorn Spire keeps its turret rig
 const BROODB = { hq: ['b_mound', 1.06, 0], barracks: ['b_pit', 1, 0], factory: ['b_pit', 1.08, 1.9], airfield: ['b_mound', .9, 2.3], refinery: ['b_pool', 1.02, 0], tower: ['b_tower', 1, 0], foundry: ['b_mound', 1.2, .6] };
-const broodAsset = t => { const d = BROODB[t]; if (!d || !ASSET[d[0]]) return null; if (d[0] === 'b_tower') return ASSET.b_tower;
+const broodAsset = t => { if (REAL) return ASSET['g_' + orgKey(t)] || null; const d = BROODB[t]; if (!d || !ASSET[d[0]]) return null; if (d[0] === 'b_tower') return ASSET.b_tower;
   const g = new THREE.Group(), c = ASSET[d[0]].clone(true); c.scale.setScalar(d[1]); c.rotation.y = d[2]; g.add(c); return g; };
 const BAKE = new Set();
 function initMaterials() {
@@ -1368,7 +1369,7 @@ const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk'
 if (REAL) for (let i = ASSET_NAMES.length - 1; i >= 0; i--) { const m = /^u_(inf|tank|air)_(\d)$/.exec(ASSET_NAMES[i]); if (m) { ASSET_NAMES[i] = `r_${m[1]}_${m[2]}`; if (m[1] === 'inf') ASSET_NAMES.push(`r_inf_${m[2]}_lo`); } }
 if (REAL) for (let i = 0; i < ASSET_NAMES.length; i++) if (/^h_[1-4]$|^titan$/.test(ASSET_NAMES[i])) ASSET_NAMES[i] = 'r_' + ASSET_NAMES[i];
 // lighter versions: buildings and vehicles seen from far away, troops when the whole map is on screen, and every shadow
-if (REAL) { for (const k of BLD) { ASSET_NAMES[ASSET_NAMES.indexOf(k)] = 'r_b_' + k; ASSET_NAMES.push(`r_b_${k}_lo`); } for (const f of [1, 2, 3, 4]) ASSET_NAMES.push(`r_inf_${f}_far`, `r_tank_${f}_lo`, `r_air_${f}_lo`); for (const k of ['h_1', 'h_2', 'h_3', 'h_4', 'titan']) ASSET_NAMES.push(`r_${k}_lo`); ASSET_NAMES.push('u_binf_lo', 'u_btank_lo', 'u_bair_lo'); }
+if (REAL) { for (const k of BLD) { ASSET_NAMES[ASSET_NAMES.indexOf(k)] = 'r_b_' + k; ASSET_NAMES.push(`r_b_${k}_lo`); } for (const f of [1, 2, 3, 4]) ASSET_NAMES.push(`r_inf_${f}_far`, `r_tank_${f}_lo`, `r_air_${f}_lo`); for (const k of ['h_1', 'h_2', 'h_3', 'h_4', 'titan']) ASSET_NAMES.push(`r_${k}_lo`); for (const k of ['b_pit', 'b_pool', 'b_mound', 'b_tower']) ASSET_NAMES.splice(ASSET_NAMES.indexOf(k), 1); for (const k of ORGN) ASSET_NAMES.push('g_' + k, `g_${k}_lo`); ASSET_NAMES.push('u_binf_lo', 'u_btank_lo', 'u_bair_lo'); }
 const baseName = n => (n || '').replace(/\.\d+$/, '').replace(/_\d+$/, m => m);
 const nm = o => (o.name || '').replace(/([A-Za-z])\d{3}$/, '$1');
 // Strict hosts (e.g. the iOS artifact viewer) block fetch() of data: URIs, which GLTFLoader uses for
@@ -1504,7 +1505,8 @@ function buildReal(type, owner) {
   return { g, trim, trim2, glow, emb, holoMat, A, lod, free() { for (const m of A.sh) SHADOW_ONLY.delete(m); mat.dispose(); } };
 }
 function buildBase(type, owner) {
-  if (REAL && BLD.includes(type) && !(RACE[owner] === 5 && broodAsset(type))) return buildReal(type, owner);
+  if (REAL && RACE[owner] === 5 && broodAsset(type)) return buildOrg(type, owner);
+  if (REAL && BLD.includes(type)) return buildReal(type, owner);
   const trim = new THREE.MeshStandardMaterial({ color: FAC[owner].hex, roughness: .45, metalness: .15, side: THREE.DoubleSide }); trim.userData.trim = true;
   const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FAC[owner].hex).multiplyScalar(.55), roughness: .45, metalness: .2, side: THREE.DoubleSide }); trim2.userData.trim = true; trim2.userData.dark = true;
   const glow = new THREE.MeshStandardMaterial({ color: FAC[owner].hex, emissive: FAC[owner].hex, emissiveIntensity: 1.8, roughness: .3 });
@@ -2726,7 +2728,9 @@ class Game {
       const mz = b.M.A.muzzle, from = new THREE.Vector3(b.x + (b.type === 'obelisk' ? 0 : Math.sin(b.yaw) * .45), b.y + mz.y * BS, b.z + (b.type === 'obelisk' ? 0 : Math.cos(b.yaw) * .45));
       if (b.type === 'hq') { from.set(b.x + mz.x * BS, b.y + mz.y * BS, b.z + mz.z * BS); }
       const ty = best.U.air ? 1.1 : Math.max(0, T.heightAt(best.x, best.z)) + .12, to = new THREE.Vector3(best.x, ty, best.z);
-      if (b.type === 'obelisk') { this.fx.beamTo(from, to, FAC[b.owner].hex, .07, .32); this.fx.beamTo(from, to, 0xffffff, .025, .22); this.fx.ring(to.x, to.y, to.z, FAC[b.owner].hex, .05, .35, .3); this.fx.sparks(to.x, to.y, to.z, FAC[b.owner].hex, 8); this.fx.muzzle(from, FAC[b.owner].hex, .4); AUD.sfxPlay('laser', .8); }
+      if (REAL && b.M.org && b.type !== 'obelisk') this.orgStrike(b.M.org, from.x, from.y, from.z, best, b.type === 'hq' ? 1 : 1.25);
+      else if (REAL && b.M.org) { from.set(b.x, b.y + mz.y * BS, b.z + .26 * BS); this.orgHit(b.M.org, best.x - b.x, best.z - b.z); this.fx.sGlow(from.x, from.y, from.z, 0xff5fa8, .7, .4); for (let i = 0; i < 2; i++) this.fx.beamTo(from, to, i ? 0xffd9ec : 0xff3f98, i ? .012 : .05, .3); this.fx.ring(to.x, to.y, to.z, 0xff4f9c, .4, .05, .35); this.fx.sGlow(to.x, to.y, to.z, 0xff3f98, .55, .4); this.fx.sparks(to.x, to.y, to.z, 0xff9cc8, 6); AUD.sfxPlay('zap', .6); }
+      else if (b.type === 'obelisk') { this.fx.beamTo(from, to, FAC[b.owner].hex, .07, .32); this.fx.beamTo(from, to, 0xffffff, .025, .22); this.fx.ring(to.x, to.y, to.z, FAC[b.owner].hex, .05, .35, .3); this.fx.sparks(to.x, to.y, to.z, FAC[b.owner].hex, 8); this.fx.muzzle(from, FAC[b.owner].hex, .4); AUD.sfxPlay('laser', .8); }
       else if (b.type === 'tower') { this.fx.bolt(from, to, 0xffc860, 13, .06); this.fx.muzzle(from, 0xffd27a, .3); this.fx.explosion(to.x, to.y - .1, to.z, .35); AUD.sfxPlay('cannon', .6); }
       else { this.fx.bolt(from, to, 0xfff2b0, 18, .03); this.fx.muzzle(from, 0xffe9a0, .1); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 2); AUD.sfxPlay('rifle', .45); }
       if (best.n <= 0 && best.U.air) this.fx.explosion(best.x, 1.05, best.z, .8);
@@ -2741,7 +2745,7 @@ class Game {
       if (b.add.tur.A.head) b.add.tur.A.head.rotation.y = b.tyaw;
       if (b.tcd > 0) continue; b.tcd = 1 / UPG.gunRof[b.gun]; best.n -= best.U.armor; if (best.hero) best.lastHit = b.owner; this.heat += .02;
       const from = new THREE.Vector3(tp.x + Math.sin(b.tyaw) * .2, b.y + .45, tp.z + Math.cos(b.tyaw) * .2), to = new THREE.Vector3(best.x, best.U.air ? 1.1 : Math.max(0, T.heightAt(best.x, best.z)) + .12, best.z);
-      if (isBrood(b.owner)) this.bioShot(from, to, 0xff6fd0, .055, 12); else { this.fx.bolt(from, to, best.U.air ? 0x9fe8ff : 0xffc860, 15, .045); this.fx.muzzle(from, 0xffd27a, .22); this.fx.sparks(to.x, to.y, to.z, 0xffd070, 3); AUD.sfxPlay('cannon', .45); }
+      if (REAL && b.add.tur.org) this.orgStrike(b.add.tur.org, tp.x, b.y + .3, tp.z, best, .85); else if (isBrood(b.owner)) this.bioShot(from, to, 0xff6fd0, .055, 12); else { this.fx.bolt(from, to, best.U.air ? 0x9fe8ff : 0xffc860, 15, .045); this.fx.muzzle(from, 0xffd27a, .22); this.fx.sparks(to.x, to.y, to.z, 0xffd070, 3); AUD.sfxPlay('cannon', .45); }
       if (best.n <= 0 && best.U.air) this.fx.explosion(best.x, 1.05, best.z, .7);
     }
     this.defences(dt, S); this.heroes(dt, S); this.defences2(dt, S);
@@ -2885,10 +2889,10 @@ class Game {
       b.ncd = (b.ncd ?? 4) - dt; if (b.ncd > 0) continue; let best = null, bd = W.range;
       for (const t of this.bases) if (t.owner > 0 && t.owner !== b.owner && t.count > 1) { const d = Math.hypot(t.x - b.x, t.z - b.z); if (d < bd) { bd = d; best = t; } }
       if (!best) { b.ncd = 1.5; continue; } b.ncd = W.every; const mz = b.M.A.muzzle, ox = b.x + mz.x * BS, oz = b.z + mz.z * BS, oy = b.y + mz.y * BS, torp = !!b.def.torp;
-      for (let k = 0; k < W.n; k++) this.shells.push({ kind: torp ? 'torp' : 'nav', x0: ox, y0: torp ? .02 : oy, z0: oz, tx: best.x + (Math.random() - .5) * .3, tz: best.z + (Math.random() - .5) * .3, ty: best.y + .2, t: -k * (torp ? .35 : .22), dur: torp ? 1.5 + bd * .08 : .9 + bd * .07, owner: b.owner, arc: torp ? .12 : 1.2 + bd * .12, base: best, kill: W.kill / W.n });
-      if (!torp) { this.fx.muzzle(new THREE.Vector3(ox, oy, oz), 0xffb060, .5); AUD.sfxPlay('howitzer', .6); } else AUD.sfxPlay('missile', .5);
-      if (best.owner === 1 && !this.demo && !(this.navWarn > this.time)) { this.navWarn = (this.time || 0) + 20; this.emit('msg', torp ? 'Torpedoes inbound!' : 'Naval bombardment on our base', 'bad'); }
-      if (b.owner === 1 && !this.demo && !(this.navOk > this.time)) { this.navOk = (this.time || 0) + 30; this.emit('msg', torp ? 'Sub pen: torpedoes away' : 'Naval yard shelling the enemy', 'good'); } }
+      for (let k = 0; k < W.n; k++) this.shells.push({ kind: torp ? 'torp' : 'nav', bio: isBrood(b.owner), x0: ox, y0: torp ? .02 : oy, z0: oz, tx: best.x + (Math.random() - .5) * .3, tz: best.z + (Math.random() - .5) * .3, ty: best.y + .2, t: -k * (torp ? .35 : .22), dur: torp ? 1.5 + bd * .08 : .9 + bd * .07, owner: b.owner, arc: torp ? .12 : 1.2 + bd * .12, base: best, kill: W.kill / W.n });
+      if (isBrood(b.owner)) { if (b.M.org) this.orgHit(b.M.org, best.x - b.x, best.z - b.z); AUD.sfxPlay('wyrm', .5); } else if (!torp) { this.fx.muzzle(new THREE.Vector3(ox, oy, oz), 0xffb060, .5); AUD.sfxPlay('howitzer', .6); } else AUD.sfxPlay('missile', .5);
+      if (best.owner === 1 && !this.demo && !(this.navWarn > this.time)) { this.navWarn = (this.time || 0) + 20; this.emit('msg', isBrood(b.owner) ? 'The Leviathan strikes our base!' : torp ? 'Torpedoes inbound!' : 'Naval bombardment on our base', 'bad'); }
+      if (b.owner === 1 && !this.demo && !(this.navOk > this.time)) { this.navOk = (this.time || 0) + 30; this.emit('msg', isBrood(b.owner) ? 'Our Leviathan strikes from the deep' : torp ? 'Sub pen: torpedoes away' : 'Naval yard shelling the enemy', 'good'); } }
     for (const b of this.bases) {
       if (!b.owner || b.stun > 0 || !b.add) continue; const A = b.add;
       if (A.art) {   // lobs a shell at the biggest ground squad in range; splash hits everything near the impact
@@ -2896,7 +2900,7 @@ class Game {
         for (const s of S) if (s.n > 0 && s.owner !== b.owner && !s.U.air) { const d = Math.hypot(s.x - b.x, s.z - b.z); if (d < 3 && d > .5 && (!best || s.n > best.n)) best = s; }
         if (best) { const p = A.art.g.position, want = Math.atan2(best.x - p.x, best.z - p.z); let dy = want - b.ayaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.ayaw += dy * Math.min(1, dt * 6); A.art.yaw.rotation.y = b.ayaw;
           if (b.acd <= 0 && Math.abs(dy) < .3) { b.acd = 2.4; const lead = 1.1 * best.U.speed, tx = best.x + best.ux * lead, tz = best.z + best.uz * lead;
-            const mx = p.x + Math.sin(b.ayaw) * .5, mz = p.z + Math.cos(b.ayaw) * .5; if (isBrood(b.owner)) { this.fx.sGlow(mx, b.y + .45, mz, 0xb6ff5a, .45, .35); this.fx.sparks(mx, b.y + .45, mz, 0xc8ff6a, 4); } else { this.fx.muzzle(new THREE.Vector3(mx, b.y + .45, mz), 0xffb060, .4); this.fx.puff(mx, b.y + .45, mz, .5, .3); }
+            const mx = p.x + Math.sin(b.ayaw) * .5, mz = p.z + Math.cos(b.ayaw) * .5; if (isBrood(b.owner)) { if (A.art.org) A.art.org.sk = { t: 0 }; this.fx.sGlow(mx, b.y + .45, mz, 0xb6ff5a, .45, .35); this.fx.sparks(mx, b.y + .45, mz, 0xc8ff6a, 4); } else { this.fx.muzzle(new THREE.Vector3(mx, b.y + .45, mz), 0xffb060, .4); this.fx.puff(mx, b.y + .45, mz, .5, .3); }
             this.shells.push({ kind: 'shell', bio: isBrood(b.owner), x0: mx, y0: b.y + .45, z0: mz, tx, tz, ty: Math.max(0, T.heightAt(tx, tz)), t: 0, dur: 1.1, owner: b.owner, arc: 1.6 }); AUD.sfxPlay('howitzer', .55); } }
       }
       if (A.bar) {   // electric barrier: drains and slows every enemy ground squad inside the fence
@@ -2904,13 +2908,13 @@ class Game {
         for (const s of S) { if (s.n <= 0 || s.owner === b.owner || s.U.air) continue; const d = Math.hypot(s.x - b.x, s.z - b.z); if (d > R + .1) continue;
           s.n -= 2.6 * dt * s.U.armor; s.slowT = .3; zaps++;
           if (Math.random() < dt * 7) { const [px, pz] = A.bar.pts[(Math.random() * 8) | 0]; const a = new THREE.Vector3(b.x + px, b.y + .36, b.z + pz), c = new THREE.Vector3(s.x, Math.max(0, T.heightAt(s.x, s.z)) + .12, s.z);
-            const bc = isBrood(b.owner) ? 0xff4fc0 : 0x8fe6ff; this.fx.beamTo(a, c, bc, .03, .12); this.fx.sparks(c.x, c.y, c.z, bc, 3); if (bc !== 0x8fe6ff) this.fx.sGlow(c.x, c.y, c.z, 0xb6ff5a, .22, .3); AUD.sfxPlay('zap', .5); } }
+            const bc = isBrood(b.owner) ? 0xff4fc0 : 0x8fe6ff; if (REAL && A.bar.org) { this.erupt(c.x, c.z, 1, .7); this.orgHit(A.bar.org, c.x - b.x, c.z - b.z); } else this.fx.beamTo(a, c, bc, .03, .12); this.fx.sparks(c.x, c.y, c.z, bc, 3); if (bc !== 0x8fe6ff) this.fx.sGlow(c.x, c.y, c.z, 0xb6ff5a, .22, .3); AUD.sfxPlay('zap', .5); } }
         A.bar.band.material.opacity += zaps ? .25 : 0;
       }
       if (A.dome2) {   // missile dome: homing interceptors against aircraft
         A.dome2.radar.rotation.y += dt * 3; b.dcd -= dt; if (b.dcd > 0) continue; let best = null, bd = 3.4;
         for (const s of S) if (s.n > 0 && s.owner !== b.owner && s.U.air) { const d = Math.hypot(s.x - b.x, s.z - b.z); if (d < bd) { bd = d; best = s; } }
-        if (best) { b.dcd = 1.2; const p = A.dome2.g.position; for (let k = 0; k < 2; k++) this.shells.push({ kind: 'missile', bio: isBrood(b.owner), x0: p.x + (k - .5) * .12, y0: b.y + .55, z0: p.z, target: best, t: -k * .15, dur: .75, owner: b.owner, arc: .9 }); AUD.sfxPlay('missile', .6); }
+        if (best) { b.dcd = 1.2; const p = A.dome2.g.position; if (A.dome2.org) this.orgHit(A.dome2.org, best.x - p.x, best.z - p.z); for (let k = 0; k < 2; k++) this.shells.push({ kind: 'missile', bio: isBrood(b.owner), x0: p.x + (k - .5) * .12, y0: b.y + .55, z0: p.z, target: best, t: -k * .15, dur: .75, owner: b.owner, arc: .9 }); AUD.sfxPlay('missile', .6); }
       }
     }
     for (const sh of this.shells) {
@@ -2918,13 +2922,15 @@ class Game {
       if (sh.kind === 'missile' && sh.target) { sh.tx = sh.target.x; sh.tz = sh.target.z; sh.ty = 1.05; }
       const x = lerp(sh.x0, sh.tx, u), z = lerp(sh.z0, sh.tz, u), y = lerp(sh.y0, sh.ty, u) + Math.sin(u * Math.PI) * sh.arc;
       if (!sh.m) { const G = this.shellGeo || (this.shellGeo = { ball: new THREE.SphereGeometry(.05, 8, 6), cone: new THREE.ConeGeometry(.03, .14, 6), torp: new THREE.CapsuleGeometry(.03, .14, 3, 6) }); sh.m = mk(sh.kind === 'shell' || sh.kind === 'nav' ? G.ball : sh.kind === 'torp' ? G.torp : G.cone, sh.kind === 'shell' || sh.kind === 'nav' ? MAT.dark : sh.kind === 'torp' ? MAT.dark : MAT.red, 0, 0, 0, this.root); }
+      if (REAL && sh.bio) orgShell(this, sh, x, y, z, u); else {
       if (sh.bio && !sh.bioSet) { sh.bioSet = 1; const M = bioMats(); sh.m.geometry = this.shellGeo.ball; sh.m.material = sh.kind === 'missile' ? M.spore : M.glob; sh.m.scale.setScalar(sh.kind === 'missile' ? 1.1 : 1.7); }
       const px = sh.m.position.x, py = sh.m.position.y, pz = sh.m.position.z; sh.m.position.set(x, y, z);
       if (sh.kind === 'torp') { sh.m.lookAt(x + (x - px), y, z + (z - pz)); sh.m.rotateX(Math.PI / 2); if (Math.random() < .7) this.fx.smoke.emit(x, .03, z, { vy: .2, life: .5, s0: .06, s1: .18, r: .85, g: .95, b: 1, a: .7, drag: 2 }); }
       if (sh.kind === 'missile') { sh.m.lookAt(x + (x - px), y + (y - py), z + (z - pz)); sh.m.rotateX(Math.PI / 2); this.fx.add.emit(x, y, z, { vy: .1, life: .25, s0: .07, s1: .02, r: 1, g: .7, b: .3 }); }
-      if (sh.bio) { if (Math.random() < .85) this.fx.sGlow(x, y, z, sh.kind === 'missile' ? 0xb6ff5a : 0xff4fc0, sh.kind === 'missile' ? .14 : .22, .3); } else if (Math.random() < .6) this.fx.puff(x, y, z, .25, .1);
+      }
+      if (REAL && sh.bio) { if (Math.random() < .3) this.fx.sGlow(x, y, z, 0xa83058, .13, .25); } else if (sh.bio) { if (Math.random() < .85) this.fx.sGlow(x, y, z, sh.kind === 'missile' ? 0xb6ff5a : 0xff4fc0, sh.kind === 'missile' ? .14 : .22, .3); } else if (Math.random() < .6) this.fx.puff(x, y, z, .25, .1);
       if (u >= 1) { sh.done = true; this.root.remove(sh.m);
-        if (sh.kind === 'nav' || sh.kind === 'torp') { const t = sh.base; this.fx.explosion(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 1.1 : .8); this.fx.ring(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 0x9fe0ff : 0xffa040, .1, .8, .45); AUD.sfxPlay('boom', .5); this.heat += .05;
+        if (sh.kind === 'nav' || sh.kind === 'torp') { const t = sh.base; if (sh.bio) this.bioSplat(sh.tx, sh.ty, sh.tz, 1.1); else this.fx.explosion(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 1.1 : .8); this.fx.ring(sh.tx, sh.ty, sh.tz, sh.kind === 'torp' ? 0x9fe0ff : 0xffa040, .1, .8, .45); AUD.sfxPlay('boom', .5); this.heat += .05;
           if (t.owner > 0 && t.owner !== sh.owner) { t.count = Math.max(0, t.count - sh.kill / this.defOf(t)); t.hitT = .3; t.jig = .3; } }
         else if (sh.kind === 'shell') { if (sh.bio) this.bioSplat(sh.tx, sh.ty + .05, sh.tz, 1.1); else { this.fx.explosion(sh.tx, sh.ty + .05, sh.tz, .8); this.fx.ring(sh.tx, sh.ty + .05, sh.tz, 0xffa040, .1, .7, .4); } AUD.sfxPlay('boom', .5); this.heat += .05;
           for (const s of S) if (s.n > 0 && s.owner !== sh.owner && !s.U.air && Math.hypot(s.x - sh.tx, s.z - sh.tz) < .6) s.n -= 7 * s.U.armor; }
@@ -3390,13 +3396,13 @@ Object.assign(Game.prototype, {
         if (b.tcd2 <= 0) { const p = A.tes.g.position, top = new THREE.Vector3(p.x, b.y + .66 * A.tes.g.scale.y, p.z), Rr = 1.6 * rk, hit = [];
           for (const s of S) if (s.n > 0 && s.owner !== b.owner && !s.U.air && !(s.cloak && !b.radar)) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < Rr) hit.push([d, s]); }
           if (hit.length) { hit.sort((x, y) => x[0] - y[0]); b.tcd2 = 1.5; let from = top;
-            const bz = isBrood(b.owner); if (bz) this.fx.sGlow(top.x, top.y, top.z, 0xff3fc8, .5, .35); for (const [, s] of hit.slice(0, 3)) { const to = new THREE.Vector3(s.x, gy(s), s.z); this.zigzag(from, to, bz ? 0xff4fd8 : 0x8fe6ff); if (bz) this.fx.sGlow(to.x, to.y, to.z, 0xff4fd8, .25, .25); const dmg = s.hero ? 2 : 2.6 * s.U.armor; s.n -= dmg; s.slowT = .6; if (s.hero) s.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg; this.fx.sparks(to.x, to.y, to.z, 0x9fe8ff, 4); from = to; }
+            const bz = isBrood(b.owner); if (bz) { this.fx.sGlow(top.x, top.y, top.z, 0xff3fc8, .5, .35); if (A.tes.org) this.orgHit(A.tes.org, hit[0][1].x - p.x, hit[0][1].z - p.z); } for (const [, s] of hit.slice(0, 3)) { const to = new THREE.Vector3(s.x, gy(s), s.z); this.zigzag(from, to, bz ? 0xff4fd8 : 0x8fe6ff); if (bz) this.fx.sGlow(to.x, to.y, to.z, 0xff4fd8, .25, .25); const dmg = s.hero ? 2 : 2.6 * s.U.armor; s.n -= dmg; s.slowT = .6; if (s.hero) s.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg; this.fx.sparks(to.x, to.y, to.z, 0x9fe8ff, 4); from = to; }
             AUD.sfxPlay('zap', .7); this.heat += .02; } else b.tcd2 = .3; } }
       if (A.snp) { b.scd = (b.scd ?? 1) - dt; const p = A.snp.g.position, Rr = 2.8 * rk; let best = null, bs = -1e9;
         for (const s of S) { if (s.n <= 0 || s.owner === b.owner || s.U.air || (s.cloak && !b.radar)) continue; const d = Math.hypot(s.x - p.x, s.z - p.z); if (d > Rr) continue; const sc = (s.hero ? 1000 : 0) + s.n - d; if (sc > bs) { bs = sc; best = s; } }
         if (best) { A.snp.head.rotation.y = Math.atan2(best.x - p.x, best.z - p.z) - A.snp.g.rotation.y;
           if (b.scd <= 0) { b.scd = 2; const dmg = best.hero ? 7 : 2.5 * best.U.armor; best.n -= dmg; if (best.hero) best.lastHit = b.owner; if (b.owner === 1) this.stats.killed += dmg;
-            const from = new THREE.Vector3(p.x, b.y + .75 * A.snp.g.scale.y, p.z), to = new THREE.Vector3(best.x, gy(best), best.z); if (isBrood(b.owner)) this.bioShot(from, to, 0xb6ff5a, .04, 20, 0xc8ff6a, .6); else { this.fx.bolt(from, to, 0xffffff, 34, .022); this.fx.muzzle(from, 0xfff2c0, .14); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 3); AUD.sfxPlay('rifle', .9); } } } }
+            const from = new THREE.Vector3(p.x, b.y + .75 * A.snp.g.scale.y, p.z), to = new THREE.Vector3(best.x, gy(best), best.z); if (REAL && A.snp.org) { this.fx.sGlow(from.x, from.y, from.z, 0xffb0c8, .4, .35); this.fx.beamTo(from, to, 0xff5f9c, .022, .3); this.fx.ring(to.x, to.y - .05, to.z, 0xff5f9c, .3, .05, .35); this.fx.sGlow(to.x, to.y, to.z, 0xff3f88, .35, .35); best.slowT = Math.max(best.slowT || 0, .5); AUD.sfxPlay('zap', .35); } else if (isBrood(b.owner)) this.bioShot(from, to, 0xb6ff5a, .04, 20, 0xc8ff6a, .6); else { this.fx.bolt(from, to, 0xffffff, 34, .022); this.fx.muzzle(from, 0xfff2c0, .14); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 3); AUD.sfxPlay('rifle', .9); } } } }
     }
   },
   // ================= heroes =================
@@ -3750,12 +3756,13 @@ Object.assign(Game.prototype, {
     const M = this.broodM || (this.broodM = {
       creep: new THREE.MeshStandardMaterial({ color: 0x3b1636, emissive: 0x6a0f52, emissiveIntensity: .25, roughness: .9, transparent: true, opacity: .92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       bone: new THREE.MeshStandardMaterial({ color: 0xe8dcc2, roughness: .5 }), sac: new THREE.MeshStandardMaterial({ color: 0xff5fc0, emissive: 0xe0359c, emissiveIntensity: 1.4, roughness: .3 }) });
+    if (REAL && !M.creep.userData.org) { const c = M.creep; c.userData.org = 1; c.color.setHex(0x34161f); c.emissive.setHex(0x3a0a14); c.roughness = .42; c.opacity = 1; realCreep(c); }
     const g = new THREE.Group(), R = b.def.r * BS, rr = rng(b.i * 31 + 7); g.position.set(b.x, b.y, b.z);
     if (!b.def.sea) { const cg = new THREE.CircleGeometry(R * 1.95, 48), pos = cg.attributes.position;
       for (let i = 1; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), a = Math.atan2(y, x), k = 1 + Math.sin(a * 5 + b.i) * .12 + Math.sin(a * 11 + b.i * 3) * .07; pos.setXY(i, x * k, y * k); }
-      cg.rotateX(-Math.PI / 2); const creep = new THREE.Mesh(cg, M.creep); creep.position.y = .03; creep.renderOrder = 1; creep.receiveShadow = true; g.add(creep); }
+      cg.rotateX(-Math.PI / 2); if (REAL) { const rg = new THREE.RingGeometry(.001, R * 2.1, 36, 9); rg.rotateX(-Math.PI / 2); const p = rg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.max(-.02, this.terrain.heightAt(b.x + p.getX(i), b.z + p.getZ(i)) - b.y) + .005); rg.computeVertexNormals(); cg.attributes = rg.attributes; cg.index = rg.index; } const creep = new THREE.Mesh(cg, M.creep); creep.position.y = .03; creep.renderOrder = 1; creep.receiveShadow = true; g.add(creep); }
     const sp = [], sacs = [];
-    if (b.M && b.M.A.organic) { this.root.add(g); A.brood = { g }; return; }   // colony structures carry their own spines and sacs
+    if (b.M && (b.M.A.organic || b.M.org)) { this.root.add(g); A.brood = { g }; return; }   // colony structures carry their own spines and sacs
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + rr() * .5, d = R * (1.1 + rr() * .35), h = .25 + rr() * .3, c = new THREE.ConeGeometry(.045, h, 6); c.translate(0, h / 2, 0); c.rotateZ(-.35 - rr() * .3); c.rotateY(-a); c.translate(Math.cos(a) * d, 0, Math.sin(a) * d); sp.push(c); }
     for (let i = 0; i < 4; i++) { const a = rr() * TAU, d = R * (.95 + rr() * .55), r = .07 + rr() * .05, e = new THREE.SphereGeometry(r, 10, 8); e.scale(1, 1.3, 1); e.translate(Math.cos(a) * d, r * 1.1, Math.sin(a) * d); sacs.push(e); }
     const spm = new THREE.Mesh(mergeGeometries(sp), M.bone), sam = new THREE.Mesh(mergeGeometries(sacs), M.sac); spm.castShadow = true; g.add(spm, sam);
@@ -3908,11 +3915,11 @@ Object.assign(Game.prototype, {
     if (!brood) return;
     for (const k of ['tur', 'art', 'dome2', 'bar', 'tes', 'snp', 'rdr', 'wal', 'min']) {
       const o = A[k]; if (!o || o.bio) continue; let n;
-      if (k === 'tur') n = BIO_DEF.tur(b); else if (k === 'bar') n = BIO_DEF.bar(b); else if (k === 'wal') n = BIO_DEF.wal.call(this, b); else if (k === 'min') n = BIO_DEF.min(b, o); else n = BIO_DEF[k](b);
+      if (k === 'tur') n = BIO_DEF.tur(b); else if (k === 'bar') n = BIO_DEF.bar.call(this, b); else if (k === 'wal') n = BIO_DEF.wal.call(this, b); else if (k === 'min') n = BIO_DEF.min(b, o); else n = BIO_DEF[k](b);
       if (k !== 'bar' && k !== 'wal' && k !== 'min') { n.g.position.copy(o.g.position); n.g.rotation.copy(o.g.rotation); }
       n.g.userData = { ...o.g.userData }; if (k !== 'bar') n.g.scale.copy(o.g.scale);
-      if (k !== 'wal' && k !== 'min') mergeKids(n.g);
-      n.g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+      if (k !== 'wal' && k !== 'min' && !n.org) mergeKids(n.g);
+      if (!n.org) n.g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
       this.root.remove(o.g); this.root.add(n.g); n.bio = true; A[k] = n;
       if (k === 'tur') { A.turPos = n.g.position; this.paintParts(n, b.owner); if (n.A.head) n.A.head.rotation.y = b.tyaw || 0; }
       if (k === 'min') this.setMines(b);
@@ -4158,6 +4165,162 @@ function mvpHTML(st) {
   const best = B ? `<div class="mvpR"><b>Best capture</b><small>${B.name} · ${B.why} · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</small></div>` : `<div class="mvpR"><b>Best capture</b><small>No bases taken</small></div>`;
   return `<div class="mvp">${mvp}${best}${st.boss ? `<div class="mvpB">Boss defeated: ${st.boss}</div>` : ''}</div>`;
 }
+
+// ---------- v5.3: the Brood's bases and defences are living creatures (realistic style) ----------
+// One mesh + one material per creature. Limbs sway, sacs and hearts pulse, tentacles wind up and strike, all in the vertex shader.
+const ORG = REAL ? ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'foundry', 'sea'] : [];
+const orgKey = t => BT[t] && BT[t].sea ? 'sea' : t;
+const OGEO = {};
+function orgGeo(k) {   // merged once, shared by every base: near + far version
+  if (OGEO[k]) return OGEO[k]; const G = OGEO[k] = { at: {} };
+  for (const [lod, root] of [['hi', ASSET['g_' + k]], ['lo', ASSET[`g_${k}_lo`]]]) { root.updateMatrixWorld(true); root.traverse(o => {
+    if (!o.isMesh) { if (lod === 'hi' && /^(muzzle|flare|stack_\d)/.test(o.name)) G.at[nm(o)] = o.getWorldPosition(new THREE.Vector3()); return; }
+    const g = o.geometry.clone(), c = g.attributes.color, n = g.attributes.position.count, a = new Float32Array(n * 3); g.applyMatrix4(o.matrixWorld);
+    if (c) for (let i = 0; i < n; i++) { a[i * 3] = c.getX(i) * 1.2; a[i * 3 + 1] = c.getY(i); a[i * 3 + 2] = Math.round(c.getZ(i) * 8); }
+    g.deleteAttribute('color'); g.setAttribute('limb', new THREE.BufferAttribute(a, 3)); g.computeBoundingSphere(); g.boundingSphere.radius *= 1.25; g.userData.shared = true; G[lod] = g; }); }
+  return G;
+}
+function orgMat(tx, col, o = {}) {
+  const T = RTEX.g[tx], m = new THREE.MeshStandardMaterial({ map: T.c, normalMap: T.n, roughness: .4, metalness: 0, envMapIntensity: 1.1 }); m.normalScale.set(.95, .95); m.userData.real = m.userData.enh = true;
+  const u = m.userData.u = { uBT: BIO_T, uCol: { value: col }, uSk: { value: 0 }, uDir: { value: new THREE.Vector2(0, 1) }, uPh: { value: Math.random() * 6 }, uN: { value: o.n ?? 9 }, uReach: { value: o.reach ?? .3 }, uHurt: { value: 0 }, uBeat: { value: o.beat ?? 1 } };
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 limb; uniform float uBT, uSk, uPh, uN, uReach, uHurt, uBeat; uniform vec2 uDir; varying float vPu; varying vec3 vOP;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec3 ip = vec3(0.);
+        #ifdef USE_INSTANCING
+        ip = instanceMatrix[3].xyz;
+        #endif
+        float w = limb.x, id = limb.z, ph = uPh + id * 1.7 + ip.x * 3.1 + ip.z * 4.3, bt = uBT * (1. + uHurt * 2.);
+        float beat = pow(max(0., sin(bt * 2.6 * uBeat + uPh)), 6.) + .55 * pow(max(0., sin(bt * 2.6 * uBeat + uPh - .75)), 6.), br = .5 + .5 * sin(bt * 1.15 + uPh + position.y * 2.);
+        transformed += normal * limb.y * (beat * .016 + br * .01 + uHurt * .012 * sin(uBT * 37. + position.y * 20.)); transformed.y *= 1. + (br - .5) * .02; vPu = limb.y * (.35 + beat * .9 + br * .2); vOP = position;
+        float w2 = w * w; transformed.x += w2 * (.085 * sin(bt * 1.25 + ph + w * 2.2) + .03 * sin(bt * 2.9 + ph * 1.7)); transformed.z += w2 * (.085 * cos(bt * 1.05 + ph * 1.3 + w * 2.) + .03 * sin(bt * 3.3 + ph)); transformed.y += w2 * .03 * sin(bt * 1.6 + ph);
+        float f = mod(id + uPh * 10., 2.) < 1. ? 1. : .45, k = uSk * f; transformed.xz += uDir * w2 * k * uReach; transformed.y -= max(k, 0.) * w2 * w * uReach * .8 - min(k, 0.) * w * .05;
+        if (id > uN + .5) transformed = mix(transformed, vec3(0., .02, 0.), smoothstep(.02, .1, w)); }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uCol; uniform float uHurt; varying float vPu; varying vec3 vOP; float oGl;')
+      .replace('#include <normal_fragment_maps>', '{ vec3 mt = texture2D(normalMap, vNormalMapUv).xyz; oGl = mt.z; vec3 mapN = vec3(mt.xy * 2. - 1., 0.); mapN.xy *= normalScale; mapN.z = sqrt(max(.05, 1. - min(.95, dot(mapN.xy, mapN.xy)))); normal = normalize(tbn * mapN); }')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.16, 1.26, 1.2)) * .98;')
+      .replace('#include <roughnessmap_fragment>', 'float oL = dot(diffuseColor.rgb, vec3(.3, .55, .15)); float roughnessFactor = clamp(.38 + oL * .9, .36, .74);')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 vd = normalize(vViewPosition); float fr = 1. - clamp(dot(normalize(normal), vd), 0., 1.); vec3 g = mix(uCol, vec3(1., .32, .2), .3);
+        totalEmissiveRadiance += g * oGl * oGl * (.22 + vPu * .75) * .8 + diffuseColor.rgb * vec3(1., .22, .2) * fr * fr * (.35 + oGl * .8) + vec3(.9, .1, .04) * uHurt * .16 * (oGl + .25); }`); };
+  m.customProgramCacheKey = () => 'orgm'; return m;
+}
+function buildOrg(type, owner) {
+  const k = orgKey(type), G = orgGeo(k), hex = FAC[owner].hex, S = k === 'sea' ? BT[type].r / .72 : 1, stub = () => new THREE.MeshStandardMaterial({ color: hex }), trim = stub(), trim2 = stub(), glow = new THREE.MeshStandardMaterial({ color: hex, emissive: hex });
+  const mat = orgMat('g_' + k, glow.color, { reach: k === 'tower' ? .62 : k === 'sea' ? .5 : .34, beat: k === 'hq' ? 1 : .55 }), g = new THREE.Group(), in_ = new THREE.Group(); in_.scale.setScalar(S * 1.04); g.add(in_);
+  const hi = new THREE.Mesh(G.hi, mat), lo = new THREE.Mesh(G.lo, mat), sh = new THREE.Mesh(G.lo, mat); hi.visible = false; hi.receiveShadow = lo.receiveShadow = true; sh.castShadow = true; sh.visible = false; sh.userData.sh = 1; SHADOW_ONLY.add(sh); in_.add(hi, lo, sh);
+  const v = n => G.at[n] ? G.at[n].clone().multiplyScalar(S * 1.04) : null, A = { spin: [], blink: [], flags: [], pump: null, head: null, muzzle: v('muzzle') || new THREE.Vector3(0, .6, 0), stacks: ['stack_0', 'stack_1'].map(v).filter(Boolean), flare: null, ring: null, holoCone: null, keep: new Set(), organic: true };
+  let cur = false; return { g, trim, trim2, glow, emb: {}, holoMat: {}, A, org: { u: mat.userData.u, g, sk: null, flip: k === 'hq' }, lod(near) { if (near !== cur) { cur = near; hi.visible = near; lo.visible = !near; } }, free() { SHADOW_ONLY.delete(sh); mat.dispose(); } };
+}
+let SCY = null;
+function scytheGeo() { if (SCY) return SCY; const v = new THREE.Vector3();  const c = new THREE.CatmullRomCurve3([BV(0, -.08, 0), BV(.02, .14, 0), BV(.075, .3, 0), BV(.17, .4, 0)]), g = new THREE.TubeGeometry(c, 9, .034, 7), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = Math.floor(i / 8) / 9, q = c.getPointAt(u); v.fromBufferAttribute(p, i).sub(q).multiplyScalar(1.25 * Math.pow(1 - u, .75) + .02).add(q); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); g.userData.shared = true; return SCY = g;  }
+// small creatures grown on upgrade slots
+function orgPart(k, owner, o = {}) {
+  const G = orgGeo('d_' + k), col = new THREE.Color(FAC[owner].hex), mat = orgMat('g_def', col, o), g = new THREE.Group(), m = new THREE.Mesh(G.lo, mat), sh = new THREE.Mesh(G.lo, mat); m.userData.geo = [G.lo, G.hi]; m.receiveShadow = true; sh.castShadow = true; sh.visible = false; sh.userData.sh = 1; SHADOW_ONLY.add(sh); g.add(m, sh);
+  return { g, col, org: { u: mat.userData.u, g, sk: null, m } };
+}
+if (REAL) {
+  const old = { ...BIO_DEF }, dummy = () => new THREE.Object3D();
+  Object.assign(BIO_DEF, {
+    tur(b) { const p = orgPart('lash', b.owner, { n: [3, 4, 6][b.gun - 1] ?? 6, reach: .5 }), c = () => ({ color: new THREE.Color() }); return { ...p, A: { head: null }, trim: c(), trim2: c(), glow: { color: p.col, emissive: new THREE.Color() }, emb: {}, mk: b.gun, flak: !!b.flak }; },
+    art(b) { const p = orgPart('burst', b.owner, { beat: .7 }), y = new THREE.Group(); y.add(...p.g.children); y.children.forEach(c => { c.rotation.y = 0; }); p.g.add(y); return { ...p, yaw: y, tip: dummy() }; },
+    dome2(b) { return { ...orgPart('nest', b.owner), radar: dummy() }; },
+    tes(b) { return { ...orgPart('polyp', b.owner, { beat: 1.6 }), ball: dummy(), zap: { emissiveIntensity: 1 } }; },
+    snp(b) { const p = orgPart('gaze', b.owner), h = new THREE.Group(); h.add(...p.g.children); p.g.add(h); return { ...p, head: h }; },
+    rdr(b) { return { ...orgPart('feel', b.owner), spin: dummy() }; },
+    pmp(b) { return { ...orgPart('leech', b.owner, { beat: .8 }), beam: dummy() }; },
+    hsp(b) { return orgPart('pod', b.owner, { beat: .6 }); },
+    bar(b) {   // living hedge: writhing thorn vines instead of an energy fence
+      const G = orgGeo('d_vine'), g = new THREE.Group(), Rr = b.def.r * BS * 1.75, N = 26, mat = orgMat('g_def', new THREE.Color(FAC[b.owner].hex), { reach: .3 }), im = new THREE.InstancedMesh(G.hi, mat, N), d = new THREE.Object3D(), pts = [], rr = rng(b.i * 7 + 3); g.position.set(b.x, b.y, b.z);
+      for (let i = 0; i < N; i++) { const a = (i + (rr() - .5) * .5) / N * TAU, R = Rr * (1 + (rr() - .5) * .1), x = Math.cos(a) * R, z = Math.sin(a) * R; d.position.set(x, Math.max(b.def.sea ? -.02 : -9, this.terrain.heightAt(b.x + x, b.z + z) - b.y), z); d.rotation.set(0, rr() * TAU, 0); d.scale.setScalar(.85 + rr() * .5); d.updateMatrix(); im.setMatrixAt(i, d.matrix); if (i % 3 === 0 && pts.length < 8) pts.push([x, z]); }
+      im.castShadow = im.receiveShadow = true; im.frustumCulled = false; g.add(im); while (pts.length < 8) pts.push(pts[pts.length % 3]); return { g, band: { material: { opacity: 0 } }, pts, R: Rr, org: { u: mat.userData.u, g, sk: null } }; },
+  });
+  // the wall is a ribcage: curved bone and claw ribs growing out of a low ridge of living tissue
+  BIO_DEF.wal = function (b) {
+    const M = bioMats(), lv = b.walls, Rr = b.def.r * BS * 1.32, N = 16, g = new THREE.Group(), d = new THREE.Object3D(), keep = [], rr = rng(b.i * 13 + 5); g.position.set(b.x, 0, b.z); for (let i = 0; i < N; i++) if (i % 8 !== 3) keep.push(i);
+    const hAt = (x, z) => Math.max(b.y - .05, this.terrain.heightAt(b.x + x, b.z + z)), per = 2, n = lv + 1, mat = orgMat('g_def', new THREE.Color(FAC[b.owner].hex)), rg = scytheGeo();
+    const ridge = new THREE.InstancedMesh(orgGeo('d_pod').lo, mat, keep.length * per), rib = new THREE.InstancedMesh(rg, M.bone, keep.length * n), claw = lv > 1 ? new THREE.InstancedMesh(rg, M.chitin, keep.length * lv) : null;
+    let a = 0, r = 0, c = 0; const at = (t, R, sy, s, im, k, turn) => { const x = Math.cos(t) * R, z = Math.sin(t) * R; d.position.set(x, hAt(x, z) - .02, z); d.rotation.set(0, turn - t, 0); d.scale.set(s, s * sy, s); d.updateMatrix(); im.setMatrixAt(k, d.matrix); };
+    for (const i of keep) {
+      for (let q = 0; q < per; q++) at((i + (q + .5) / per) / N * TAU + b.i, Rr, .42, .62 + rr() * .2, ridge, a++, rr() * TAU);
+      for (let q = 0; q < n; q++) at((i + (q + .5) / n) / N * TAU + b.i, Rr * .99, 1, (.5 + lv * .09) * (.8 + rr() * .4), rib, r++, (rr() - .5) * .5);
+      if (claw) for (let q = 0; q < lv; q++) at((i + (q + .2) / lv) / N * TAU + b.i, Rr * 1.05, .7, (.48 + lv * .06) * (.8 + rr() * .4), claw, c++, (rr() - .5) * .9); }
+    for (const im of [ridge, rib, claw]) if (im) { im.castShadow = im !== ridge; im.receiveShadow = true; im.frustumCulled = false; g.add(im); } return { g, lv, org: { u: mat.userData.u, g, sk: null } }; };
+}
+// ---- living attacks ----
+const _bd2 = Game.prototype.bioDefs, _paint3 = Game.prototype.paint, _anim3 = Game.prototype.animAddons, _clear3 = Game.prototype.clear, _defs3 = Game.prototype.defences;
+// what each base and upgrade is called while the Brood holds it
+const BNAME = { hq: ['Hive Heart', 'The beating heart of the hive. Fast spawning, huge capacity, and a hooked tongue that snatches anything near, even aircraft.'], barracks: ['Birthing Cradle', 'Egg sacs that hatch swarmers at a steady pace.'], tower: ['Reaper Maw', 'Scythe-armed tentacles strike underground and burst up beneath troops in reach. Cannot hit aircraft.'], factory: ['Ravager Womb', 'Births armoured Ravagers. Each carries 4 troops, shrugs off half of all tower damage and hits bases 25% harder.'],
+  refinery: ['Ichor Stomach', 'Digests the crust: +15% production at every base you own, per stomach.'], airfield: ['Wyrm Roost', 'Nest of flying Wyrms. Fast, and they fly over everything.'], obelisk: ['Mind Eye', 'A psychic stare that bursts three troops at a time, ground or air.'], uplink: ['Whisper Fan', 'Hears the deep. Hold one to wake the Burrow Wyrm.'], foundry: ['Titan Cocoon', 'Regrows a fallen Titan as something worse.'],
+  citadel: ['Leviathan', 'An ancient sea beast. Spawns at double the rate of a Hive Heart and holds twice the brood.'], naval: ['Spitting Leviathan', 'Lobs globs of bile at distant enemy bases; its brood swims at full speed.'], subpen: ['Lurking Leviathan', 'Sends hunting eels at distant enemy bases; its brood swims fast.'] };
+const BTB = {}; for (const k in BNAME) if (BT[k]) BTB[k] = Object.assign(Object.create(BT[k]), { name: BNAME[k][0], desc: BNAME[k][1] });
+const BUPG = { gun: [l => `Lasher ${['I', 'II', 'III', 'III'][l]}`, l => ['scythe-arms burst up under troops', 'a 4th arm, 75% faster', '6 arms, thicker hide', 'six-armed Lasher'][l]], walls: [l => ['Bone Ribs', 'Rib Ring', 'Chitin Cage', 'Chitin Cage'][l], null], tesla: ['Storm Polyp', 'living current jumps between 3 squads'], sniper: ['Gazer', 'long stare, hunts heroes'], mines: ['Spawn Eggs', '6 eggs burst in acid, regrow'], art: ['Bloater', 'hurls live burster larvae'],
+  bar: ['Strangler Vines', 'thorns drain & slow attackers'], dome: ['Stinger Nest', 'a swarm hunts down aircraft'], shield: ['Mucus Membrane', 'attackers need 30% more troops'], flak: ['Hooked Tongue', 'Lasher also snatches aircraft'], pump: ['Crust Leech', '+60% income from this base'], hosp: ['Nurse Pods', '+0.6 troops/s, heals heroes'], radar: ['Feelers', '+30% defence range, sees cloaked'] };
+Object.assign(Game.prototype, {
+  clear() { this.orgFx = null; _clear3.call(this); },
+  paint(b) { b.def = isBrood(b.owner) && BTB[b.type] ? BTB[b.type] : BT[b.type]; _paint3.call(this, b); },
+  bioDefs(b) {
+    _bd2.call(this, b); const A = b.add; if (!REAL || !A || !isBrood(b.owner)) return;
+    for (const k of ['pmp', 'hsp']) { const o = A[k]; if (!o || o.bio) continue; const n = BIO_DEF[k](b); n.g.position.copy(o.g.position); n.g.rotation.copy(o.g.rotation); n.g.scale.copy(o.g.scale); n.g.userData = { ...o.g.userData }; this.root.remove(o.g); this.root.add(n.g); n.bio = true; A[k] = n; }
+  },
+  // pooled effect meshes: bone scythes that erupt from the ground, and hooked tongues
+  orgPool() {
+    if (this.orgFx) return this.orgFx; const M = bioMats(), sp = [], v = new THREE.Vector3();
+    sp.push(scytheGeo());
+    const im = new THREE.InstancedMesh(sp[0], M.bone, 72); im.frustumCulled = false; im.castShadow = true; im.count = 72; const d = new THREE.Object3D(); d.scale.setScalar(0); d.updateMatrix(); for (let i = 0; i < 72; i++) im.setMatrixAt(i, d.matrix); this.root.add(im);
+    const tg = new THREE.CylinderGeometry(.018, .05, 1, 8, 28).translate(0, .5, 0).rotateX(Math.PI / 2), tip = new THREE.SphereGeometry(.06, 10, 8), T = []; const hooks = mergeGeometries([0, 1, 2, 3].map(i => { const h = new THREE.ConeGeometry(.014, .11, 5); h.translate(0, .06, 0); h.rotateX(-.9); h.translate(0, .04, .02); h.rotateZ(i * Math.PI / 2); return h; }));
+    { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), e = z * (1 - z) * 4, r = 1 + .16 * Math.sin(z * 90); p.setXYZ(i, p.getX(i) * r + Math.sin(z * 8) * .075 * e, p.getY(i) * r + (Math.cos(z * 6) * .05 + .1) * e, z); } tg.computeVertexNormals(); }
+    for (let i = 0; i < 8; i++) { const g = new THREE.Group(), a = new THREE.Mesh(tg, ORGM().sac), t = new THREE.Group(); t.add(new THREE.Mesh(tip, ORGM().sac), new THREE.Mesh(hooks, M.bone)); g.add(a, t); g.visible = false; g.traverse(o => { o.castShadow = true; }); this.root.add(g); T.push({ g, a, tp: t, on: 0 }); }
+    return this.orgFx = { im, sp: Array.from({ length: 72 }, () => ({ t: -1 })), ni: 0, T, d };
+  },
+  erupt(x, z, n = 3, s = 1, delay = 0) {
+    const P = this.orgPool(), y = Math.max(0, this.terrain.heightAt(x, z)); for (let i = 0; i < n; i++) { const q = P.sp[P.ni], a = i / n * TAU + Math.random(), r = n > 1 ? .09 + Math.random() * .1 : 0; Object.assign(q, { t: 0, d: delay + i * .035, x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, y, ry: Math.PI - a, s: s * (.75 + Math.random() * .5) }); P.ni = (P.ni + 1) % P.sp.length; }
+    this.later.push({ t: delay + .02, fn: () => { this.fx.dust(x, y + .06, z); this.fx.sparks(x, y + .12, z, 0x9a2038, 4); this.fx.puff(x, y + .1, z, .3, .16); } });
+  },
+  tongue(from, s, air) { const P = this.orgPool(), q = P.T.find(o => !o.on) || P.T[0]; q.on = 1; q.t = 0; q.from = from.clone(); q.s = s; q.air = air; q.g.visible = true; q.hit = false; },
+  orgHit(o, dx, dz) { if (!o) return; const L = Math.hypot(dx, dz) || 1; o.u.uPh.value = Math.floor(Math.random() * 60) / 10; o.sk = { t: 0 }; const a = -o.g.rotation.y, x = dx / L, z = dz / L; o.u.uDir.value.set(x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)); },
+  // a creature attacks: limbs wind up and slam, then scythes break the ground under the target; flyers are snatched by a tongue
+  orgStrike(o, x0, y0, z0, s, k = 1) {
+    const dx = s.x - x0, dz = s.z - z0, d = Math.hypot(dx, dz), air = s.U.air; this.orgHit(o, dx, dz);
+    if (air || o.flip) { this.tongue(new THREE.Vector3(x0, y0, z0), s, true); AUD.sfxPlay('wyrm', .3); return; }
+    for (let i = 1; i < 4; i++) { const u = i / 4; if (d * u > .35) this.later.push({ t: .12 + u * .1, fn: () => this.fx.dust(x0 + dx * u, Math.max(0, this.terrain.heightAt(x0 + dx * u, z0 + dz * u)) + .03, z0 + dz * u) }); }
+    this.later.push({ t: .2, fn: () => { this.erupt(s.x, s.z, k > 1 ? 5 : 3, .9 * k); AUD.sfxPlay('hit', .4); } });
+  },
+  organTick(dt) {
+    const near = this.V.zoom >= 1.8 || window.__hiLOD, run = (o, hurt) => { if (!o || !o.u) return; if (o.m) o.m.geometry = o.m.userData.geo[near ? 1 : 0]; const q = o.sk; if (q) { q.t += dt; const t = q.t; o.u.uSk.value = t < .12 ? -.55 * smoothstep(0, .12, t) : t < .22 ? lerp(-.55, 1, smoothstep(.12, .22, t)) : 1 - smoothstep(.3, .8, t); if (t > .8) { o.sk = null; o.u.uSk.value = 0; } } o.u.uHurt.value = hurt; };
+    for (const b of this.bases) { if (!isBrood(b.owner)) continue; const h = clamp((b.hitT || 0) * 3, 0, 1); run(b.M.org, h); const A = b.add; if (A) for (const k of ['tur', 'art', 'dome2', 'tes', 'snp', 'rdr', 'pmp', 'hsp', 'bar', 'wal']) if (A[k]) run(A[k].org, h * .5);
+    }
+    const P = this.orgFx; if (!P) return; let dirty = false; const d = P.d;
+    for (let i = 0; i < P.sp.length; i++) { const q = P.sp[i]; if (q.t < 0) continue; dirty = true; if (q.d > 0) { q.d -= dt; continue; } q.t += dt; const e = q.t < .09 ? smoothstep(0, .09, q.t) : q.t < .4 ? 1 : 1 - smoothstep(.4, .75, q.t); d.position.set(q.x, q.y - (1 - e) * .32 * q.s, q.z); d.rotation.set(0, q.ry, 0); d.scale.setScalar(e > .001 ? q.s : 0); if (q.t > .75) { q.t = -1; d.scale.setScalar(0); } d.updateMatrix(); P.im.setMatrixAt(i, d.matrix); }
+    if (dirty) P.im.instanceMatrix.needsUpdate = true;
+    for (const q of P.T) { if (!q.on) continue; q.t += dt; const s = q.s, ty = s.U.air ? 1.05 : Math.max(0, this.terrain.heightAt(s.x, s.z)) + .15; if (!q.to || !q.hit) q.to = (q.to || new THREE.Vector3()).set(s.x, ty, s.z); const L = q.from.distanceTo(q.to) || .1, e = q.t < .13 ? smoothstep(0, .13, q.t) : 1 - smoothstep(.2, .42, q.t);
+      if (q.t >= .13 && !q.hit) { q.hit = true; this.fx.sparks(q.to.x, q.to.y, q.to.z, 0xff6fae, 6); this.fx.sGlow(q.to.x, q.to.y, q.to.z, 0xff4f9c, .3, .25); }
+      q.g.position.copy(q.from); q.g.lookAt(q.to); q.a.scale.set(1.15 - e * .35, 1.15 - e * .35, Math.max(.01, L * e)); q.tp.rotation.z = q.t * 6; q.tp.position.z = L * e; if (q.t > .42) { q.on = 0; q.g.visible = false; q.to = null; } }
+  },
+  animAddons(dt, time) { _anim3.call(this, dt, time); this.organTick(dt); },
+});
+// Brood shells are living things: tumbling larvae, a cloud of stingers, hunting eels
+function orgShell(G, sh, x, y, z, u) {
+  if (!sh.org) { sh.org = 1; const M = bioMats(), g = new THREE.Group(); G.root.remove(sh.m); const S = (r, a, b, c, m, px, py, pz) => { const q = blob(r, a, b, c, m, px, py, pz, g); q.castShadow = true; return q; };
+    if (sh.kind === 'missile') { for (let i = 0; i < 9; i++) { const q = S(.012, 1, .8, 2.3, i % 3 ? M.chitin : ORGM().sac, 0, 0, 0); q.userData.k = [Math.random() * 6, Math.random() * 6, .05 + Math.random() * .09]; } }
+    else { S(.05, 1, .9, 1.25, ORGM().skin, 0, 0, 0); S(.042, 1, .9, 1.1, ORGM().sac, 0, .005, -.055); S(.036, 1, .8, 1.1, M.chitin, 0, .012, .05); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) spike(.007, .075, M.bone, s * .035, 0, -.03 + i * .035, 0, 0, -s * 1.9, g); }
+    G.root.add(g); sh.m = g; }
+  const p = sh.m.position, ox = p.x, oy = p.y, oz = p.z; p.set(x, y, z); if (ox || oz) sh.m.lookAt(x * 2 - ox, y * 2 - oy, z * 2 - oz);
+  if (sh.kind === 'missile') { const t = sh.t * 14; for (const q of sh.m.children) { const [a, b, r] = q.userData.k; q.position.set(Math.sin(t + a) * r, Math.cos(t * 1.3 + b) * r, Math.sin(t * .8 + b) * r); } } else if (sh.kind !== 'torp') sh.m.rotateX(sh.t * 9);
+}
+
+// living ground: wet, veined tissue that thins out into the soil
+function realCreep(m) {
+  m.onBeforeCompile = sh => { sh.uniforms.uN3 = RTEX.n3; sh.uniforms.uBT = BIO_T;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCu; varying vec3 vCw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCu = uv * 2. - 1.; vCw = (modelMatrix * vec4(position, 1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform highp sampler3D uN3; uniform float uBT; varying vec2 vCu; varying vec3 vCw; float cV;
+      float cn(vec3 p){ vec3 i = floor(p), f = p - i; return textureLod(uN3, (i + f * f * (3. - 2. * f) + .5) / 32., 0.).r; }`)
+      .replace('#include <color_fragment>', `{ float r = length(vCu), n = cn(vCw * 3.1) * .55 + cn(vCw * 8.7) * .3 + cn(vCw * 23.) * .15, v1 = abs(cn(vCw * 5.3 + 7.) - .5), v2 = abs(cn(vCw * 12.1 + 3.) - .5); cV = smoothstep(.07, .0, v1) + .5 * smoothstep(.06, .0, v2);
+        float a = smoothstep(1.05, .8, r + (n - .5) * .75 - cV * .12); diffuseColor.rgb *= .55 + n * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.11, .012, .02), min(1., cV) * .6); diffuseColor.a *= a * .94; }`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= cV * (.8 + .5 * sin(uBT * 1.5 - length(vCu) * 6.));'); };
+  m.customProgramCacheKey = () => 'creepR'; m.needsUpdate = true;
+}
+let ORGMT = null; const ORGM = () => ORGMT ||= { skin: new THREE.MeshStandardMaterial({ color: 0x5a2340, roughness: .42 }), sac: new THREE.MeshStandardMaterial({ color: 0x8c2a44, emissive: 0x4a0c1c, emissiveIntensity: .5, roughness: .3 }) };
 
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
 class View {
@@ -4592,6 +4755,7 @@ class UI {
       return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}><b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : '<i>MAX</i>'}<em>${desc}</em></button>`; };
     // a slot item: shows its next mark, its price, or why it is locked
     const it = (k, title, desc, max = 1) => { const lvl = typeof b[k] === 'number' ? b[k] : b[k] ? 1 : 0, done = lvl >= max, c = done ? 0 : g.price(b, k), why = done ? '' : g.lockWhy(b, k);
+      if (isBrood(1) && BUPG[k]) { if (BUPG[k][0]) title = BUPG[k][0]; if (BUPG[k][1]) desc = BUPG[k][1]; }
       const t = typeof title === 'function' ? title(lvl) : title, d = typeof desc === 'function' ? desc(lvl) : desc;
       return `<button class="u ${done ? 'own' : c && c <= cash ? 'can' : ''}${lvl && !done ? ' up' : ''}" data-k="${k}" data-a="" ${done || !c || c > cash ? 'disabled' : ''}><b>${t}</b>${done ? `<i>✓ ${max > 1 ? 'Max' : 'Built'}</i>` : c ? `<i>$${c}</i>` : `<i>🔒 ${why || 'locked'}</i>`}<em>${d}</em></button>`; };
     const u = g.unitOf(b), nextLv = Math.min(3, b.lv + 1), used = g.usedSlots(b), slots = g.slotsOf(b), MK = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'];
