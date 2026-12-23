@@ -208,6 +208,25 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 #abil .ab:active{translate:0 2px}#abil .ab:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
 #bottombar .pill{flex:none;min-width:0;width:var(--tl);height:calc(var(--tl) + 5px);margin-bottom:5px;padding:0;border:0;border-radius:12px;background:linear-gradient(#151c23e6,#0a0e12f0);box-shadow:inset 0 0 0 1px #ffffff59,0 6px 18px #0007;font:400 15px/1.1 "Black Ops One",sans-serif}#bottombar .pill small{font:700 10px/1 "Chakra Petch",sans-serif;opacity:.85;margin-top:3px}
 #btnZoom.zoomb{bottom:calc(var(--deck) + 8px);width:var(--tl);height:calc(var(--tl) + 2px);border:0;border-radius:12px;background:linear-gradient(#151c23e6,#0a0e12f0);box-shadow:inset 0 0 0 1px #ffffff59,0 6px 18px #0007}
+/* v5.7 base upgrade cards: a picture of the real thing on every card */
+#upg{width:min(94vw,430px)}
+#upg button.u{padding:5px 5px 7px;gap:2px;justify-content:flex-start;position:relative;min-width:0;overflow:hidden}
+#upg button.u .p{align-self:stretch;height:62px;border-radius:8px;background:radial-gradient(120% 100% at 50% 20%,#5d6b7a,#2b343e 60%,#1b2128);display:grid;place-items:center;overflow:hidden;margin-bottom:3px;flex:none}
+#upg button.u .p img{height:60px;width:60px;object-fit:contain;filter:drop-shadow(0 3px 3px #0008);pointer-events:none}
+#upg button.u .p.w img{transform:scale(1.62)}
+#upg button.u b{line-height:1.05;text-align:center}
+#upg button.u i{padding:1px 8px;border-radius:99px;background:#1d2219;color:#ffd23f;font-size:12px;margin:1px 0}
+#upg button.u:disabled{opacity:1;color:#6b6a60;background:#e9e4d6;border-color:#8b8878}
+#upg button.u:disabled .p img{filter:grayscale(.55) brightness(.8)}#upg button.u:disabled b{color:#55534a}
+#upg button.u:disabled i{background:#d3cdbb;color:#6b5a2c}
+#upg button.u.own{background:#dff3cf;border-color:#4d8a35}#upg button.u.own .p img{filter:drop-shadow(0 3px 3px #0008)}#upg button.u.own i{background:#3f7d2a;color:#fff}#upg button.u.own b{color:#1d2219}
+#upg .mk{position:absolute;top:9px;left:9px;display:flex;gap:3px}#upg .mk s{width:9px;height:9px;border-radius:2px;border:1.5px solid #fff;background:#0007}#upg .mk s.on{background:#ffd23f}
+#upg .row.one button.u{display:grid;grid-template-columns:92px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:5px 12px 5px 5px}
+#upg .row.one .p{grid-row:1/3;margin:0;height:58px}#upg .row.one button.u b{text-align:left;align-self:end;font-size:17px}#upg .row.one button.u em{text-align:left;grid-column:2;align-self:start;font-size:11px}#upg .row.one button.u i{grid-column:3;grid-row:1/3;font-size:14px;padding:4px 12px}
+#upg h3{position:sticky;top:-10px;z-index:2;background:#f4efe1;padding:6px 0 4px}#upg button:focus-visible{outline:3px solid #ff9d1e;outline-offset:1px}
+#upg h3{gap:8px}#upg h3>span:first-child{flex:1;min-width:0}#upg .csh{font:400 15px "Black Ops One",sans-serif;background:#1d2219;color:#ffd23f;border-radius:99px;padding:4px 12px}
+@media (max-height:480px){#hud #upg{bottom:8px;max-height:calc(100dvh - 16px);z-index:20}#upg .pz{display:none}#upg h3{margin-top:0}}
+@media (min-width:760px){#upg{width:min(94vw,720px)}#upg .row{grid-template-columns:repeat(5,1fr);gap:8px}#upg .row.tr{grid-template-columns:repeat(3,1fr)}#upg button.u .p{height:78px}#upg button.u .p img{height:76px;width:76px}#upg button.u em{font-size:11px}}
 #hint{bottom:calc(var(--deck) + 12px);width:max-content;max-width:calc(100vw - 136px)}#upg{bottom:calc(var(--deck) + 4px);max-height:calc(100dvh - var(--deck) - 80px)}
 @media (min-width:1240px){#hud{--tl:62px}#abil .ab .t{font-size:10.5px}.deck{gap:5px}}
 @media (max-width:700px) and (orientation:portrait){#hud{--tl:min(50px,calc((100vw - 146px)/5))}#bottombar{flex-wrap:wrap;gap:6px 6px;padding-left:8px;padding-right:8px}.deck{gap:3px;padding:4px}.deck.sup{order:-1;margin:0 auto;max-width:100%}.deck.sup .ab{--tl:54px}.deck.her{margin:0 auto}#bottombar .pill{width:46px;font-size:12.5px;margin-bottom:3px}.deck.sup+.x{}#abil .ab .t{font-size:9px}}
@@ -431,7 +450,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.6", "date": "23 Dec 2026 09:16", "notes": "Command deck and real unit pictures v5.6 \u00b7 the battle bar is a new command deck: hero and skills on the left, Titan, powers and special units on the right; every icon is now a photo of the real unit in your own army colours, in the bar, the Armory and the field manual; armies always field their own tanks and aircraft in Conquest", "a": "2aa7a3e5"};
+const BUILD = {"v": "5.7", "date": "23 Dec 2026 10:17", "notes": "Pictures for every base upgrade v5.7 \u00b7 the base menu now shows a picture of each defence, troop type and building, with level marks on guns and walls and your credits at the top; turrets, walls, towers, mines, artillery, missile domes, pumps, hospitals and radars are rebuilt in detail, in a different style for each human faction; a new energy dome for the Shield", "a": "2aa7a3e5"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -702,7 +721,7 @@ const HERO_INFO = {
 // short faction name for small labels: 'The Brood' -> 'Brood', 'Crimson Brotherhood' -> 'Crimson'
 const facShort = F => F.name.replace(/^The /, '').split(' ')[0];
 // pictures are photographs of the real in-game models, in the colours and designs of the army being shown (r = race)
-const codexSrc = (k, r = RACE[1] || 1) => STYLE === 'real' ? `assets/codex/r/${/^h_/.test(k) ? 'hero' + k.slice(1) : k === 'worm' ? 'worm_5' : `${k}_${r}`}.webp?v=${BUILD.v}` : `assets/codex/${{ cmd: 'u_inf', legion: 'u_inf', spear: 'u_tank', carrier: 'u_air' }[k] || k}.webp?v=${BUILD.v}`;
+const codexSrc = (k, r = RACE[1] || 1) => STYLE === 'real' || k[1] === '_' && k[0] === 'd' ? `assets/codex/r/${/^h_/.test(k) ? 'hero' + k.slice(1) : k === 'worm' ? 'worm_5' : `${k}_${r}`}.webp?v=${BUILD.v}` : `assets/codex/${{ cmd: 'u_inf', legion: 'u_inf', spear: 'u_tank', carrier: 'u_air' }[k] || k}.webp?v=${BUILD.v}`;
 const codexImg = (k, cls = '', r) => `<img class="cdx ${cls}" src="${codexSrc(k, r)}" alt="" loading="lazy">`;
 const RESPIC = { cmd: 'cmd', siege: 'u_tank', wing: 'u_air', legion: 'legion', spear: 'spear', carrier: 'carrier' };
 const INTEL = {
@@ -1885,7 +1904,7 @@ async function loadKit(key) {
 let fRun = 0; const kitDone = new Set();
 function wantKits(keys, first) { for (const k of keys) { if (!k || FKIT[k] || FBUSY[k]) continue; const i = FQ.indexOf(k); if (i >= 0) { if (!first) continue; FQ.splice(i, 1); } first ? FQ.unshift(k) : FQ.push(k); } pumpKits(); }
 function pumpKits() { while (fRun < 3 && FQ.length) { const k = FQ.shift(); fRun++; FBUSY[k] = 1; loadKit(k).then(() => kitDone.add(k)).catch(() => {}).finally(() => { fRun--; FBUSY[k] = 0; pumpKits(); }); } }
-const raceKits = r => FKEY[r] ? FTYPES.map(t => FKEY[r] + '_' + t) : [];
+const raceKits = r => FKEY[r] ? [...FTYPES, 'def'].map(t => FKEY[r] + '_' + t) : [];
 // the flag, the hologram over the command post and the effect points
 function kitExtras(x, g, A, trim, holoMat, col) {
   const V = a => new THREE.Vector3(...a); if (x.muzzle) A.muzzle.copy(V(x.muzzle)); if (x.flare) A.flare = V(x.flare); for (const k of ['stack_0', 'stack_1']) if (x[k]) A.stacks.push(V(x[k]));
@@ -4486,9 +4505,62 @@ Object.assign(Game.prototype, {
   kitTick() {
     if (!kitDone.size || !this.bases) return; let n = 0;
     for (const b of this.bases) { const k = facKey(b.type, b.owner); if (b.M && b.M.key !== k && FKIT[k]) { this.reskin(b, true); this.paint(b); if (++n > 1) return; }
-      const A = b.add, tk = facKey('tower', b.owner); if (A && A.tur && !A.tur.org && b.owner && A.tur.key !== tk && FKIT[tk] && !isBrood(b.owner)) { this.root.remove(A.tur.g); A.tur.free && A.tur.free(); A.tur = null; this.addons(b); return; } }
+      this.dress(b); }
     kitDone.clear();
   },
+});
+
+// ---------- v5.7: detailed defences for the human armies ----------
+// The combat code keeps its own groups and pivots; this only swaps the simple stand-in shapes for the modelled parts once the kit has arrived.
+const DKMAT = {}, dkMat = (key, hex) => DKMAT[key + hex] ||= (() => { const c = new THREE.Color(hex), gi = { value: 1.7 };
+  return kitMat({ mask: 'k_' + key, u: { t1: c, t2: c.clone().multiplyScalar(.55), gl: c, gi }, scale: 3.2, lift: { c: .42, a: .6 }[key[0]] ?? .56, sat: { c: 1.05, a: 1.08 }[key[0]] ?? .74, gain: 1.2, dust: .1, bump: .8 }); })();
+const dkKey = o => REAL && o && FKEY[RACE[o]] ? FKEY[RACE[o]] + '_def' : null;
+const SHT = { value: 0 }, SHGEO = new THREE.SphereGeometry(1, 48, 24, 0, TAU, 0, Math.PI / 2);
+function shieldMat(hex, bio) {   // energy dome: bright rim, hexagon cells that shimmer (a veined membrane for the Brood)
+  const c = new THREE.Color(hex), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: c }, uT: SHT, uK: { value: 1 }, uB: { value: bio ? 1 : 0 } },
+    vertexShader: 'varying vec3 vN,vV,vP; void main(){ vP=position; vec4 q=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-q.xyz); gl_Position=projectionMatrix*q; }',
+    fragmentShader: `varying vec3 vN,vV,vP; uniform vec3 uC; uniform float uT,uB,uK;
+      float hx(vec2 p){ p=abs(p); return max(dot(p,vec2(.5,.8660254)),p.x); }
+      float cell(vec2 p){ vec2 r=vec2(1.,1.7320508),h=r*.5,a=mod(p,r)-h,b=mod(p-h,r)-h; vec2 g=dot(a,a)<dot(b,b)?a:b; return smoothstep(.41,.49,hx(g)); }
+      void main(){ float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2), y=clamp(vP.y,0.,1.); vec2 p=vP.xz/(1.+y)*7.; float w=.5+.5*sin(uT*1.6-y*9.+atan(vP.z,vP.x)*2.);
+        float g=mix(cell(p),smoothstep(.75,1.,sin(p.x*3.+sin(p.y*2.1)*1.6)*sin(p.y*2.7+cos(p.x*1.7)*1.8)*.5+.5)*.8,uB), a=f*.42+g*(.05+.13*w*w+f*.3)+.015+smoothstep(.07,0.,y)*.3;
+        gl_FragColor=vec4(uC*(1.+f*.6+g*.35)+vec3(.12)*f,clamp(a*uK,0.,.85));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` }); m.color = c; return m; }
+let BANDTEX = null; const bandTex = () => BANDTEX ||= (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'), R = rng(5); const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#fff'); g.addColorStop(.12, '#444'); g.addColorStop(.5, '#1c1c1c'); g.addColorStop(.88, '#444'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.fillRect(0, 0, 256, 64);
+  x.strokeStyle = '#fff'; for (let k = 0; k < 4; k++) { x.lineWidth = 1 + R() * 1.4; x.beginPath(); const y0 = 12 + k * 13; for (let i = 0; i <= 32; i++) { const y = y0 + (i % 32 ? (R() - .5) * 13 : 0); i ? x.lineTo(i * 8, y) : x.moveTo(0, y); } x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(8, 1); return t; })();
+const DPICS = ['gun1', 'gun2', 'gun3', 'flak', 'walls1', 'walls2', 'walls3', 'tesla', 'sniper', 'mines', 'art', 'bar', 'dome', 'shield', 'pump', 'hosp', 'radar']; const dpGot = {};
+const _addonsD = Game.prototype.addons, _animD = Game.prototype.animAddons;
+Object.assign(Game.prototype, {
+  addons(b) { _addonsD.call(this, b); this.dress(b); },
+  dress(b) {
+    const A = b.add; if (!REAL || !A || !b.owner) return; const bio = isBrood(b.owner);
+    if (b.owner === 1 && !this.demo && !dpGot[RACE[1]]) { dpGot[RACE[1]] = DPICS.map(k => { const i = new Image(); i.src = codexSrc('d_' + k); return i; }); }   // menu pictures are ready before the menu is opened
+    if (A.dome && !A.dome.dk) { const o = A.dome; o.dk = 1; o.g.geometry = SHGEO; o.g.material = shieldMat(FAC[b.owner].hex, bio); o.g.renderOrder = 5; o.g.castShadow = o.g.receiveShadow = false; } else if (A.dome) A.dome.g.material.wireframe = false;
+    const key = dkKey(b.owner); if (!key) return; const K = FKIT[key]; if (!K) { if (Object.keys(A).some(k => A[k] && A[k].g)) wantKits([key], true); return; }
+    const mat = dkMat(key, FAC[b.owner].hex), near = this.dkNear ? 1 : 0, N = n => K.nodes.find(q => q.n === n);
+    const part = (n, to, y = 0) => { const q = N(n), m = new THREE.Mesh(near ? q.hi : q.lo, mat); m.userData.geo = [q.lo, q.hi]; m.castShadow = m.receiveShadow = true; m.position.y = y; to.add(m); (o.dkm ||= []).push(m); return m; };
+    const inst = (n, to, c) => { const q = N(n), m = new THREE.InstancedMesh(near ? q.hi : q.lo, mat, c); m.userData.geo = [q.lo, q.hi]; m.castShadow = !!near && n[0] === 'w'; m.userData.wall = n[0] === 'w'; m.receiveShadow = true; m.frustumCulled = false; to.add(m); (o.dkm ||= []).push(m); return m; };
+    const strip = (g, keep) => { for (const c of [...g.children]) if (c.isMesh && c !== keep) g.remove(c); }; let o; const d = new THREE.Object3D(), T = this.terrain;
+    for (const k of ['tur', 'art', 'dome2', 'tes', 'snp', 'pmp', 'hsp', 'rdr', 'wal', 'bar', 'min']) { o = A[k]; if (!o || o.dk || o.bio || o.org) continue; o.dk = 1; const g = o.g; if (k !== 'bar' && k !== 'min') strip(g, o.ball);
+      if (k === 'tur') { const h = o.A.head; strip(h); h.position.y = .07; part('gunb', g); part('gun' + Math.min(3, b.gun), h); if (b.flak) part('flak', h, b.gun >= 3 ? .19 : .155); }
+      if (k === 'art') { strip(o.yaw); strip(o.tip); part('artb', g); part('arth', o.yaw); }
+      if (k === 'dome2') { strip(o.radar); part('domeb', g); part('domer', o.radar); }
+      if (k === 'tes') part('tesla', g);
+      if (k === 'snp') { strip(o.head); part('sniperb', g); part('sniperh', o.head); }
+      if (k === 'pmp') { strip(o.beam); part('pumpb', g); part('pumpm', o.beam); }
+      if (k === 'hsp') part('hosp', g);
+      if (k === 'rdr') { strip(o.spin); part('radarb', g); part('radarh', o.spin); }
+      if (k === 'wal') { const Rr = b.def.r * BS * 1.32, keep = []; for (let i = 0; i < 16; i++) if (i % 8 !== 3) keep.push(i); const m = inst('wall' + b.walls, g, keep.length), sx = TAU * Rr / 16 / .28;
+        keep.forEach((i, j) => { const a = (i + .5) / 16 * TAU + b.i, x = Math.cos(a) * Rr, z = Math.sin(a) * Rr; d.position.set(x, Math.max(b.y - .05, T.heightAt(b.x + x, b.z + z)) - .008, z); d.rotation.set(0, Math.PI / 2 - a, 0); d.scale.set(sx, 1.12, 1.12); d.updateMatrix(); m.setMatrixAt(j, d.matrix); }); }
+      if (k === 'bar') { for (const c of [...g.children]) if (c.isMesh && c.material === MAT.dark) g.remove(c); const m = inst('pylon', g, o.pts.length); o.pts.forEach(([x, z], j) => { d.position.set(x, 0, z); d.rotation.set(0, Math.PI / 2 - Math.atan2(z, x), 0); d.scale.setScalar(1.1); d.updateMatrix(); m.setMatrixAt(j, d.matrix); }); o.band.material.map = bandTex(); o.band.material.needsUpdate = true; }
+      if (k === 'min') { const q = N('mine'), old = o.body; o.body = inst('mine', g, o.n); g.remove(old); o.dot.geometry = new THREE.SphereGeometry(.011, 8, 6).translate(0, .022, 0); this.setMines(b); }
+    }
+  },
+  animAddons(dt, time) { _animD.call(this, dt, time); if (!REAL) return; SHT.value = time; if (BANDTEX) BANDTEX.offset.x = time * .35;
+    const near = !!(this.V.zoom >= 1.8 || window.__hiLOD); if (near === !!this.dkNear) return; this.dkNear = near;
+    for (const b of this.bases) for (const k in b.add) { const o = b.add[k]; if (o && o.dkm) for (const m of o.dkm) { m.geometry = m.userData.geo[near ? 1 : 0]; if (m.isInstancedMesh) m.castShadow = near && m.userData.wall; } } },
 });
 
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
@@ -4930,19 +5002,20 @@ class UI {
   }
   closeUpg() { this.upB = null; this.upSig = null; $('#upg').classList.add('hide'); }
   renderUpg() {
-    const b = this.upB, g = this.G; if (!b) return; const el = $('#upg'), cash = g.cash[1], top = el.scrollTop;
+    const b = this.upB, g = this.G; if (!b) return; const el = $('#upg'), cash = g.cash[1], top = el.scrollTop, foc = el.contains(document.activeElement) && document.activeElement.dataset.k;
+    const pic = k => `<span class="p${/walls|_bar$/.test(k) ? ' w' : ''}"><img src="${codexSrc(k)}" alt="" decoding="sync" draggable="false"></span>`, pips = (l, m) => m > 1 ? `<span class="mk" aria-hidden="true">${'<s class="on"></s>'.repeat(l)}${'<s></s>'.repeat(m - l)}</span>` : '';
     const btn = (k, a, title, desc, state) => { const c = g.price(b, k, a), own = state === 'own';
-      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}><b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : '<i>MAX</i>'}<em>${desc}</em></button>`; };
+      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}>${pic(k === 'lv' ? b.type : 'u_' + a)}<b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : '<i>MAX</i>'}<em>${desc}</em></button>`; };
     // a slot item: shows its next mark, its price, or why it is locked
     const it = (k, title, desc, max = 1) => { const lvl = typeof b[k] === 'number' ? b[k] : b[k] ? 1 : 0, done = lvl >= max, c = done ? 0 : g.price(b, k), why = done ? '' : g.lockWhy(b, k);
       if (isBrood(1) && BUPG[k]) { if (BUPG[k][0]) title = BUPG[k][0]; if (BUPG[k][1]) desc = BUPG[k][1]; }
       const t = typeof title === 'function' ? title(lvl) : title, d = typeof desc === 'function' ? desc(lvl) : desc;
-      return `<button class="u ${done ? 'own' : c && c <= cash ? 'can' : ''}${lvl && !done ? ' up' : ''}" data-k="${k}" data-a="" ${done || !c || c > cash ? 'disabled' : ''}><b>${t}</b>${done ? `<i>✓ ${max > 1 ? 'Max' : 'Built'}</i>` : c ? `<i>$${c}</i>` : `<i>🔒 ${why || 'locked'}</i>`}<em>${d}</em></button>`; };
+      return `<button class="u ${done ? 'own' : c && c <= cash ? 'can' : ''}${lvl && !done ? ' up' : ''}" data-k="${k}" data-a="" ${done || !c || c > cash ? 'disabled' : ''}>${pic('d_' + k + (max > 1 ? Math.min(max, lvl + 1) : ''))}${pips(lvl, max)}<b>${t}</b>${done ? `<i>✓ ${max > 1 ? 'Max' : 'Built'}</i>` : c ? `<i>$${c}</i>` : `<i>🔒 ${why || 'locked'}</i>`}<em>${d}</em></button>`; };
     const u = g.unitOf(b), nextLv = Math.min(3, b.lv + 1), used = g.usedSlots(b), slots = g.slotsOf(b), MK = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'];
-    el.innerHTML = `<div class="pz">⏸ Battle paused while you upgrade</div><h3><span>${b.def.name} · Lv ${b.lv}</span><button class="x" aria-label="Close and resume">×</button></h3>
+    el.innerHTML = `<div class="pz">⏸ Battle paused while you upgrade</div><h3><span>${b.def.name} · Lv ${b.lv}</span><span class="csh" aria-label="Credits">$${Math.floor(cash)}</span><button class="x" aria-label="Close and resume">×</button></h3>
       <small>+$${g.incomeOf(b).toFixed(1)}/s income · ${Math.floor(b.count)}/${Math.round(g.capOf(b))} troops · armour ×${g.defOf(b).toFixed(1)}</small>
       <div class="sec">Base</div><div class="row one">${b.lv < 3 ? btn('lv', '', `Upgrade to Lv ${nextLv}`, `+1 build slot · +35% troops/s · +25% capacity · +12% armour`) : btn('lv', '', 'Max level', 'Fully upgraded')}</div>
-      <div class="sec">Train</div><div class="row">${btn('train', 'inf', uName(1, 'inf'), 'fast, cheap', u === 'inf' ? 'own' : '')}${btn('train', 'tank', uName(1, 'tank'), '4 troops each, hit bases harder', u === 'tank' ? 'own' : '')}${btn('train', 'air', uName(1, 'air'), 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
+      <div class="sec">Train</div><div class="row tr">${btn('train', 'inf', uName(1, 'inf'), 'fast, cheap', u === 'inf' ? 'own' : '')}${btn('train', 'tank', uName(1, 'tank'), '4 troops each, hit bases harder', u === 'tank' ? 'own' : '')}${btn('train', 'air', uName(1, 'air'), 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
       <div class="sec">Build slots <span class="slots" aria-label="${used} of ${slots} slots used">${'<i class="on"></i>'.repeat(used)}${'<i></i>'.repeat(Math.max(0, slots - used))}</span> ${used}/${slots}</div>
       <div class="sec">Defence</div><div class="row">
         ${it('gun', l => l ? `Gun Mk ${MK[Math.min(3, l + 1)]}` : 'Gun Turret', l => ['auto-cannon picks off troops', 'twin barrels, 75% faster', 'quad barrels + armour plates', 'quad-barrel cannon'][l], 3)}
@@ -4959,12 +5032,12 @@ class UI {
         ${it('pump', 'Oil Pump', '+60% income from this base')}
         ${it('hosp', 'Field Hospital', '+0.6 troops/s, heals heroes')}
         ${it('radar', 'Radar', '+30% defence range, sees cloaked')}</div>`;
-    el.classList.remove('hide'); el.scrollTop = top;
+    el.classList.remove('hide'); el.scrollTop = top; if (foc) el.querySelector(`button[data-k="${foc}"]:not(:disabled)`)?.focus({ preventScroll: true });
   }
   hud(time) {
     const g = this.G; if (!this.V.active || !g.bases) return;
     const cn = Math.floor(g.cash[1]); if (cn !== this.cashShown) { this.cashShown = cn; $('#cashN').textContent = cn; }
-    if (this.upB) { const b = this.upB, sig = [b.lv, b.gun, b.flak, b.shield, b.walls, g.usedSlots(b), g.unitOf(b), ...[['lv'], ...SLOTK.map(k => [k]), ['flak'], ['train', 'inf'], ['train', 'tank'], ['train', 'air']].map(([k, a]) => { const c = g.price(b, k, a); return c && c <= g.cash[1]; })].join(); if (sig !== this.upSig) { this.upSig = sig; this.renderUpg(); } }
+    if (this.upB) { const b = this.upB, sig = [cn, b.lv, b.gun, b.flak, b.shield, b.walls, g.usedSlots(b), g.unitOf(b), ...[['lv'], ...SLOTK.map(k => [k]), ['flak'], ['train', 'inf'], ['train', 'tank'], ['train', 'air']].map(([k, a]) => { const c = g.price(b, k, a); return c && c <= g.cash[1]; })].join(); if (sig !== this.upSig) { this.upSig = sig; this.renderUpg(); } }
     const p = g.power(), facs = g.facs;
     $('#power').innerHTML = facs.map(f => `<i style="flex-grow:${Math.max(.001, p[f])};background:${FAC[f].css}"></i>`).join('') + `<i style="flex-grow:${Math.max(.001, p[0] * .5)};background:#a9afb5"></i>`;
     const t = Math.floor(g.time); $('#clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
