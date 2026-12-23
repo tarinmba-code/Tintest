@@ -274,7 +274,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 .cqrow{display:flex;gap:8px}.cqrow .btn{flex:1}
 .cqnews{font:600 12.5px 'Chakra Petch',sans-serif;margin:8px 0;padding:8px 10px;border-radius:10px;background:#efe9d8}.cqnews div{padding:2px 0}
 #btnConq{background:linear-gradient(180deg,#ff6a4d,#c2391f);color:#fff}#btnConq small{display:block;font:600 11px 'Chakra Petch',sans-serif;opacity:.85;letter-spacing:.04em;text-transform:none}
-#scrCamp{background:#0f1410 url(assets/keyart.webp) 46% 45%/cover no-repeat;overflow:hidden;color:#fff}
+#scrCamp{background:#0f1410 url(assets/keyart.webp?v=1242b54b) 46% 45%/cover no-repeat;overflow:hidden;color:#fff}
 #scrCamp::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1220f0 0%,#0f1a12d9 35%,#0c120ce6 100%);pointer-events:none}
 #scrCamp>*{position:relative}
 #scrCamp .bar h2{color:#fff;text-shadow:0 3px 0 #000,0 0 18px #ffd23f55;letter-spacing:.02em}
@@ -391,11 +391,11 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 #loading .bar i{display:block;height:100%;width:4%;background:linear-gradient(#8ef05f,#3fae2c);border-radius:6px;transition:width .25s}
 #loading small{display:block;font:600 13px "Chakra Petch",sans-serif;margin:10px auto 0;color:#fff;text-shadow:0 1px 4px #000c}
 </style>
-<div id="loading"><img class="art" src="assets/keyart.webp" alt="A Titan, tanks, walkers, troops and aircraft from every army battle the towering Brood hero Gorvax under a burning sky"><div class="lt">IRON DOMINION<span>Take every base</span></div><div class="lb"><div class="bar"><i id="loadBar"></i></div><small id="loadMsg" style="max-width:86vw;white-space:normal;overflow-wrap:anywhere;max-height:30vh;overflow:hidden">Deploying forces…</small></div></div>
+<div id="loading"><img class="art" src="assets/keyart.webp?v=1242b54b" alt="A Titan, tanks, walkers, troops and aircraft from every army battle the towering Brood hero Gorvax under a burning sky"><div class="lt">IRON DOMINION<span>Take every base</span></div><div class="lb"><div class="bar"><i id="loadBar"></i></div><small id="loadMsg" style="max-width:86vw;white-space:normal;overflow-wrap:anywhere;max-height:30vh;overflow:hidden">Deploying forces…</small></div></div>
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.4", "date": "23 Dec 2026 00:17", "notes": "Faction bases and firefights v5.4 \u00b7 each army now builds its own way: Vanguard armour modules, Crimson basalt furnaces, Amber desert forts, Spectre crystal spires, on land and at sea; troops slow down and shoot it out with their own weapons; heroes hunt the nearest enemy by themselves, with an Auto button to switch it off"};
+const BUILD = {"v": "5.5", "date": "23 Dec 2026 08:45", "notes": "Loading screen fix v5.5 \u00b7 the realistic battle picture now shows for everyone on the loading and title screens; phones no longer keep old pictures or models after an update", "a": "2aa7a3e5"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -993,12 +993,12 @@ const BLD = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refin
 async function loadReal(onStep) {
   if (!REAL) return; const N = 512, mk = async (pre, srgb) => {
     const data = new Uint8Array(N * N * 4 * RL), cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d', { willReadFrequently: true });
-    const ims = await Promise.all(Array.from({ length: RL }, (_, i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { onStep?.(); ok(im); }; im.onerror = () => no(new Error('texture ' + pre + i)); im.src = `assets/tex/${pre}${i}.webp`; })));
+    const ims = await Promise.all(Array.from({ length: RL }, (_, i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { onStep?.(); ok(im); }; im.onerror = () => no(new Error('texture ' + pre + i)); im.src = `assets/tex/${pre}${i}.webp?v=${BUILD.a}`; })));
     ims.forEach((im, i) => { g.drawImage(im, 0, 0, N, N); data.set(g.getImageData(0, 0, N, N).data, i * N * N * 4); });
     const t = new THREE.DataArrayTexture(data, N, N, RL); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t; };
-  const [a, n, w, sky] = await Promise.all([mk('a'), mk('n'), new THREE.TextureLoader().loadAsync('assets/tex/water.webp'), fetch('assets/tex/sky.json').then(r => r.json())]);
-  await Promise.all(HMASK.map(async k => { const t = await new THREE.TextureLoader().loadAsync(`assets/tex/m_${k}.webp`); t.flipY = false; t.anisotropy = 4; RTEX.m[k] = { value: t }; }));
-  await Promise.all([...OLAND.map(k => 'g_' + k), 'g_def'].map(async k => { const [c, n] = await Promise.all(['c', 'n'].map(p => new THREE.TextureLoader().loadAsync(`assets/tex/${p}_${k}.webp`))); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, n]) { t.flipY = false; t.anisotropy = 4; } RTEX.g[k] = { c, n }; }));
+  const [a, n, w, sky] = await Promise.all([mk('a'), mk('n'), new THREE.TextureLoader().loadAsync(`assets/tex/water.webp?v=${BUILD.a}`), fetch(`assets/tex/sky.json?v=${BUILD.a}`).then(r => r.json())]);
+  await Promise.all(HMASK.map(async k => { const t = await new THREE.TextureLoader().loadAsync(`assets/tex/m_${k}.webp?v=${BUILD.a}`); t.flipY = false; t.anisotropy = 4; RTEX.m[k] = { value: t }; }));
+  await Promise.all([...OLAND.map(k => 'g_' + k), 'g_def'].map(async k => { const [c, n] = await Promise.all(['c', 'n'].map(p => new THREE.TextureLoader().loadAsync(`assets/tex/${p}_${k}.webp?v=${BUILD.a}`))); c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, n]) { t.flipY = false; t.anisotropy = 4; } RTEX.g[k] = { c, n }; }));
   RTEX.a.value = a; RTEX.n.value = n; w.wrapS = w.wrapT = THREE.RepeatWrapping; RTEX.w.value = w;
   const b = atob(sky.d), px = sky.w * sky.h, f = new Float32Array(px * 4);
   for (let i = 0; i < px; i++) { const e = Math.pow(2, b.charCodeAt(i * 4 + 3) - 136); const y = sky.h - 1 - Math.floor(i / sky.w), k = (y * sky.w + i % sky.w) * 4; f[k] = b.charCodeAt(i * 4) * e; f[k + 1] = b.charCodeAt(i * 4 + 1) * e; f[k + 2] = b.charCodeAt(i * 4 + 2) * e; f[k + 3] = 1; }
@@ -1398,7 +1398,7 @@ async function loadEmbedded(loader, url) {
 async function loadAssets(onProgress) {
   const loader = new GLTFLoader(); let done = 0;
   await Promise.all(ASSET_NAMES.map(async n => {
-    const g = await loadEmbedded(loader, `assets/${n}.json`);
+    const g = await loadEmbedded(loader, `assets/${n}.json?v=${BUILD.a}`);
     const mk = REAL && /^r_(h_\d|titan)(_lo)?$/.test(n); g.scene.traverse(o => { if (o.isMesh) { if (mk) o.geometry.userData.mk = 1; o.castShadow = true; o.receiveShadow = true; o.geometry.userData.shared = true; } });
     ASSET[n.replace(/^r_(h_\d(?:_lo)?|titan(?:_lo)?)$/, '$1')] = g.scene; onProgress?.(++done / ASSET_NAMES.length);
   }));
