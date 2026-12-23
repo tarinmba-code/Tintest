@@ -208,6 +208,15 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 #abil .ab:active{translate:0 2px}#abil .ab:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
 #bottombar .pill{flex:none;min-width:0;width:var(--tl);height:calc(var(--tl) + 5px);margin-bottom:5px;padding:0;border:0;border-radius:12px;background:linear-gradient(#151c23e6,#0a0e12f0);box-shadow:inset 0 0 0 1px #ffffff59,0 6px 18px #0007;font:400 15px/1.1 "Black Ops One",sans-serif}#bottombar .pill small{font:700 10px/1 "Chakra Petch",sans-serif;opacity:.85;margin-top:3px}
 #btnZoom.zoomb{bottom:calc(var(--deck) + 8px);width:var(--tl);height:calc(var(--tl) + 2px);border:0;border-radius:12px;background:linear-gradient(#151c23e6,#0a0e12f0);box-shadow:inset 0 0 0 1px #ffffff59,0 6px 18px #0007}
+/* v5.9 painted command pictures */
+.cp{background-size:500% 400%;background-repeat:no-repeat}#abil .ab .pic.cp{inset:0 0 14px;border-radius:9px 9px 0 0;opacity:1}
+#abil .ab.k-auto .pic.cp{filter:grayscale(.95) brightness(.5)}#abil .ab.k-auto.on .pic.cp{filter:none}#abil .ab:has(.cp){box-shadow:inset 0 0 0 1.5px #ffffff42;background:#141a20}#abil .ab.armed:has(.cp){box-shadow:inset 0 0 0 2.5px #ffd23f}#abil .ab .pic.cp::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px #ffffff3d}#abil .ab.armed .pic.cp::after{box-shadow:inset 0 0 0 2.5px #ffd23f}#abil .ab.k-auto.on .pic.cp::after{box-shadow:inset 0 0 0 2px #7dff8e}
+.intel span.cdx.cp{width:64px;height:64px;border-radius:12px;display:block}.intel>div:has(span.cdx){grid-template-columns:64px minmax(0,1fr)}
+/* v5.9 the Brood's Mutation Pit */
+.es{display:inline-block;width:.72em;height:.72em;border-radius:50% 50% 50% 0;transform:rotate(135deg);background:radial-gradient(circle at 60% 35%,#ffc2ea,#d72c93 50%,#6d1150);margin-right:.42em;vertical-align:-.02em}.es.big{width:19px;height:19px;margin:0 3px 0 0}
+.arm.hive .rank{background:radial-gradient(120% 160% at 10% 0,#6d1b52,#2a0d24 70%)}.arm.hive .rank .rk{background:radial-gradient(circle at 35% 30%,#ffd9f1,#e0409f 50%,#7a1458);box-shadow:0 0 0 2px #e0409f55;color:#2a0d24}.arm.hive .rank small{color:#e5bfd6}
+.arm.hive .rbar i{background:linear-gradient(90deg,#e0409f,#ffb3dd)}.arm.hive .lvbar i.on{background:#c42d86}.arm.hive .it b em,.arm.hive .it span strong,.arm.hive .cnt{color:#a01d6b}.arm.hive .funds,.arm.hive .nextu b{color:#8a1a5d}
+.arm.hive .atabs button.on{background:#3a1030;color:#ff9fd6}.arm.hive .atabs button{letter-spacing:.02em}.arm.hive .buy{background:linear-gradient(#ffeaf6,#f7b3da)}.arm.hive .btn.go{background:#d8479c;color:#fff}
 /* v5.7 base upgrade cards: a picture of the real thing on every card */
 #upg{width:min(94vw,430px)}
 #upg button.u{padding:5px 5px 7px;gap:2px;justify-content:flex-start;position:relative;min-width:0;overflow:hidden}
@@ -450,7 +459,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.8", "date": "23 Dec 2026 10:24", "notes": "Pictures for every base upgrade v5.8 \u00b7 the base menu now shows a picture of each defence, troop type and building, with level marks on guns and walls and your credits at the top; turrets, walls, towers, mines, artillery, missile domes, pumps, hospitals and radars are rebuilt in detail, in a different style for each human faction; a new energy dome for the Shield", "a": "2aa7a3e5"};
+const BUILD = {"v": "5.9", "date": "23 Dec 2026 12:08", "notes": "The Brood speaks for itself v5.9 \u00b7 every command button is now a painted scene from the game: jets, paratroopers, wyrms, lasers and fire; new detailed jets, transports and paratroopers fly in battle, and the Brood sends Wyrms and living egg pods instead of planes; playing the Brood, the Armory is now the Mutation Pit: every upgrade, rank, elite brood and label has its own hive name and colours; the base menu, war map and victory screens follow", "a": "2aa7a3e5"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -2568,7 +2577,7 @@ const starTotal = P => (P.stars || []).reduce((a, b) => a + (b || 0), 0);
 const MERIT_TIERS = ['Field Marshal', 'Supreme Commander', 'Grand Warlord', 'Iron Legend', 'Dominion Eternal'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 const meritNeed = k => 250 * k + 25 * k * k;           // total Merit for the k-th rank above Field Marshal
-const rankName = r => r < 9 ? RANKS[r] : (() => { const k = r - 9, t = Math.floor(k / 5); return t < MERIT_TIERS.length - 1 ? `${MERIT_TIERS[t]} ${ROMAN[k % 5]}` : `${MERIT_TIERS[MERIT_TIERS.length - 1]} ${k - 5 * (MERIT_TIERS.length - 1) + 1}`; })();
+const rankName = r => { const bio = isBrood(1), RANK = bio ? HIVE_RANKS : RANKS, MERIT = bio ? HIVE_TIERS : MERIT_TIERS; return r < 9 ? RANK[r] : (() => { const k = r - 9, t = Math.floor(k / 5); return t < MERIT.length - 1 ? `${MERIT[t]} ${ROMAN[k % 5]}` : `${MERIT[MERIT.length - 1]} ${k - 5 * (MERIT.length - 1) + 1}`; })(); };
 const rankOf = P => { const s = starTotal(P); let r = 0; while (r < 9 && s >= RANK_STARS[r + 1]) r++; if (r === 9) { const m = P.merit || 0; let k = 0; while (m >= meritNeed(k + 1)) k++; r += k; } return r; };
 const meritFor = (win, stars, si) => win ? 20 + 10 * stars + 2 * si : 5;
 const armCap = (it, r) => r < it.rank ? 0 : Math.min(it.max, 3 + 2 * (r - it.rank));
@@ -3038,7 +3047,7 @@ class Game {
     const mine = this.bases.filter(x => x.owner === 1); if (!mine.length) return false;
     const src = mine.filter(x => x !== b).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0] || mine[0];
     const R = RESERVE[k], el = 1 + this.pe('elite'), sq = this.spawnSquad(src, b, Math.round(R.n * el), R.unit); sq.mult = (sq.mult || 1) * R.mult * el; sq.spd = R.spd; sq.elite = k;
-    this.res[k]--; this.emit('reserve', k); this.fx.ring(src.x, src.y + .2, src.z, 0xffd23f, .3, 1.6, .7); AUD.sfxPlay('ready'); AUD.say(R.say, 'res' + k);
+    this.res[k]--; this.emit('reserve', k); this.fx.ring(src.x, src.y + .2, src.z, 0xffd23f, .3, 1.6, .7); AUD.sfxPlay('ready'); AUD.say(resOf(k).say, HW('res', 'hres') + k);
     return true;
   }
   use(k, b) {
@@ -3102,7 +3111,7 @@ class Game {
       p.traverse(o => o.castShadow = true); this.root.add(p); planes.push(p);
     }
     this.flights.push({ k, b, dx, dz, t: 0, dur: k === 'air' ? 2.4 : 2.8, planes, hit: false, chutes: [] });
-    AUD.sfxPlay(k === 'air' ? 'jets' : 'plane'); AUD.say(k === 'air' ? 'Airstrike inbound' : 'Paratroopers deployed', k);
+    AUD.sfxPlay(k === 'air' ? 'jets' : 'plane'); AUD.say(k === 'air' ? HW('Airstrike inbound', 'Wyrms dive') : HW('Paratroopers deployed', 'Pods away'), HW('', 'h') + k);
   }
   updFlights(dt) {
     for (const F of this.flights) {
@@ -3116,13 +3125,13 @@ class Game {
       if (!F.hit && u > .5) {
         F.hit = true; const b = F.b;
         if (F.k === 'air') {
-          for (let i = 0; i < 5; i++) setTimeout(() => { this.fx.explosion(b.x + (Math.random() - .5) * .8, b.y + .1, b.z + (Math.random() - .5) * .8, 1.1); AUD.sfxPlay('boom', .8); this.fx.shake(.18); }, i * 110);
+          for (let i = 0; i < 5; i++) setTimeout(() => { { const x = b.x + (Math.random() - .5) * .8, z = b.z + (Math.random() - .5) * .8; F.bio ? this.bioSplat(x, b.y + .1, z, 1.1) : this.fx.explosion(x, b.y + .1, z, 1.1); } AUD.sfxPlay('boom', .8); this.fx.shake(.18); }, i * 110);
           if (b.owner !== 1) b.count = Math.max(0, b.count - Math.min(b.count * .4 + 4, 45) * (b.dome ? .3 : 1));
           for (const s of this.squads) if (s.owner !== 1 && Math.hypot(s.x - b.x, s.z - b.z) < 1) s.n *= .4;
           b.hitT = .5; this.heat += .3;
         } else {
           for (let i = 0; i < 3; i++) {
-            const c = new THREE.Group(); mk(new THREE.SphereGeometry(.14, 10, 6, 0, TAU, 0, Math.PI / 2), MAT.white, 0, .3, 0, c); box(.05, .1, .04, MAT.olive, 0, 0, 0, c);
+            const c = mkChute();
             c.position.set(b.x + (i - 1) * .3, 2.1, b.z + (Math.random() - .5) * .3); this.root.add(c); F.chutes.push(c);
           }
         }
@@ -3132,7 +3141,7 @@ class Game {
         F.landed = true; this.arrive({ to: F.b, n: 15, owner: 1, U: UNIT.inf }); this.fx.dust(F.b.x, F.b.y, F.b.z);
       }
     }
-    this.flights = this.flights.filter(F => { if (F.t < F.dur + (F.k === 'drop' && !F.landed ? 2 : 0)) return true; for (const p of [...F.planes, ...F.chutes]) { this.root.remove(p); p.traverse(o => o.geometry?.dispose()); } return false; });
+    this.flights = this.flights.filter(F => { if (F.t < F.dur + (F.k === 'drop' && !F.landed ? 2 : 0)) return true; for (const p of [...F.planes, ...F.chutes]) { this.root.remove(p); p.traverse(o => { if (!o.userData.shared) o.geometry?.dispose(); }); } return false; });
   }
   updStrikes(dt) {
     for (const S of this.strikes) {
@@ -3171,7 +3180,7 @@ class Game {
   }
   draw(dt, time) {
     this.updLights(time);
-    const K = this.kit, T = this.terrain; K.begin();
+    const K = this.kit, T = this.terrain; K.begin(); for (const F of this.flights) if (F.bio) for (const p of F.planes) K.wyrmAt(p.position.x, p.position.y, p.position.z, p.rotation.y, p.rotation.z, 1);
     for (const s of this.squads) {
       const hid = this.fogOn && s.owner !== 1 && !s.vis; if (s.hero) s.hero.visible = !hid; else if (hid) continue;
       if (s.hero) { const H = s.hero, P = H.userData, h = Math.max(0, T.heightAt(s.x, s.z));
@@ -4565,6 +4574,59 @@ Object.assign(Game.prototype, {
     for (const b of this.bases) for (const k in b.add) { const o = b.add[k]; if (o && o.dkm) for (const m of o.dkm) { m.geometry = m.userData.geo[near ? 1 : 0]; if (m.isInstancedMesh) m.castShadow = near && m.userData.wall; } } },
 });
 
+// ---------- v5.9: the Brood's own vocabulary ----------
+// Same upgrades, levels, prices and save data as every other army. Only the words (and the Armory's colours) change while you play the Brood.
+const HW = (human, hive) => isBrood(1) ? hive : human;
+const HIVE_TABS = { troops: 'Swarm', bases: 'Hives', command: 'Instinct', tech: 'Genes', units: 'Elites' };
+const HIVE_ARM = {
+  train: ['Fertile Eggs', '% spawning speed'], fire: ['Acid Blood', '% damage to bases'], move: ['Long Sinews', '% swarm speed'], recruit: ['Swollen Nests', '% brood capacity'],
+  chest: ['Fat Reserves', ' biomass at the start'], income: ['Deep Roots', '% biomass income'], fort: ['Bone Shell', '% hive toughness'], eng: ['Quick Growth', '% hive growth cost'], plunder: ['Corpse Feast', '% biomass from captured bases'],
+  hero: ['Alpha Blood', '% hero rebirth time, +4 hero hide/lv'], depot: ['Egg Clutches', ' clutches per elite brood'], air: ['Wing Frenzy', '% Bile & Pods cooldown'], elite: ['Royal Marrow', '% elite brood size & power'], lance: ['Wyrm Hunger', '% Burrow Wyrm rest time'],
+  infArm: ['Layered Chitin', '% Skitter toughness'], infDmg: ['Serrated Claws', '% Skitter damage'], tankArm: ['Bone Plating', '% Ravager toughness'], tankDmg: ['Corrosive Bile', '% Ravager damage'], airArm: ['Scaled Wings', '% Wyrm toughness'], airDmg: ['Venom Breath', '% Wyrm damage'],
+  titanArm: ['Second Heart', '% Titan toughness'], titanDmg: ['Rending Talons', '% Titan damage'],
+};
+const HIVE_RES = {
+  cmd: { name: 'Silent Stalkers', short: 'Stalkers', say: 'Stalkers slip out', desc: '20 elite Skitters · 40% faster · bite 60% harder' },
+  siege: { name: 'Ram Herd', short: 'Rams', say: 'The herd charges', desc: '6 heavy Ravagers · double damage to bases' },
+  wing: { name: 'Wyrm Flight', short: 'Wyrms', say: 'Wyrms take wing', desc: '15 Wyrms · fly over towers and water' },
+  legion: { name: 'Skitter Flood', short: 'Flood', say: 'The flood is loose', desc: '45 frenzied Skitters · bite 50% harder' },
+  spear: { name: 'Crusher Herd', short: 'Crushers', say: 'Crushers break through', desc: '10 giant Ravagers · 2.4× damage to bases' },
+  carrier: { name: 'Sky Swarm', short: 'Swarm', say: 'The sky darkens', desc: '32 hunting Wyrms · ignore terrain, bite 70% harder' },
+};
+const RES_SHORT = { cmd: 'Commando', siege: 'Siege', wing: 'Gunship', legion: 'Legion', spear: 'Spear', carrier: 'Carrier' };
+const armName = (k, it) => HW(it.name, (HIVE_ARM[k] || [it.name])[0]), armFx = (k, it) => HW(it.fx, (HIVE_ARM[k] || [0, it.fx])[1]);
+const resOf = k => HW(RESERVE[k], Object.assign({}, RESERVE[k], HIVE_RES[k])), resShort = k => HW(RES_SHORT[k], HIVE_RES[k].short);
+const HIVE_RANKS = ['Larva', 'Hatchling', 'Crawler', 'Stalker', 'Spinehide', 'Nest Keeper', 'Hive Warden', 'Swarm Caller', 'Elder Maw', 'Apex Maw'];
+const HIVE_TIERS = ['Apex Maw', 'Deep Hunger', 'Land Swallower', 'Ancient Nightmare', 'Endless Brood'];
+const HIVE_PERK = { oil: ['Ichor Wells', '+6% biomass income'], industry: ['Birthing Grounds', '+5% spawning speed'], mines: ['Marrow Veins', '+$60 biomass at the start'], fortress: ['Carapace Ridge', '+5% hive toughness'], academy: ['Killing Grounds', '+4% swarm damage'], capital: ['Heartland', '+6% income, spawning, toughness & damage'] };
+const cqPerk = k => HW(CQ_PERK[k], Object.assign({}, CQ_PERK[k], { name: HIVE_PERK[k][0], txt: HIVE_PERK[k][1], ico: { oil: '🩸', industry: '🥚', mines: '🦴', fortress: '🐚', academy: '🦷', capital: '★' }[k] }));
+const pay = n => HW('$' + n, `<i class="es" aria-hidden="true"></i>${n}`);   // Armory currency: war funds, or the essence the hive has eaten
+
+// ---------- v5.9: detailed jets, transports and paratroopers; the Brood send Wyrms and living drop pods instead of planes ----------
+const FLYKIT = 'v_fly', flyPart = (n, own = 1) => { const K = REAL && FKIT[FLYKIT]; if (!K) return null; const q = K.nodes.find(q => q.n === n), m = new THREE.Mesh(q.hi, dkMat(FLYKIT, n === 'pod' ? 0xd23a8e : FAC[own].hex)); m.userData.shared = 1; m.castShadow = true; const g = new THREE.Group(); g.add(m); return g; };
+const BILE = new THREE.SphereGeometry(.07, 12, 9), BILEM = new THREE.MeshStandardMaterial({ color: 0xc8327f, emissive: 0xa01060, emissiveIntensity: .9, roughness: .2 });
+// painted command pictures, one 5 x 4 sheet (cmds.py)
+const CMDS = ['auto1', 'auto5', 'rally', 'roar', 'strike', 'blast', 'barrage', 'erupt', 'bomb1', 'bomb5', 'drop1', 'drop5', 'laser', 'worm', 'inferno', 'rail', 'storm', 'orbital', 'spores'];
+const cmdKey = k => { const B = isBrood(1); if (k.startsWith('sp')) return { 1: 'orbital', 2: 'inferno', 3: 'rail', 4: 'storm', 5: 'spores' }[RACE[+k.slice(2)]]; return { auto: B ? 'auto5' : 'auto1', hs1: B ? 'roar' : 'rally', hs2: B ? 'blast' : 'strike', ult: B ? 'erupt' : 'barrage', air: B ? 'bomb5' : 'bomb1', drop: B ? 'drop5' : 'drop1', lance: B ? 'worm' : 'laser' }[k]; };
+const cmdPic = (k, cls = 'pic cp') => { const i = CMDS.indexOf(cmdKey(k)); return REAL && i >= 0 ? `<span class="${cls}" aria-hidden="true" style="background-image:url('assets/codex/r/cmds.webp?v=${BUILD.v}');background-position:${i % 5 * 25}% ${(i / 5 | 0) * 100 / 3}%"></span>` : null; };
+const mkChute = () => { const g = flyPart(isBrood(1) ? 'pod' : 'chute'); if (g) { g.children[0].scale.setScalar(isBrood(1) ? 1.15 : 1.25); return g; }
+  const c = new THREE.Group(); mk(new THREE.SphereGeometry(.14, 10, 6, 0, TAU, 0, Math.PI / 2), MAT.white, 0, .3, 0, c); box(.05, .1, .04, MAT.olive, 0, 0, 0, c); return c; };
+const _flightA = Game.prototype.flight, _updFlA = Game.prototype.updFlights, _loadA = Game.prototype.load;
+Object.assign(Game.prototype, {
+  load(i, demo) { const r = _loadA.apply(this, arguments); if (REAL && !demo && !FKIT[FLYKIT]) wantKits([FLYKIT], true); return r; },
+  flight(k, b) {
+    _flightA.call(this, k, b); const F = this.flights[this.flights.length - 1], bio = isBrood(1), src = bio ? 1 : flyPart(k === 'air' ? 'jet' : 'cargo'); if (!src) return;
+    F.planes.forEach(p => { p.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); p.clear(); if (!bio) { const g = flyPart(k === 'air' ? 'jet' : 'cargo'); g.scale.setScalar(k === 'air' ? 1.15 : 1.05); p.add(g); } });
+    if (bio) { F.bio = true; if (k === 'drop') for (let i = 0; i < 2; i++) { const g = new THREE.Group(); this.root.add(g); F.planes.push(g); } }
+  },
+  updFlights(dt) {
+    _updFlA.call(this, dt);
+    for (const F of this.flights) { if (F.k !== 'air') continue; const u = F.t / F.dur;   // the load falls just before it goes off
+      if (!F.bombs && u > .36 && !F.hit) { F.bombs = []; for (let i = 0; i < 6; i++) { const g = F.bio ? new THREE.Mesh(BILE, BILEM) : flyPart('bomb'); if (!g) break; g.userData.shared = 1; g.position.set(F.b.x + (Math.random() - .5) * .9 - F.dx * .9, 2.1 + Math.random() * .25, F.b.z + (Math.random() - .5) * .9 - F.dz * .9); g.rotation.set(.9, Math.atan2(F.dx, F.dz), 0, 'YXZ'); this.root.add(g); F.bombs.push(g); } }
+      if (F.bombs) for (const g of F.bombs) { g.position.x += F.dx * dt * 2.6; g.position.z += F.dz * dt * 2.6; g.position.y -= dt * 6.2; if (g.position.y < F.b.y + .1) { this.root.remove(g); g.visible = false; } } }
+  },
+});
+
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
 class View {
   constructor() {
@@ -4918,7 +4980,7 @@ class UI {
         <div class="foes">${s.enemies.map(e => `<div class="side" style="--c:${FAC[e].css}">${por(FAC[e].key)}<b>${facShort(FAC[e])}</b><small>${FAC[e].cmd.split(' ').slice(-1)[0]}</small></div>`).join('')}</div></div>
       ${s.enemies.map(e => `<div class="fq" style="--c:${FAC[e].css}">“${FAC[e].quote}”<em>${FAC[e].cmd}, ${FAC[e].name}</em><i class="trait"><b>${TRAIT[e].tag}:</b> ${TRAIT[e].txt}</i></div>`).join('')}
       <div class="fq me" style="--c:${FAC[1].css}">${s.brief}<em>${FAC[1].cmd}, Vanguard Coalition</em></div>
-      <div class="tag">New intel</div><div class="intel">${s.intel.map(k => { const [ic, t, d] = INTEL[k]; return `<div>${CODEX[k] ? codexImg(CODEX[k]) : ico(ic)}<div><b>${t}</b><span>${d}</span></div></div>`; }).join('')}${i >= 2 ? s.enemies.map(f => `<div>${codexImg('h_' + RACE[f])}<div><b>Enemy hero: ${HERO_INFO[RACE[f]][0]}</b><span>${HERO_INFO[RACE[f]][1]}</span></div></div>`).join('') : ''}${s.ai && s.ai.lance && s.enemies.some(f => isBrood(f)) ? `<div>${codexImg('worm')}<div><b>${INTEL.worm[1]}</b><span>${INTEL.worm[2]}</span></div></div>` : ''}</div>
+      <div class="tag">New intel</div><div class="intel">${s.intel.map(k => { const [ic, t, d] = INTEL[k]; return `<div>${CODEX[k] ? codexImg(CODEX[k]) : cmdPic({ airstrike: 'air', paradrop: 'drop', lance: 'lance' }[k] || ic, 'cdx cp') || ico(ic)}<div><b>${t}</b><span>${d}</span></div></div>`; }).join('')}${i >= 2 ? s.enemies.map(f => `<div>${codexImg('h_' + RACE[f])}<div><b>Enemy hero: ${HERO_INFO[RACE[f]][0]}</b><span>${HERO_INFO[RACE[f]][1]}</span></div></div>`).join('') : ''}${s.ai && s.ai.lance && s.enemies.some(f => isBrood(f)) ? `<div>${codexImg('worm')}<div><b>${INTEL.worm[1]}</b><span>${INTEL.worm[2]}</span></div></div>` : ''}</div>
       <div class="obj"><b>${diffNow().name}:</b> ${diffNow().desc}. <b>Objective:</b> eliminate ${s.enemies.map(f => FAC[f].name).join(' and ')}. Win under ${Math.floor(s.par / 60)}:${String(s.par % 60).padStart(2, '0')} for 3 stars.</div>
       <div class="row"><button class="btn alt" id="bBack">Back</button><button class="btn go" id="bGo">Deploy</button></div>`);
     $('#bBack').onclick = () => { AUD.sfxPlay('click'); this.closeModal(); AUD.setMode('menu'); };
@@ -4942,14 +5004,14 @@ class UI {
     this.handAnim = { a: hq, b: t }; this.show('#hand');
   }
   buildAbil() {
-    const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['ult', HULT[RACE[1]][3], HULT[RACE[1]][0] + ': ' + HULT[RACE[1]][1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], isBrood(1) ? ['lance', 'Wyrm', 'Burrow wyrm erupts under a base and swallows its garrison'] : ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
+    const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['ult', HULT[RACE[1]][3], HULT[RACE[1]][0] + ': ' + HULT[RACE[1]][1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', HW('Bomb', 'Bile'), HW('Airstrike on an enemy base', 'Wyrms dive and drench a base in bile')], ['drop', HW('Drop', 'Pods'), HW('Paradrop 15 troops onto any base', 'Living pods land 15 Skitters on any base')], isBrood(1) ? ['lance', 'Wyrm', 'Burrow wyrm erupts under a base and swallows its garrison'] : ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
     // command deck: your hero and its skills on the left, then the Titan, support powers and reserves. Pictures = units, symbols = powers.
     const bar = $('#abil'), had = document.activeElement?.closest?.('#abil .ab')?.dataset.k, sx = bar.querySelector('.deck.sup')?.scrollLeft || 0; $('#hud').style.setProperty('--me', FAC[1].css);
     const tile = (k, cls, pic, t, d, st = '') => `<button class="ab k-${k} ${cls}" ${st ? `style="${st}"` : ''} data-k="${k}" aria-label="${d ? `${t}: ${d}` : t}">${pic}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`;
-    const glyph = s => `<span class="pic">${s}</span>`, on = defs.filter(([k]) => g.ab[k] && g.ab[k].on), one = ([k, t, d]) => tile(k, (k.startsWith('sp') ? 'sp' : '') + (k === 'hero' || k === 'titan' ? ' unit' : ''), k === 'hero' ? codexImg('h_' + RACE[1], 'i') + '<em class="lv"></em>' : k === 'titan' ? codexImg('titan', 'i') : glyph(k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]), t, d, k.startsWith('sp') ? `--fc:${FAC[+k.slice(2)].css}` : '');
+    const glyph = s => `<span class="pic">${s}</span>`, on = defs.filter(([k]) => g.ab[k] && g.ab[k].on), one = ([k, t, d]) => tile(k, (k.startsWith('sp') ? 'sp' : '') + (k === 'hero' || k === 'titan' ? ' unit' : ''), k === 'hero' ? codexImg('h_' + RACE[1], 'i') + '<em class="lv"></em>' : k === 'titan' ? codexImg('titan', 'i') : cmdPic(k) || glyph(k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]), t, d, k.startsWith('sp') ? `--fc:${FAC[+k.slice(2)].css}` : '');
     const HK = ['hero', 'hs1', 'hs2', 'ult'], A = on.filter(([k]) => HK.includes(k)).map(one), T = on.filter(([k]) => k === 'titan').map(one), S = on.filter(([k]) => !HK.includes(k) && k !== 'titan' && (!k.startsWith('sp') || g.spHeld(k))).map(one), X = on.filter(([k]) => k.startsWith('sp') && !g.spHeld(k)).map(one);
-    if (g.ab.hs1?.on || g.titanOf?.(1)) (A.length ? A : T).splice(1, 0, tile('auto', '', glyph(ABPIC.auto), 'Auto', 'your hero attacks on its own, on or off'));
-    const Q = Object.keys(RESERVE).filter(k => g.res[k] > 0).map(k => `<button class="ab res unit k-res" data-k="${k}" aria-pressed="false" aria-label="${RESERVE[k].name}, ${g.res[k]} left: ${RESERVE[k].desc}">${codexImg(RESPIC[k], 'i')}<span class="n">×${g.res[k]}</span><div class="t">${{ cmd: 'Commando', siege: 'Siege', wing: 'Gunship', legion: 'Legion', spear: 'Spear', carrier: 'Carrier' }[k]}</div></button>`);
+    if (g.ab.hs1?.on || g.titanOf?.(1)) (A.length ? A : T).splice(1, 0, tile('auto', '', cmdPic('auto') || glyph(ABPIC.auto), 'Auto', 'your hero attacks on its own, on or off'));
+    const Q = Object.keys(RESERVE).filter(k => g.res[k] > 0).map(k => `<button class="ab res unit k-res" data-k="${k}" aria-pressed="false" aria-label="${resOf(k).name}, ${g.res[k]} left: ${resOf(k).desc}">${codexImg(RESPIC[k], 'i')}<span class="n">×${g.res[k]}</span><div class="t">${resShort(k)}</div></button>`);
     const sup = [T, S, Q, X].filter(x => x.length).map(x => x.join('')).join('<i class="sep"></i>');
     bar.innerHTML = ((A.length ? `<div class="deck her" role="toolbar" aria-label="Hero">${A.join('')}</div>` : '') + (sup ? `<div class="deck sup" role="toolbar" aria-label="Support and reserves">${sup}</div>` : '')).replaceAll('loading="lazy"', '');
     for (const t of bar.querySelectorAll('.t')) { const q = t.scrollWidth / t.clientWidth; if (q > 1.18) t.textContent = t.textContent.split(' ').pop(); else if (q > 1) t.style.fontSize = Math.max(8, parseFloat(getComputedStyle(t).fontSize) / q - .1) + 'px'; }   // long skill names shrink to fit
@@ -4957,13 +5019,13 @@ class UI {
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
       if (k === 'auto') { g.setHeroAuto(!g.heroAuto); AUD.sfxPlay('select'); this.hint(g.heroAuto ? 'AUTO ON: your hero hunts the nearest enemy and falls back to repair. Tap Move to give an order any time.' : 'AUTO OFF: your hero holds position and waits for your orders.', 3000); this.updAbil(); return; }
-      if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } this.V.onArm(); return; }
+      if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${resOf(k).name} deploy from your nearest base`, 2500); } this.V.onArm(); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
       if (k === 'hs1') { if (!g.heroRally()) { AUD.sfxPlay('click'); this.msg(`${HSK[RACE[1]].s1[0]} is still recharging`, ''); } this.updAbil(); return; }
       const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
       if (k.startsWith('sp') && !g.spHeld(k)) { AUD.sfxPlay('click'); this.msg(`Retake the ${FAC[+k.slice(2)].name} HQ to use ${HQSP[+k.slice(2)].name}`, 'bad'); return; }
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? (isBrood(1) ? 'Capture a Sat Uplink to wake the Burrow Wyrm' : 'Capture a Sat Uplink to charge the Lance') : 'Still recharging', ''); return; }
-      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'ult' ? `${HULT[RACE[1]][0]}: tap an enemy base` : k === 'hs2' ? `${HSK[RACE[1]].s2[0]}: tap an enemy base` : k === 'titan' ? (g.titanOf(1) ? 'Tap any base: the Titan marches there' : 'Tap a base: the Titan walks out of your Foundry toward it') : 'Tap an enemy base to strike', 2500); this.updAbil();
+      this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? HW('Tap any base to drop paratroopers', 'Tap any base to land your pods') : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'ult' ? `${HULT[RACE[1]][0]}: tap an enemy base` : k === 'hs2' ? `${HSK[RACE[1]].s2[0]}: tap an enemy base` : k === 'titan' ? (g.titanOf(1) ? 'Tap any base: the Titan marches there' : 'Tap a base: the Titan walks out of your Foundry toward it') : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
     this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => { const on = this.V.armed === x.dataset.k; x.classList.toggle('armed', on); x.setAttribute('aria-pressed', on); }); }; this.V.onArm();
   }
@@ -5007,19 +5069,19 @@ class UI {
     const b = this.upB, g = this.G; if (!b) return; const el = $('#upg'), cash = g.cash[1], top = el.scrollTop, foc = el.contains(document.activeElement) && document.activeElement.dataset.k;
     const pic = k => `<span class="p${/walls|_bar$/.test(k) ? ' w' : ''}">${k.startsWith('d_') ? defPic(k.slice(2)) : `<img src="${codexSrc(k)}" alt="" decoding="sync" draggable="false">`}</span>`, pips = (l, m) => m > 1 ? `<span class="mk" aria-hidden="true">${'<s class="on"></s>'.repeat(l)}${'<s></s>'.repeat(m - l)}</span>` : '';
     const btn = (k, a, title, desc, state) => { const c = g.price(b, k, a), own = state === 'own';
-      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}>${pic(k === 'lv' ? b.type : 'u_' + a)}<b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : '<i>MAX</i>'}<em>${desc}</em></button>`; };
+      return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}>${pic(k === 'lv' ? b.type : 'u_' + a)}<b>${title}</b>${own ? `<i>✓ ${HW('Active', 'Hatching')}</i>` : c ? `<i>$${c}</i>` : `<i>${HW('MAX', 'GROWN')}</i>`}<em>${desc}</em></button>`; };
     // a slot item: shows its next mark, its price, or why it is locked
     const it = (k, title, desc, max = 1) => { const lvl = typeof b[k] === 'number' ? b[k] : b[k] ? 1 : 0, done = lvl >= max, c = done ? 0 : g.price(b, k), why = done ? '' : g.lockWhy(b, k);
       if (isBrood(1) && BUPG[k]) { if (BUPG[k][0]) title = BUPG[k][0]; if (BUPG[k][1]) desc = BUPG[k][1]; }
       const t = typeof title === 'function' ? title(lvl) : title, d = typeof desc === 'function' ? desc(lvl) : desc;
-      return `<button class="u ${done ? 'own' : c && c <= cash ? 'can' : ''}${lvl && !done ? ' up' : ''}" data-k="${k}" data-a="" ${done || !c || c > cash ? 'disabled' : ''}>${pic('d_' + k + (max > 1 ? Math.min(max, lvl + 1) : ''))}${pips(lvl, max)}<b>${t}</b>${done ? `<i>✓ ${max > 1 ? 'Max' : 'Built'}</i>` : c ? `<i>$${c}</i>` : `<i>🔒 ${why || 'locked'}</i>`}<em>${d}</em></button>`; };
+      return `<button class="u ${done ? 'own' : c && c <= cash ? 'can' : ''}${lvl && !done ? ' up' : ''}" data-k="${k}" data-a="" ${done || !c || c > cash ? 'disabled' : ''}>${pic('d_' + k + (max > 1 ? Math.min(max, lvl + 1) : ''))}${pips(lvl, max)}<b>${t}</b>${done ? `<i>✓ ${max > 1 ? HW('Max', 'Full') : HW('Built', 'Grown')}</i>` : c ? `<i>$${c}</i>` : `<i>🔒 ${why || 'locked'}</i>`}<em>${d}</em></button>`; };
     const u = g.unitOf(b), nextLv = Math.min(3, b.lv + 1), used = g.usedSlots(b), slots = g.slotsOf(b), MK = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'];
-    el.innerHTML = `<div class="pz">⏸ Battle paused while you upgrade</div><h3><span>${b.def.name} · Lv ${b.lv}</span><span class="csh" aria-label="Credits">$${Math.floor(cash)}</span><button class="x" aria-label="Close and resume">×</button></h3>
-      <small>+$${g.incomeOf(b).toFixed(1)}/s income · ${Math.floor(b.count)}/${Math.round(g.capOf(b))} troops · armour ×${g.defOf(b).toFixed(1)}</small>
-      <div class="sec">Base</div><div class="row one">${b.lv < 3 ? btn('lv', '', `Upgrade to Lv ${nextLv}`, `+1 build slot · +35% troops/s · +25% capacity · +12% armour`) : btn('lv', '', 'Max level', 'Fully upgraded')}</div>
-      <div class="sec">Train</div><div class="row tr">${btn('train', 'inf', uName(1, 'inf'), 'fast, cheap', u === 'inf' ? 'own' : '')}${btn('train', 'tank', uName(1, 'tank'), '4 troops each, hit bases harder', u === 'tank' ? 'own' : '')}${btn('train', 'air', uName(1, 'air'), 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
-      <div class="sec">Build slots <span class="slots" aria-label="${used} of ${slots} slots used">${'<i class="on"></i>'.repeat(used)}${'<i></i>'.repeat(Math.max(0, slots - used))}</span> ${used}/${slots}</div>
-      <div class="sec">Defence</div><div class="row">
+    el.innerHTML = `<div class="pz">⏸ Battle paused while ${HW('you upgrade', 'the hive grows')}</div><h3><span>${b.def.name} · Lv ${b.lv}</span><span class="csh" aria-label="Credits">$${Math.floor(cash)}</span><button class="x" aria-label="Close and resume">×</button></h3>
+      <small>+$${g.incomeOf(b).toFixed(1)}/s ${HW('income', 'biomass')} · ${Math.floor(b.count)}/${Math.round(g.capOf(b))} ${HW('troops', 'brood')} · ${HW('armour', 'hide')} ×${g.defOf(b).toFixed(1)}</small>
+      <div class="sec">${HW('Base', 'Hive')}</div><div class="row one">${b.lv < 3 ? btn('lv', '', HW(`Upgrade to Lv ${nextLv}`, `Grow to Lv ${nextLv}`), HW('+1 build slot · +35% troops/s · +25% capacity · +12% armour', '+1 growth bud · spawns 35% faster · +25% brood · +12% hide')) : btn('lv', '', HW('Max level', 'Fully grown'), HW('Fully upgraded', 'The heart can swell no further'))}</div>
+      <div class="sec">${HW('Train', 'Hatch')}</div><div class="row tr">${btn('train', 'inf', uName(1, 'inf'), HW('fast, cheap', 'quick, hungry, many'), u === 'inf' ? 'own' : '')}${btn('train', 'tank', uName(1, 'tank'), HW('4 troops each, hit bases harder', 'each worth 4, crush bases'), u === 'tank' ? 'own' : '')}${btn('train', 'air', uName(1, 'air'), 'fly over rivers & towers', u === 'air' ? 'own' : '')}</div>
+      <div class="sec">${HW('Build slots', 'Growth buds')} <span class="slots" aria-label="${used} of ${slots} slots used">${'<i class="on"></i>'.repeat(used)}${'<i></i>'.repeat(Math.max(0, slots - used))}</span> ${used}/${slots}</div>
+      <div class="sec">${HW('Defence', 'Killing organs')}</div><div class="row">
         ${it('gun', l => l ? `Gun Mk ${MK[Math.min(3, l + 1)]}` : 'Gun Turret', l => ['auto-cannon picks off troops', 'twin barrels, 75% faster', 'quad barrels + armour plates', 'quad-barrel cannon'][l], 3)}
         ${it('walls', l => ['Sandbags', 'Concrete Wall', 'Armour Wall', 'Armour Wall'][l], l => ['+20% armour', 'upgrade to +40% armour', 'upgrade to +65% armour', '+65% armour'][l], 3)}
         ${it('tesla', 'Tesla Coil', 'chain lightning hits 3 squads')}
@@ -5030,7 +5092,7 @@ class UI {
         ${it('dome', 'Missile Dome', 'downs aircraft, blunts air strikes')}
         ${it('shield', 'Shield', 'attackers need 30% more troops')}
         ${b.gun ? it('flak', 'Flak', 'turret also shoots gunships') : ''}</div>
-      <div class="sec">Economy & support</div><div class="row">
+      <div class="sec">${HW('Economy &amp; support', 'Feeding &amp; healing')}</div><div class="row">
         ${it('pump', 'Oil Pump', '+60% income from this base')}
         ${it('hosp', 'Field Hospital', '+0.6 troops/s, heals heroes')}
         ${it('radar', 'Radar', '+30% defence range, sees cloaked')}</div>`;
@@ -5094,7 +5156,7 @@ class UI {
       heroes: `<div class="heroes">${[1, 2, 3, 4, 5].map(f => `<div style="--c:${FACDEF[f].css}">${codexImg('h_' + f, 'big')}<b>${HERO_INFO[f][0]}</b><span class="kv">${FACDEF[f].name}</span><span>${HERO_INFO[f][1]}</span></div>`).join('')}</div><p class="kv">Photographed in the game: these are the same models you command on the battlefield.</p>`,
       bases: Object.entries(BT).map(([k, b]) => `<div class="intel"><div>${codexImg(k)}<div><b>${b.name}</b><span>${b.desc}</span><span class="kv">+${b.prod}/s · cap ${b.cap} · armour ×${b.def}${b.range ? ` · range ${b.range}` : ''}</span></div></div></div>`).join(''),
       units: `<div class="intel">${[['u_inf', 'Infantry', 'Rifle and rocket troops. 1 troop each. The backbone of every army.'], ['u_tank', 'Battle tank', INTEL.tank[2] + ' Carries 4 troops.'], ['u_air', 'Gunship', INTEL.gunship[2] + ' Carries 5 troops.'],
-        ['air', 'Airstrike', INTEL.airstrike[2]], ['drop', 'Paradrop', INTEL.paradrop[2]], ['lance', 'Orbital Lance', INTEL.lance[2]]].map(([i, t, d]) => `<div>${i.startsWith('u_') ? codexImg(i) : ico(i)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>`,
+        ['air', 'Airstrike', INTEL.airstrike[2]], ['drop', 'Paradrop', INTEL.paradrop[2]], ['lance', 'Orbital Lance', INTEL.lance[2]]].map(([i, t, d]) => `<div>${i.startsWith('u_') ? codexImg(i) : cmdPic(i, 'cdx cp') || ico(i)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>`,
       facs: FAC.slice(1).map(f => `<div class="fac">${por(f.key)}<div><b style="color:${f.css}">${f.name}</b><div class="kv">${f.cmd}</div><span style="font-size:14px">${f.blurb}</span></div></div>`).join(''),
     };
     this.modal(`<h2>Field manual</h2><div class="tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}</div><div class="man">${body[tab]}</div><div class="row"><button class="btn go" id="mOk">Got it</button></div>`);
@@ -5107,29 +5169,30 @@ class UI {
     const mer = P.merit || 0, k9 = r - 9, nx = r < 9 ? RANK_STARS[r + 1] : meritNeed(k9 + 1), lo = r < 9 ? RANK_STARS[r] : meritNeed(k9), pct = Math.max(0, Math.min(100, Math.round(((r < 9 ? st : mer) - lo) / (nx - lo) * 100)));
     const fmt = (it, lv) => it.pre ? `${it.pre}${armShow(it, lv)}` : `${it.neg ? '−' : '+'}${armShow(it, lv)}`;
     const bar = (lv, cap, max) => `<div class="lvbar">${Array.from({ length: max }, (_, k) => `<i class="${k < lv ? 'on' : k < cap ? 'op' : 'lk'}"></i>`).join('')}</div>`;
-    const unlocksAt = q => { const l = []; for (const b of Object.values(ARM)) for (const it of Object.values(b.items)) if (it.rank === q) l.push(it.name); for (const k in RESERVE) if (RESERVE[k].rank === q) l.push(RESERVE[k].name); return l; };
+    const unlocksAt = q => { const l = []; for (const b of Object.values(ARM)) for (const [k, it] of Object.entries(b.items)) if (it.rank === q) l.push(armName(k, it)); for (const k in RESERVE) if (RESERVE[k].rank === q) l.push(resOf(k).name); return l; };
     const nextU = unlocksAt(r + 1);
     const row = ([k, it]) => {
+      const nm = armName(k, it), fx = armFx(k, it);
       const lv = P.perk[k] || 0, cap = armCap(it, r);
-      if (!cap) return `<div class="it lock"><div class="tx"><b>${it.name}</b><span>${fmt(it, 1)}${it.fx} at Lv 1</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${rankName(it.rank)}</small></div></div>`;
+      if (!cap) return `<div class="it lock"><div class="tx"><b>${nm}</b><span>${fmt(it, 1)}${fx} at Lv 1</span></div><div class="need">🔒 Rank ${it.rank + 1}<small>${rankName(it.rank)}</small></div></div>`;
       const c = lv < cap ? armCost(it, lv) : 0, maxed = lv >= it.max;
-      return `<div class="it"><div class="tx"><b>${it.name} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${it.fx}</strong>` : `${fmt(it, 1)}${it.fx} at Lv 1`}${c ? ` → ${fmt(it, lv + 1)}` : ''}${it.soft ? ` <small class="cap">${lv >= 20 ? 'past soft cap · steady gains' : `soft cap ${it.pre ? '$' + armCapShow(it) : armCapShow(it) + '%'}`}</small>` : ''}</span>${bar(lv, cap, it.max)}</div>
-        <button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${maxed ? 'MAX' : c ? '$' + c : `🔒 Rank ${it.rank + Math.ceil((lv - 2) / 2) + 1}`}</button></div>`;
+      return `<div class="it"><div class="tx"><b>${nm} <em>Lv ${lv}/${cap}</em></b><span>${lv ? `<strong>${fmt(it, lv)}${fx}</strong>` : `${fmt(it, 1)}${fx} at Lv 1`}${c ? ` → ${fmt(it, lv + 1)}` : ''}${it.soft ? ` <small class="cap">${lv >= 20 ? HW('past soft cap · steady gains', 'past its prime · still growing') : `${HW('soft cap', 'slows near')} ${it.pre ? '$' + armCapShow(it) : armCapShow(it) + '%'}`}</small>` : ''}</span>${bar(lv, cap, it.max)}</div>
+        <button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${maxed ? HW('MAX', 'GROWN') : c ? pay(c) : `🔒 Rank ${it.rank + Math.ceil((lv - 2) / 2) + 1}`}</button></div>`;
     };
-    const units = () => { const cap = resCap(P), el = P.perk.elite || 0; return `<div class="sec">One use each · up to ${cap} of each · deploy from the battle bar</div>` + Object.entries(RESERVE).map(([k, d]) => {
+    const units = () => { const cap = resCap(P), el = P.perk.elite || 0; return `<div class="sec">${HW(`One use each · up to ${cap} of each · deploy from the battle bar`, `Each clutch hatches once · up to ${cap} of each · release from the battle bar`)}</div>` + Object.keys(RESERVE).map(k => { const d = resOf(k);
       const n = P.res[k] || 0, img = codexImg(RESPIC[k]);
       if (r < d.rank) return `<div class="it lock">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}</span></div><div class="need">🔒 Rank ${d.rank + 1}<small>${rankName(d.rank)}</small></div></div>`;
-      return `<div class="it">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}${el ? ` · <strong>+${6 * el}% elite</strong>` : ''}</span></div><div class="cnt">×${n}</div><button class="buy" data-r="${k}" ${n >= cap || d.cost > P.funds ? 'disabled' : ''}>${n >= cap ? 'FULL' : '$' + d.cost}</button></div>`; }).join(''); };
-    const tabs = [...Object.entries(ARM).map(([k, b]) => [k, b.name]), ['units', 'Specials']];
+      return `<div class="it">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}${el ? ` · <strong>+${armShow(ARM_ALL.elite, el)}% ${HW('elite', 'marrow')}</strong>` : ''}</span></div><div class="cnt">×${n}</div><button class="buy" data-r="${k}" ${n >= cap || d.cost > P.funds ? 'disabled' : ''}>${n >= cap ? 'FULL' : pay(d.cost)}</button></div>`; }).join(''); };
+    const tabs = [...Object.entries(ARM).map(([k, b]) => [k, b.name]), ['units', 'Specials']].map(([k, n]) => [k, HW(n, HIVE_TABS[k])]);
     const spent = Object.entries(P.perk).reduce((a, [k, v]) => a + (ARM_ALL[k] ? v : 0), 0);
-    this.modal(`<div class="arm"><div class="tag">Between missions</div><h2>Armory</h2>
-      <div class="rank"><div class="rk">${r + 1}</div><div class="rt"><b>${rankName(r)}</b><small>${r < 9 ? `★ ${st}/${nx} to ${rankName(r + 1)}` : `Merit ${mer}/${nx} to ${rankName(r + 1)} · win any op to earn Merit`} · ${spent} upgrades bought</small><div class="rbar"><i style="width:${pct}%"></i></div></div></div>
-      ${nextU.length ? `<div class="nextu">Next rank unlocks: <b>${nextU.join(' · ')}</b> and raises every cap by 2</div>` : `<div class="nextu">Next rank raises every upgrade cap by 2</div>`}
-      <div class="nextu">Upgrades have diminishing returns — early levels give the most, each line tops out at its cap. Enemies also grow tougher each operation.</div>
-      <div class="funds">${coin}${P.funds} <small>war funds · win missions, earn more on later ops</small></div>
+    this.modal(`<div class="arm ${HW('', 'hive')}"><div class="tag">${HW('Between missions', 'Between hunts')}</div><h2>${HW('Armory', 'Mutation Pit')}</h2>
+      <div class="rank"><div class="rk">${r + 1}</div><div class="rt"><b>${rankName(r)}</b><small>${r < 9 ? `★ ${st}/${nx} to ${rankName(r + 1)}` : `${HW('Merit', 'Dread')} ${mer}/${nx} to ${rankName(r + 1)} · ${HW('win any op to earn Merit', 'every victory spreads Dread')}`} · ${spent} ${HW('upgrades bought', 'mutations grown')}</small><div class="rbar"><i style="width:${pct}%"></i></div></div></div>
+      ${nextU.length ? `<div class="nextu">${HW('Next rank unlocks', 'Next form awakens')}: <b>${nextU.join(' · ')}</b> and ${HW('raises every cap by 2', 'lets every mutation grow 2 levels further')}</div>` : `<div class="nextu">${HW('Next rank raises every upgrade cap by 2', 'Your next form lets every mutation grow 2 levels further')}</div>`}
+      <div class="nextu">${HW('Upgrades have diminishing returns — early levels give the most, each line tops out at its cap. Enemies also grow tougher each operation.', 'Young mutations grow fast, old ones slowly: the first levels change the swarm most. Prey also grows tougher with every hunt.')}</div>
+      <div class="funds">${HW(coin, '<i class="es big" aria-hidden="true"></i>')}${P.funds} <small>${HW('war funds · win missions, earn more on later ops', 'essence · win battles to feed, stronger prey gives more')}</small></div>
       <div class="atabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="alist">${tab === 'units' ? units() : Object.entries(ARM[tab].items).map(row).join('')}</div>
-      <div class="row"><button class="btn go" id="armDone">Done</button></div></div>`);
+      <div class="row"><button class="btn go" id="armDone">${HW('Done', 'Return to the hive')}</button></div></div>`);
     const redraw = () => { const sc = $('#panel').scrollTop; this.armory(); $('#panel').scrollTop = sc; $('#fundsTag').textContent = `${rankName(rankOf(P))} · $${P.funds}`; };
     $('#panel').querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => { AUD.sfxPlay('click'); this.armTab = b.dataset.t; redraw(); }));
     $('#panel').querySelectorAll('.buy').forEach(b => b.addEventListener('click', () => {
@@ -5151,9 +5214,9 @@ class UI {
       <div class="bigstars">${[1, 2, 3].map(k => STAR(k <= stars).replace('<svg', `<svg class="${k <= stars ? 'on' : ''}" style="animation-delay:${k * .25}s"`)).join('')}</div>
       <div class="stats"><div><b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b><span>Time</span></div><div><b>${st.captured}</b><span>Bases captured</span></div><div><b>${C.regs.filter(x => x.owner === 1).length}/${C.regs.length}</b><span>World held</span></div></div>
       <div class="cqnews">${news.map(n => `<div>${n}</div>`).join('')}</div>
-      ${mvpHTML(st)}<div class="earn">+${earn} war funds · +${mGain} Merit</div>
-      ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>PROMOTED · ${rankName(rk)}</b><small>Upgrade caps +2</small></div></div>` : ''}
-      <div class="row"><button class="btn alt" id="rArm">Armory</button><button class="btn go" id="rWar">War map</button></div></div>`);
+      ${mvpHTML(st)}<div class="earn">+${earn} ${HW('war funds', 'essence')} · +${mGain} ${HW('Merit', 'Dread')}</div>
+      ${rankUp ? `<div class="rankup"><div class="rk">${rk + 1}</div><div><b>${HW('PROMOTED', 'EVOLVED')} · ${rankName(rk)}</b><small>${HW('Upgrade caps +2', 'Mutations grow 2 levels further')}</small></div></div>` : ''}
+      <div class="row"><button class="btn alt" id="rArm">${HW('Armory', 'Mutate')}</button><button class="btn go" id="rWar">War map</button></div></div>`);
     const back = () => { this.V.active = false; this.hide('#hud'); this.G.load(0, true); this.V.idle = true; AUD.setMode('menu'); this.closeModal(); this.conquest(); };
     $('#rWar').onclick = () => { AUD.sfxPlay('click'); back(); };
     $('#rArm').onclick = () => { AUD.sfxPlay('click'); back(); this.armory(); };
@@ -5380,7 +5443,7 @@ class WarMap {
   resize() { const w = this.host.clientWidth || innerWidth, h = this.host.clientHeight || innerHeight; this.w = w; this.h = h; this.renderer.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   set(C) { const W = this.W, sel = C.sel ?? -1; this.paint(C, sel);
     const front = g => g.owner !== 1 && C.regs.some(o => o.owner === 1 && cqAdj(o, g));
-    C.regs.forEach((g, i) => { const d = this.lbl[i], P = CQ_PERK[g.perk], thr = C.threat && C.threat.rid === g.id;
+    C.regs.forEach((g, i) => { const d = this.lbl[i], P = cqPerk(g.perk), thr = C.threat && C.threat.rid === g.id;
       d.className = `cql o${g.owner}${front(g) ? ' front' : ''}${g.id === sel ? ' sel' : ''}${thr ? ' thr' : ''}${g.cap ? ' cap' : ''}`;
       d.dataset.imp = (front(g) || g.id === sel || thr || g.cap || g.owner === 1) ? 1 : 0;
       d.innerHTML = `<i>${thr ? '⚔' : P.ico}</i><b>${g.name}</b>`; const t = this.caps[g.id]; t.visible = !!g.cap; if (g.cap) t.userData.flag.material.color.set(g.owner ? FAC[g.owner].hex : 0xcfc8b4); });
@@ -5414,7 +5477,7 @@ Object.assign(UI.prototype, {
     const near = C.regs.filter(x => cqAdj(x, g) && x.owner > 1 && x.owner !== attacker).map(x => x.owner);
     const lead = attacker > 1 ? attacker : (near[0] || 2 + (g.id % 3));
     const enemies = [lead, ...[...new Set(near)].filter(f => f !== lead)].slice(0, 1 + Math.min(2, Math.floor(mine / 6)));
-    const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0) + (CQCH === 2 ? 4 : 0)))), tag = CQ_PERK[g.perk], bio = CQ_BIOWORD[BIOME[cqWorld().regs[g.id].biome]];
+    const eq = Math.max(3, Math.min(30, Math.round(3 + mine * .85 + (g.cap ? 4 : 0) + (CQCH === 2 ? 4 : 0)))), tag = cqPerk(g.perk), bio = CQ_BIOWORD[BIOME[cqWorld().regs[g.id].biome]];
     // how deep is this land in the enemy realm? hops from your border, and hops to the warlord's capital
     const hops = from => { const D = new Map(from.map(x => [x.id, 0])), q = from.map(x => x.id); while (q.length) { const a = q.shift(); for (const b of cqWorld().adj[a]) if (!D.has(b)) { D.set(b, D.get(a) + 1); q.push(b); } } return D; };
     const depth = defend || lead < 2 || g.owner !== lead ? 1 : Math.max(1, hops(C.regs.filter(x => x.owner !== lead)).get(g.id) ?? 1);   // how far inside the warlord's realm (1 = its frontier)
@@ -5431,7 +5494,7 @@ Object.assign(UI.prototype, {
     ch = ch || this.cqCh || 1; if (ch === 2 && !this.ch2Open()) ch = 1; this.cqCh = ch;
     if (ch === 2) { const C2 = store.get('conquest2', null); if (!C2 || !C2.regs) { cqChapter(1); return this.cqPickSide(); } cqChapter(2, C2.side); } else cqChapter(1);
     this.cq(); AUD.setMode('menu'); this.hide('#scrTitle', '#scrCamp', '#hud', '#labels'); this.show('#scrConq'); this.V.active = false; this.cqOpen = true;
-    if (!this.wm) { $('#scrConq').innerHTML = `<div id="cqMap"></div><div class="cqui"><div class="bar"><button class="ico" id="cqBack" aria-label="Back">◀</button><h2 class="sr">Conquest</h2><div class="chs"><button class="ch ${ch === 1 ? 'on' : ''}" id="cqCh1">Ch I</button><button class="ch ${ch === 2 ? 'on' : ''} ${this.ch2Open() ? '' : 'lock'}" id="cqCh2">${this.ch2Open() ? '' : '🔒 '}Ch II</button></div><button class="btn alt sm" id="cqArm">Armory</button><button class="btn alt sm" id="cqReset">New war</button></div><div class="cqtop" id="cqTop"></div></div><div class="cqbot" id="cqBot"></div>`;
+    if (!this.wm) { $('#scrConq').innerHTML = `<div id="cqMap"></div><div class="cqui"><div class="bar"><button class="ico" id="cqBack" aria-label="Back">◀</button><h2 class="sr">Conquest</h2><div class="chs"><button class="ch ${ch === 1 ? 'on' : ''}" id="cqCh1">Ch I</button><button class="ch ${ch === 2 ? 'on' : ''} ${this.ch2Open() ? '' : 'lock'}" id="cqCh2">${this.ch2Open() ? '' : '🔒 '}Ch II</button></div><button class="btn alt sm" id="cqArm">${HW('Armory', 'Mutate')}</button><button class="btn alt sm" id="cqReset">New war</button></div><div class="cqtop" id="cqTop"></div></div><div class="cqbot" id="cqBot"></div>`;
       this.wm = new WarMap($('#cqMap'), this); this.wm.onPick = id => { AUD.sfxPlay('click'); const C2 = this.cq(); C2.sel = id; this.cqSave(C2); this.cqRefresh(); };
       $('#cqBack').onclick = () => { AUD.sfxPlay('click'); this.cqClose(); this.title(); };
       $('#cqArm').onclick = () => { AUD.sfxPlay('click'); this.armory(); };
@@ -5446,11 +5509,11 @@ Object.assign(UI.prototype, {
     const fill = f => f === 0 ? '#cfc8b4' : FAC[f].css, front = g => g.owner !== 1 && C.regs.some(o => o.owner === 1 && cqAdj(o, g)), B = this.cqBonus(C);
     $('#cqTop').innerHTML = `<div class="terr">${[1, 2, 3, 4, 0].map(f => `<i style="flex:${cnt[f] || .001};background:${fill(f)}"></i>`).join('')}</div>
       <div class="wls"><div class="wl me" style="--c:${FAC[1].css}">${por(FAC[1].key)}<b>${cnt[1]}</b></div>${[2, 3, 4].map(f => `<div class="wl ${cnt[f] ? '' : 'out'}" style="--c:${FAC[f].css}">${por(FAC[f].key)}<b>${cnt[f]}</b></div>`).join('')}<div class="wl tot"><b>${cnt[1]}/${total}</b></div></div>
-      <div class="bon">Your lands: +${Math.round(B.inc * 100)}% income · +${Math.round(B.prod * 100)}% prod · +${Math.round(B.fort * 100)}% armour · +${Math.round(B.dmg * 100)}% dmg · +$${B.cash}</div>`;
+      <div class="bon">${HW('Your lands', 'The hive holds')}: +${Math.round(B.inc * 100)}% ${HW('income', 'biomass')} · +${Math.round(B.prod * 100)}% ${HW('prod', 'spawning')} · +${Math.round(B.fort * 100)}% ${HW('armour', 'hide')} · +${Math.round(B.dmg * 100)}% dmg · +$${B.cash}</div>`;
     const S = C.regs.find(g => g.id === C.sel), log = `<div class="cqlog">${C.log.slice(-2).reverse().map(l => `<div>${l}</div>`).join('')}</div>`;
     let panel = `<div class="cqp hint">Drag to pan, pinch to zoom. Tap a land bordering yours (gold labels) to attack it.</div>`;
     if (C.threat) { const T = C.regs.find(g => g.id === C.threat.rid); panel = `<div class="cqp thr"><b>⚔ ${T.name} is under attack by the ${FAC[C.threat.f].name}!</b><span>Defend it now, or it falls after your next battle.</span><button class="btn go" id="cqDef">Defend ${T.name}</button></div>`; }
-    if (S && !(C.threat && C.threat.rid === S.id)) { const P = CQ_PERK[S.perk], can = front(S) && !C.done, st = can ? this.cqStage(C, S) : null, Rg = cqWorld().regs[S.id];
+    if (S && !(C.threat && C.threat.rid === S.id)) { const P = cqPerk(S.perk), can = front(S) && !C.done, st = can ? this.cqStage(C, S) : null, Rg = cqWorld().regs[S.id];
       panel = `<div class="cqp"><div class="h"><b>${S.name}</b><em style="background:${fill(S.owner)}">${S.owner === 1 ? 'Yours' : S.owner ? FAC[S.owner].name : 'Unclaimed'}</em></div>
         <span>${P.ico} ${P.name}: ${P.txt}${S.cap ? ' · warlord capital' : ''} · ${CQ_BIOWORD[BIOME[Rg.biome]]}</span>
         ${st ? `<span class="str">${st.capitalOf ? '🏰 CAPITAL FORTRESS · ' : ''}Enemy starts with <b>${2 + st.extraBy[st.enemies[0]]}</b> bases${st.enemies.length > 1 ? ` (+${st.enemies.slice(1).map(f => 2 + st.extraBy[f]).join(', ')} allied)` : ''} · ${st.depth > 1 ? `${st.depth} lands deep in their realm` : 'frontier land'}${st.capHops > 0 && st.capHops < 4 ? ` · ${st.capHops} from their capital` : ''}</span>`+`<span class="foes">vs ${st.enemies.map(f => `<i style="--c:${FAC[f].css}">${por(FAC[f].key)}</i>`).join('')} · threat ${'▮'.repeat(Math.min(5, 1 + Math.floor(st.si / 6)))}${'▯'.repeat(Math.max(0, 4 - Math.floor(st.si / 6)))}</span><button class="btn go" id="cqGo">Attack ${S.name}</button>` : S.owner === 1 ? '<span>Held by you. Its bonus is active.</span>' : '<span class="dim">Not bordering your territory yet.</span>'}</div>`; }
@@ -5496,7 +5559,7 @@ Object.assign(UI.prototype, {
     try { await loadReal(); } catch (e) { if (REAL) { store.set('style', 'toon'); location.reload(); await new Promise(() => {}); } } V.setSky();
     V.kit = new UnitKit(V.scene); V.kit.view = V; G = new Game(V); V.game = G; U = new UI(V, G);
   } catch (e) { $('#loadMsg').textContent = 'Could not start: ' + e.message; throw e; }
-  window.__ID = { UnitKit, applyRace, buildWyrm, RESERVE, V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero, store, cqChapter, cqNew, HERO, isBrood, race: () => RACE, kits: () => Object.keys(FKIT).length };
+  window.__ID = { flyPart, UnitKit, applyRace, buildWyrm, RESERVE, V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero, store, cqChapter, cqNew, HERO, isBrood, race: () => RACE, kits: () => Object.keys(FKIT).length };
   U.title();
   { const L = $('#loading'); L.classList.add('out'); setTimeout(() => L.remove(), 600); }
   let last = performance.now(), time = 0, hudT = 0, fs = last;
