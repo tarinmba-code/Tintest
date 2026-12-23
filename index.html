@@ -29,7 +29,7 @@ h1,h2,h3,.stencil{font-family:"Black Ops One","Impact",sans-serif;font-weight:40
 .lbl.full{box-shadow:0 0 0 2px #fff,0 0 10px 2px rgba(255,255,255,.8)}
 .lbl.sel{outline:3px solid #fff;outline-offset:2px}
 @keyframes pop{0%{scale:1.35}100%{scale:1}}
-#labels .stamp{position:absolute;translate:-50% -100%;font:400 24px 'Black Ops One',sans-serif;color:#fff;-webkit-text-stroke:2px #1d2219;paint-order:stroke;text-shadow:0 4px 0 #1d2219;white-space:nowrap;animation:stamp 1.5s cubic-bezier(.2,1.6,.4,1) forwards;pointer-events:none}
+#labels .stamp{position:absolute;translate:-50% -100%;font:400 24px 'Black Ops One',sans-serif;color:#fff;-webkit-text-stroke:2px #1d2219;paint-order:stroke;text-shadow:0 4px 0 #1d2219;white-space:nowrap;animation:stamp 1.5s cubic-bezier(.2,1.6,.4,1) forwards;pointer-events:none}#upg .p u{display:block;background-size:600% 300%;background-repeat:no-repeat}
 #labels .stamp.good{color:#ffe14a}#labels .stamp.bad{color:#ff5a4f}
 @keyframes stamp{0%{scale:2.6;opacity:0;rotate:-14deg}14%{scale:1;opacity:1;rotate:-6deg}22%{scale:1.12}30%{scale:1}78%{opacity:1;translate:-50% -120%}100%{opacity:0;translate:-50% -190%}}
 #labels .num{position:absolute;translate:-50% -100%;font:400 18px 'Black Ops One',sans-serif;color:#fff;-webkit-text-stroke:2px #1d2219;paint-order:stroke;pointer-events:none;animation:numup .95s ease-out forwards}
@@ -212,21 +212,21 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 #upg{width:min(94vw,430px)}
 #upg button.u{padding:5px 5px 7px;gap:2px;justify-content:flex-start;position:relative;min-width:0;overflow:hidden}
 #upg button.u .p{align-self:stretch;height:62px;border-radius:8px;background:radial-gradient(120% 100% at 50% 20%,#5d6b7a,#2b343e 60%,#1b2128);display:grid;place-items:center;overflow:hidden;margin-bottom:3px;flex:none}
-#upg button.u .p img{height:60px;width:60px;object-fit:contain;filter:drop-shadow(0 3px 3px #0008);pointer-events:none}
-#upg button.u .p.w img{transform:scale(1.62)}
+#upg button.u .p :is(img,u){height:60px;width:60px;object-fit:contain;filter:drop-shadow(0 3px 3px #0008);pointer-events:none}
+#upg button.u .p.w u{transform:scale(1.62)}
 #upg button.u b{line-height:1.05;text-align:center}
 #upg button.u i{padding:1px 8px;border-radius:99px;background:#1d2219;color:#ffd23f;font-size:12px;margin:1px 0}
 #upg button.u:disabled{opacity:1;color:#6b6a60;background:#e9e4d6;border-color:#8b8878}
-#upg button.u:disabled .p img{filter:grayscale(.55) brightness(.8)}#upg button.u:disabled b{color:#55534a}
+#upg button.u:disabled .p :is(img,u){filter:grayscale(.55) brightness(.8)}#upg button.u:disabled b{color:#55534a}
 #upg button.u:disabled i{background:#d3cdbb;color:#6b5a2c}
-#upg button.u.own{background:#dff3cf;border-color:#4d8a35}#upg button.u.own .p img{filter:drop-shadow(0 3px 3px #0008)}#upg button.u.own i{background:#3f7d2a;color:#fff}#upg button.u.own b{color:#1d2219}
+#upg button.u.own{background:#dff3cf;border-color:#4d8a35}#upg button.u.own .p :is(img,u){filter:drop-shadow(0 3px 3px #0008)}#upg button.u.own i{background:#3f7d2a;color:#fff}#upg button.u.own b{color:#1d2219}
 #upg .mk{position:absolute;top:9px;left:9px;display:flex;gap:3px}#upg .mk s{width:9px;height:9px;border-radius:2px;border:1.5px solid #fff;background:#0007}#upg .mk s.on{background:#ffd23f}
 #upg .row.one button.u{display:grid;grid-template-columns:92px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:5px 12px 5px 5px}
 #upg .row.one .p{grid-row:1/3;margin:0;height:58px}#upg .row.one button.u b{text-align:left;align-self:end;font-size:17px}#upg .row.one button.u em{text-align:left;grid-column:2;align-self:start;font-size:11px}#upg .row.one button.u i{grid-column:3;grid-row:1/3;font-size:14px;padding:4px 12px}
 #upg h3{position:sticky;top:-10px;z-index:2;background:#f4efe1;padding:6px 0 4px}#upg button:focus-visible{outline:3px solid #ff9d1e;outline-offset:1px}
 #upg h3{gap:8px}#upg h3>span:first-child{flex:1;min-width:0}#upg .csh{font:400 15px "Black Ops One",sans-serif;background:#1d2219;color:#ffd23f;border-radius:99px;padding:4px 12px}
 @media (max-height:480px){#hud #upg{bottom:8px;max-height:calc(100dvh - 16px);z-index:20}#upg .pz{display:none}#upg h3{margin-top:0}}
-@media (min-width:760px){#upg{width:min(94vw,720px)}#upg .row{grid-template-columns:repeat(5,1fr);gap:8px}#upg .row.tr{grid-template-columns:repeat(3,1fr)}#upg button.u .p{height:78px}#upg button.u .p img{height:76px;width:76px}#upg button.u em{font-size:11px}}
+@media (min-width:760px){#upg{width:min(94vw,720px)}#upg .row{grid-template-columns:repeat(5,1fr);gap:8px}#upg .row.tr{grid-template-columns:repeat(3,1fr)}#upg button.u .p{height:78px}#upg button.u .p :is(img,u){height:76px;width:76px}#upg button.u em{font-size:11px}}
 #hint{bottom:calc(var(--deck) + 12px);width:max-content;max-width:calc(100vw - 136px)}#upg{bottom:calc(var(--deck) + 4px);max-height:calc(100dvh - var(--deck) - 80px)}
 @media (min-width:1240px){#hud{--tl:62px}#abil .ab .t{font-size:10.5px}.deck{gap:5px}}
 @media (max-width:700px) and (orientation:portrait){#hud{--tl:min(50px,calc((100vw - 146px)/5))}#bottombar{flex-wrap:wrap;gap:6px 6px;padding-left:8px;padding-right:8px}.deck{gap:3px;padding:4px}.deck.sup{order:-1;margin:0 auto;max-width:100%}.deck.sup .ab{--tl:54px}.deck.her{margin:0 auto}#bottombar .pill{width:46px;font-size:12.5px;margin-bottom:3px}.deck.sup+.x{}#abil .ab .t{font-size:9px}}
@@ -450,7 +450,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.7", "date": "23 Dec 2026 10:17", "notes": "Pictures for every base upgrade v5.7 \u00b7 the base menu now shows a picture of each defence, troop type and building, with level marks on guns and walls and your credits at the top; turrets, walls, towers, mines, artillery, missile domes, pumps, hospitals and radars are rebuilt in detail, in a different style for each human faction; a new energy dome for the Shield", "a": "2aa7a3e5"};
+const BUILD = {"v": "5.8", "date": "23 Dec 2026 10:24", "notes": "Pictures for every base upgrade v5.8 \u00b7 the base menu now shows a picture of each defence, troop type and building, with level marks on guns and walls and your credits at the top; turrets, walls, towers, mines, artillery, missile domes, pumps, hospitals and radars are rebuilt in detail, in a different style for each human faction; a new energy dome for the Shield", "a": "2aa7a3e5"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -721,7 +721,7 @@ const HERO_INFO = {
 // short faction name for small labels: 'The Brood' -> 'Brood', 'Crimson Brotherhood' -> 'Crimson'
 const facShort = F => F.name.replace(/^The /, '').split(' ')[0];
 // pictures are photographs of the real in-game models, in the colours and designs of the army being shown (r = race)
-const codexSrc = (k, r = RACE[1] || 1) => STYLE === 'real' || k[1] === '_' && k[0] === 'd' ? `assets/codex/r/${/^h_/.test(k) ? 'hero' + k.slice(1) : k === 'worm' ? 'worm_5' : `${k}_${r}`}.webp?v=${BUILD.v}` : `assets/codex/${{ cmd: 'u_inf', legion: 'u_inf', spear: 'u_tank', carrier: 'u_air' }[k] || k}.webp?v=${BUILD.v}`;
+const codexSrc = (k, r = RACE[1] || 1) => STYLE === 'real' ? `assets/codex/r/${/^h_/.test(k) ? 'hero' + k.slice(1) : k === 'worm' ? 'worm_5' : `${k}_${r}`}.webp?v=${BUILD.v}` : `assets/codex/${{ cmd: 'u_inf', legion: 'u_inf', spear: 'u_tank', carrier: 'u_air' }[k] || k}.webp?v=${BUILD.v}`;
 const codexImg = (k, cls = '', r) => `<img class="cdx ${cls}" src="${codexSrc(k, r)}" alt="" loading="lazy">`;
 const RESPIC = { cmd: 'cmd', siege: 'u_tank', wing: 'u_air', legion: 'legion', spear: 'spear', carrier: 'carrier' };
 const INTEL = {
@@ -4531,12 +4531,14 @@ function shieldMat(hex, bio) {   // energy dome: bright rim, hexagon cells that 
 let BANDTEX = null; const bandTex = () => BANDTEX ||= (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'), R = rng(5); const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#fff'); g.addColorStop(.12, '#444'); g.addColorStop(.5, '#1c1c1c'); g.addColorStop(.88, '#444'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.fillRect(0, 0, 256, 64);
   x.strokeStyle = '#fff'; for (let k = 0; k < 4; k++) { x.lineWidth = 1 + R() * 1.4; x.beginPath(); const y0 = 12 + k * 13; for (let i = 0; i <= 32; i++) { const y = y0 + (i % 32 ? (R() - .5) * 13 : 0); i ? x.lineTo(i * 8, y) : x.moveTo(0, y); } x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(8, 1); return t; })();
 const DPICS = ['gun1', 'gun2', 'gun3', 'flak', 'walls1', 'walls2', 'walls3', 'tesla', 'sniper', 'mines', 'art', 'bar', 'dome', 'shield', 'pump', 'hosp', 'radar']; const dpGot = {};
+// all 17 pictures of an army sit in one 6 x 3 sheet
+const defSheet = () => `assets/codex/r/defs_${RACE[1] || 1}.webp?v=${BUILD.v}`, defPic = k => { const i = Math.max(0, DPICS.indexOf(k)); return `<u role="presentation" style="background-image:url('${defSheet()}');background-position:${i % 6 * 20}% ${(i / 6 | 0) * 50}%"></u>`; };
 const _addonsD = Game.prototype.addons, _animD = Game.prototype.animAddons;
 Object.assign(Game.prototype, {
   addons(b) { _addonsD.call(this, b); this.dress(b); },
   dress(b) {
     const A = b.add; if (!REAL || !A || !b.owner) return; const bio = isBrood(b.owner);
-    if (b.owner === 1 && !this.demo && !dpGot[RACE[1]]) { dpGot[RACE[1]] = DPICS.map(k => { const i = new Image(); i.src = codexSrc('d_' + k); return i; }); }   // menu pictures are ready before the menu is opened
+    if (b.owner === 1 && !this.demo && !dpGot[RACE[1]]) { const i = dpGot[RACE[1]] = new Image(); i.src = defSheet(); i.decode && i.decode().catch(() => {}); }   // menu pictures are ready before the menu is opened
     if (A.dome && !A.dome.dk) { const o = A.dome; o.dk = 1; o.g.geometry = SHGEO; o.g.material = shieldMat(FAC[b.owner].hex, bio); o.g.renderOrder = 5; o.g.castShadow = o.g.receiveShadow = false; } else if (A.dome) A.dome.g.material.wireframe = false;
     const key = dkKey(b.owner); if (!key) return; const K = FKIT[key]; if (!K) { if (Object.keys(A).some(k => A[k] && A[k].g)) wantKits([key], true); return; }
     const mat = dkMat(key, FAC[b.owner].hex), near = this.dkNear ? 1 : 0, N = n => K.nodes.find(q => q.n === n);
@@ -5003,7 +5005,7 @@ class UI {
   closeUpg() { this.upB = null; this.upSig = null; $('#upg').classList.add('hide'); }
   renderUpg() {
     const b = this.upB, g = this.G; if (!b) return; const el = $('#upg'), cash = g.cash[1], top = el.scrollTop, foc = el.contains(document.activeElement) && document.activeElement.dataset.k;
-    const pic = k => `<span class="p${/walls|_bar$/.test(k) ? ' w' : ''}"><img src="${codexSrc(k)}" alt="" decoding="sync" draggable="false"></span>`, pips = (l, m) => m > 1 ? `<span class="mk" aria-hidden="true">${'<s class="on"></s>'.repeat(l)}${'<s></s>'.repeat(m - l)}</span>` : '';
+    const pic = k => `<span class="p${/walls|_bar$/.test(k) ? ' w' : ''}">${k.startsWith('d_') ? defPic(k.slice(2)) : `<img src="${codexSrc(k)}" alt="" decoding="sync" draggable="false">`}</span>`, pips = (l, m) => m > 1 ? `<span class="mk" aria-hidden="true">${'<s class="on"></s>'.repeat(l)}${'<s></s>'.repeat(m - l)}</span>` : '';
     const btn = (k, a, title, desc, state) => { const c = g.price(b, k, a), own = state === 'own';
       return `<button class="u ${own ? 'own' : c && c <= cash ? 'can' : ''}" data-k="${k}" data-a="${a || ''}" ${own || !c || c > cash ? 'disabled' : ''}>${pic(k === 'lv' ? b.type : 'u_' + a)}<b>${title}</b>${own ? '<i>✓ Active</i>' : c ? `<i>$${c}</i>` : '<i>MAX</i>'}<em>${desc}</em></button>`; };
     // a slot item: shows its next mark, its price, or why it is locked
