@@ -338,7 +338,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 .cqrow{display:flex;gap:8px}.cqrow .btn{flex:1}
 .cqnews{font:600 12.5px 'Chakra Petch',sans-serif;margin:8px 0;padding:8px 10px;border-radius:10px;background:#efe9d8}.cqnews div{padding:2px 0}
 #btnConq{background:linear-gradient(180deg,#ff6a4d,#c2391f);color:#fff}#btnConq small{display:block;font:600 11px 'Chakra Petch',sans-serif;opacity:.85;letter-spacing:.04em;text-transform:none}
-#scrCamp{background:#0f1410 url(assets/keyart.webp?v=4756fdfc) 46% 45%/cover no-repeat;overflow:hidden;color:#fff}
+#scrCamp{background:#0f1410 url(assets/keyart.webp?v=c0cd94d2) 46% 45%/cover no-repeat;overflow:hidden;color:#fff}
 #scrCamp::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b1220f0 0%,#0f1a12d9 35%,#0c120ce6 100%);pointer-events:none}
 #scrCamp>*{position:relative}
 #scrCamp .bar h2{color:#fff;text-shadow:0 3px 0 #000,0 0 18px #ffd23f55;letter-spacing:.02em}
@@ -455,11 +455,11 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 #loading .bar i{display:block;height:100%;width:4%;background:linear-gradient(#8ef05f,#3fae2c);border-radius:6px;transition:width .25s}
 #loading small{display:block;font:600 13px "Chakra Petch",sans-serif;margin:10px auto 0;color:#fff;text-shadow:0 1px 4px #000c}
 </style>
-<div id="loading"><img class="art" src="assets/keyart.webp?v=4756fdfc" alt="A Titan, tanks, walkers, troops and aircraft from every army battle the towering Brood hero Gorvax under a burning sky"><div class="lt">IRON DOMINION<span>Take every base</span></div><div class="lb"><div class="bar"><i id="loadBar"></i></div><small id="loadMsg" style="max-width:86vw;white-space:normal;overflow-wrap:anywhere;max-height:30vh;overflow:hidden">Deploying forces…</small></div></div>
+<div id="loading"><img class="art" src="assets/keyart.webp?v=c0cd94d2" alt="A Titan, tanks, walkers, troops and aircraft from every army battle the towering Brood hero Gorvax under a burning sky"><div class="lt">IRON DOMINION<span>Take every base</span></div><div class="lb"><div class="bar"><i id="loadBar"></i></div><small id="loadMsg" style="max-width:86vw;white-space:normal;overflow-wrap:anywhere;max-height:30vh;overflow:hidden">Deploying forces…</small></div></div>
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "6.0", "date": "23 Dec 2026 13:36", "notes": "Gorvax reborn v6.0 \u00b7 the Brood hero is redesigned from claw to crown: more than twice the height of any other hero, with great curled horns, tusks, armoured shoulder plates, four back scythes that strike when he attacks, a crown of glowing crystals and a crystal mace on a long swinging tail; his steps shake the ground; new pictures on the title screen, battle bar and field manual", "a": "8df2be02"};
+const BUILD = {"v": "6.1", "date": "23 Dec 2026 14:34", "notes": "War mechs v6.1 \u00b7 no more tank heroes: every human warlord now fights in an original walking mech with guns and missiles. Vanguard Juggernaut: twin autocannons and shoulder missile racks. Crimson Hellfang: rotary cannon, mortar and missile drums. Amber Sandviper: raptor legs, rail rifle and missile box. Spectre Tripod: twin energy lances and hidden missile cells. They walk, aim and recoil, and Precision Strike now launches from the hero itself", "a": "90001e5e"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -722,10 +722,10 @@ const STAGES = [
 if (STAGES[9]) STAGES[9].intel.unshift('citadel', 'naval'); if (STAGES[10]) STAGES[10].intel.unshift('subpen');
 const CODEX = { citadel: 'citadel', naval: 'naval', subpen: 'subpen', barracks: 'barracks', tower: 'tower', factory: 'factory', tank: 'u_tank', refinery: 'refinery', airfield: 'airfield', gunship: 'u_air', obelisk: 'obelisk', uplink: 'uplink', hero: 'h_1', final: 'hq' };
 const HERO_INFO = {
-  1: ['Juggernaut', 'Vanguard quad-track super-tank: twin long cannons, missile pods and enough armour to stroll through tower fire.'],
-  2: ['Hellfang', 'Crimson reverse-jointed walker with a flamethrower arm and an autocannon. Burns through garrisons.'],
-  3: ['Sandviper', 'Amber six-wheeled armoured scorpion whose arcing tail is a charged rail cannon.'],
-  4: ['Tripod', 'Spectre crystal-cored walker striding on three stilts. Nobody knows what is inside.'],
+  1: ['Juggernaut', 'Vanguard assault walker: an armoured cockpit between two twin autocannons, with missile racks on both shoulders.'],
+  2: ['Hellfang', 'Crimson siege brute: rotary cannon on one arm, revolver mortar on the other and a drum of missiles over each spiked shoulder.'],
+  3: ['Sandviper', 'Amber dune hunter on long raptor legs. Its rail rifle hits from far away, and the missile box finishes the job.'],
+  4: ['Tripod', 'Spectre stealth walker on three blade legs: two split energy lances and hidden missile cells under its fins.'],
   5: ['Gorvax', 'The Brood kaiju: armoured violet hide, glowing crystal spines and razor claws. Devours whole squads to heal itself and calls swarms out of its hives.'] };
 // short faction name for small labels: 'The Brood' -> 'Brood', 'Crimson Brotherhood' -> 'Crimson'
 const facShort = F => F.name.replace(/^The /, '').split(' ')[0];
@@ -750,7 +750,7 @@ const INTEL = {
   uplink: ['uplink', 'Sat Uplink', BT.uplink.desc],
   worm: ['lance', 'Burrow Wyrm', 'The Brood do not use lasers. When they hold a Sat Uplink, a giant armoured worm tunnels under one of your bases, bursts out of the ground and swallows most of the garrison. Watch for the ground shaking.'],
   lance: ['lance', 'Orbital Lance', 'Hold an Uplink to charge it. Wipes 75% of a garrison and stuns the base. The enemy can use it too.'],
-  hero: ['hero', 'Hero: Juggernaut', 'Your commandable super-tank. Tap the Hero button, then any base: it guards your bases (+50% armour, +50% troops nearby) or assaults enemy ones. Levels up from kills: Lv 2 unlocks Precision Strike, Lv 3 Overdrive. Rally is ready from the start. If it falls it redeploys after a timer. Enemy heroes now fight with their own skills and drop big bounties.'],
+  hero: ['hero', 'Hero: Juggernaut', 'Your commandable war mech, armed with autocannons and missiles. Tap the Hero button, then any base: it guards your bases (+50% armour, +50% troops nearby) or assaults enemy ones. Levels up from kills: Lv 2 unlocks Precision Strike, Lv 3 Overdrive. Rally is ready from the start. If it falls it redeploys after a timer. Enemy heroes now fight with their own skills and drop big bounties.'],
   spectre: ['spectre', 'Spectre Collective', 'A third power joins the war. Expect obelisks everywhere and relentless pressure.'],
   final: ['hq', 'Three warlords', 'Crimson, Amber and Spectre all at once. Use every tool you have.'],
 };
@@ -1436,7 +1436,7 @@ const barrelL = (len, r) => [[0, 0], [r * 1.5, 0], [r * 1.5, .03], [r, .05], [r 
 const ASSET = {};
 const ASSET_NAMES = ['hq', 'barracks', 'factory', 'airfield', 'tower', 'obelisk', 'refinery', 'uplink', 'u_inf', 'u_tank', 'u_air', 'u_inf_1', 'u_tank_1', 'u_air_1', 'u_inf_2', 'u_tank_2', 'u_air_2', 'u_inf_3', 'u_tank_3', 'u_air_3', 'u_inf_4', 'u_tank_4', 'u_air_4', 'h_1', 'h_2', 'h_3', 'h_4', 'u_binf', 'u_btank', 'u_bair', 'h_5', 'titan', 'foundry', 'b_pit', 'b_pool', 'b_mound', 'b_tower', 'h_5g'];
 if (REAL) for (let i = ASSET_NAMES.length - 1; i >= 0; i--) { const m = /^u_(inf|tank|air)_(\d)$/.exec(ASSET_NAMES[i]); if (m) { ASSET_NAMES[i] = `r_${m[1]}_${m[2]}`; if (m[1] === 'inf') ASSET_NAMES.push(`r_inf_${m[2]}_lo`); } }
-if (REAL) for (let i = 0; i < ASSET_NAMES.length; i++) if (/^h_[1-4]$|^titan$/.test(ASSET_NAMES[i])) ASSET_NAMES[i] = 'r_' + ASSET_NAMES[i];
+for (let i = 0; i < ASSET_NAMES.length; i++) if (/^h_[1-4]$/.test(ASSET_NAMES[i]) || REAL && ASSET_NAMES[i] === 'titan') ASSET_NAMES[i] = 'r_' + ASSET_NAMES[i] + (REAL ? '' : '_lo');   // the walkers are used in every look
 // lighter versions: buildings and vehicles seen from far away, troops when the whole map is on screen, and every shadow
 if (REAL) { for (const k of BLD) { ASSET_NAMES[ASSET_NAMES.indexOf(k)] = 'r_b_' + k; ASSET_NAMES.push(`r_b_${k}_lo`); } for (const f of [1, 2, 3, 4]) ASSET_NAMES.push(`r_inf_${f}_far`, `r_tank_${f}_lo`, `r_air_${f}_lo`); for (const k of ['h_1', 'h_2', 'h_3', 'h_4', 'titan']) ASSET_NAMES.push(`r_${k}_lo`); for (const k of ['b_pit', 'b_pool', 'b_mound', 'b_tower']) ASSET_NAMES.splice(ASSET_NAMES.indexOf(k), 1); for (const k of ORGN) ASSET_NAMES.push('g_' + k, `g_${k}_lo`); ASSET_NAMES.push('u_binf_lo', 'u_btank_lo', 'u_bair_lo'); }
 const baseName = n => (n || '').replace(/\.\d+$/, '').replace(/_\d+$/, m => m);
@@ -1613,9 +1613,9 @@ const HBAKED = {};
 function buildHero(fac, kind) {
   const titanK = kind === 'titan', FH = FACDEF[fac] || FACDEF[1];
   const trim = new THREE.MeshStandardMaterial({ color: FH.hex, roughness: .45, metalness: .3 }); trim.userData.trim = true;
-  const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FH.hex).multiplyScalar(.55), roughness: .45, metalness: .3 }); trim2.userData.trim = true; const HK = titanK ? 'titan' : 'h_' + fac, HO = { mask: HK, mil: fac === 3 ? .16 : fac === 1 ? .12 : .22, lift: fac === 1 ? .36 : .3, scale: 3, dust: .16, bump: .9, env: .55, panel: titanK ? 5 : 7 }; const heroMk = REAL && RTEX.m[HK]; if (heroMk) { realTrim(trim, { ...HO, camo: titanK ? 3.4 : 5 }); realTrim(trim2, HO); }
+  const trim2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(FH.hex).multiplyScalar(.55), roughness: .45, metalness: .3 }); trim2.userData.trim = true; const HK = titanK ? 'titan' : 'h_' + fac, HO = { mask: HK, mil: fac === 3 ? .16 : fac === 1 ? .12 : .22, lift: titanK ? (fac === 1 ? .36 : .3) : fac === 1 ? .62 : .5, scale: 3, dust: .16, bump: .9, env: .55, panel: titanK ? 5 : 7 }; const heroMk = REAL && RTEX.m[HK]; if (heroMk) { realTrim(trim, { ...HO, camo: titanK ? 3.4 : 5 }); realTrim(trim2, HO); }
   const glow = new THREE.MeshStandardMaterial({ color: FH.hex, emissive: FH.hex, emissiveIntensity: 2.2 });
-  const g = (titanK ? ASSET.titan : ASSET['h_' + fac]).clone(true); remap(g, { trim, trim2, glow });
+  const g = (titanK ? ASSET.titan : ASSET['h_' + fac] || ASSET[`h_${fac}_lo`]).clone(true); remap(g, { trim, trim2, glow });
   const P = { legs: [], wheels: [], turret: null, body: null, keep: new Set(), glow }, byName = {};
   g.traverse(o => { if (o !== g && !o.isMesh) byName[nm(o)] = o; });
   const q0 = o => { o.userData.q0 = o.quaternion.clone(); P.keep.add(o); return o; };
@@ -1624,6 +1624,7 @@ function buildHero(fac, kind) {
   P.kind = titanK ? 'titan' : fac; if (byName.tail) P.tail = q0(byName.tail); if (byName.head) P.head = q0(byName.head); if (byName.jaw) P.jaw = q0(byName.jaw);
   if (byName.hipR && byName.kneeR) for (const [s, sx] of [['R', 1], ['L', -1]]) P.legs.push([q0(byName['hip' + s]), q0(byName['knee' + s]), sx]);
   if (fac === 4 && !titanK) for (let i = 0; i < 3; i++) P.legs.push([q0(byName['hip_' + i]), q0(byName['knee_' + i]), i]);
+  if (!titanK && byName.armL) { q0(byName.armL); q0(byName.armR); mechRig(g, P, fac, byName); }
   for (let i = 0; i < 6; i++) if (byName['wheel_' + i]) P.wheels.push(q0(byName['wheel_' + i]));
   mergeStatic(g, P.keep); ink(g); for (const k of P.keep) if (!k.isMesh) ink(k);
   if (heroMk && ASSET[HK + '_lo']) {   // far version, also used for every shadow
@@ -1636,7 +1637,7 @@ function buildHero(fac, kind) {
   // hero showpiece: hardware detail on the hull, glowing ground aura, faction banner on a mast, beacon light
   g.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new THREE.Vector3()), R = Math.max(sz.x, sz.z) * .62, col = new THREE.Color(FH.hex);
-  if (fac === 5 || titanK) { P.bannerAt = new THREE.Vector3(bb.min.x + sz.x * .3, bb.min.y + sz.y * .75, bb.max.z - sz.z * .25); P.banHost = g; } else
+  if (fac === 5 || titanK || P.mech) { P.bannerAt = new THREE.Vector3(bb.min.x + sz.x * .3, bb.min.y + sz.y * .75, bb.max.z - sz.z * .25); P.banHost = g; } else
   if (REAL) { P.bb0 = new THREE.Box3().setFromObject(P.body || g); P.bannerAt = new THREE.Vector3(bb.min.x + sz.x * .42, bb.max.y - sz.y * .25, bb.min.z + sz.z * .22); P.banHost = P.body || P.turret || g; } else
   { const host = P.body || g, hb = new THREE.Box3().setFromObject(host); P.bb0 = hb.clone(); const hs = hb.getSize(new THREE.Vector3()), hc = hb.getCenter(new THREE.Vector3());
     const steel = enhanceMat(new THREE.MeshStandardMaterial({ color: 0xbfc5cb, metalness: .9, roughness: .28 }), { rim: .3, wear: .15, env: 1.1 }), dark = enhanceMat(new THREE.MeshStandardMaterial({ color: 0x2c302a, metalness: .5, roughness: .5 }), { rim: .25, wear: .3, env: .5 });
@@ -1681,7 +1682,8 @@ function buildHero(fac, kind) {
     P.hf = { root, bones, rest, y0: root.position.y, pulse }; P.legs = [];
   }
   if (titanK && fac === 5) infestTitan(g, P, sz);
-  const mast = new THREE.Group(); mast.visible = fac !== 5; { const wp = P.bannerAt.clone(); P.banHost.worldToLocal(wp); mast.position.copy(wp); } P.banHost.add(mast);
+  if (P.mech) { const [j, x, y, z] = P.mech.flag; P.banHost = byName[j]; P.bannerAt = byName[j].localToWorld(new THREE.Vector3(x, y, z)); }
+  const mast = new THREE.Group(); mast.visible = fac !== 5; if (P.mech) mast.scale.setScalar(.62); { const wp = P.bannerAt.clone(); P.banHost.worldToLocal(wp); mast.position.copy(wp); } P.banHost.add(mast);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(.008, .01, sz.y * .55, 6), enhanceMat(new THREE.MeshStandardMaterial({ color: 0xc4cad0, metalness: .9, roughness: .3 }), { rim: .4, wear: .1, env: 1 })); pole.position.y = sz.y * .27; mast.add(pole);
   const fg = new THREE.PlaneGeometry(sz.y * .32, sz.y * .2, 8, 3); fg.translate(sz.y * .16, 0, 0);
   const flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: col, roughness: .7, side: THREE.DoubleSide, emissive: col, emissiveIntensity: .15 })); flag.position.y = sz.y * .44; mast.add(flag);
@@ -3199,8 +3201,9 @@ class Game {
           continue; }
         if (s.landT !== undefined && s.landT < 1) { s.landT += dt; const t = s.landT, q = 1 - .35 * Math.exp(-t * 5) * Math.cos(t * 18); H.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); } else H.scale.set(1, 1, 1);
         const hm = Math.max(h, (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) + Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / 2); H.position.set(s.x, H.position.y > 0 && s.landT > .2 ? H.position.y + (hm - H.position.y) * Math.min(1, dt * 10) : hm, s.z); let dy = s.yaw - H.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); H.rotation.y += dy * Math.min(1, dt * 6);
-        const ph = s.ph * .5; if (P.turret) localRot(P.turret, 'y', Math.sin(time * 1.3 + s.id) * .35);
+        const ph = s.ph * .5; if (P.turret && !P.mech) localRot(P.turret, 'y', Math.sin(time * 1.3 + s.id) * .35);
         if (P.kind === 5 || P.kind === 'titan') this.walker(s, H, P, h, dt, time);
+        else if (P.mech) this.mechWalk(s, H, P, h, dt, time);
         else if (P.kind === 2) { for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI); localRot(hip, 'x', Math.sin(o) * .45); localRot(kn, 'x', -Math.max(0, Math.sin(o + 1)) * .5); } P.body.position.y = P.bodyY + Math.abs(Math.cos(ph)) * .03; if (Math.random() < dt * 14) this.fx.add.emit(s.x + Math.sin(s.yaw) * .6, h + .62, s.z + Math.cos(s.yaw) * .6, { vx: Math.sin(s.yaw) * 1.4, vz: Math.cos(s.yaw) * 1.4, vy: .3, life: .35, s0: .1, s1: .28, r: 1, g: .45, b: .1, drag: 2 }); }
         else if (P.kind === 4) { P.legs.forEach(([hip, kn, i]) => { localRot(hip, 'z', Math.sin(ph * .8 + i * 2.1) * .18); localRot(kn, 'z', -Math.sin(ph * .8 + i * 2.1) * .12); }); P.body.position.y = P.bodyY + Math.sin(time * 2) * .04; localRot(P.body, 'y', time); }
         else { const mv = !(s.park || s.siege || s.stop); if (mv) s.wa = (s.wa || 0) + dt * 9; for (const w of P.wheels) localRot(w, 'x', s.wa); const sl = (Math.max(0, T.heightAt(s.x + s.ux * .3, s.z + s.uz * .3)) - Math.max(0, T.heightAt(s.x - s.ux * .3, s.z - s.uz * .3))) / .6; H.rotation.x += (THREE.MathUtils.clamp(-Math.atan(sl) * .8, -.28, .28) - H.rotation.x) * Math.min(1, dt * 8); if (mv && Math.random() < dt * 8) this.fx.dust(s.x - s.ux * .35, h + .03, s.z - s.uz * .35); }
@@ -4640,6 +4643,53 @@ Object.assign(Game.prototype, {
       if (F.bombs) for (const g of F.bombs) { g.position.x += F.dx * dt * 2.6; g.position.z += F.dz * dt * 2.6; g.position.y -= dt * 6.2; if (g.position.y < F.b.y + .1) { this.root.remove(g); g.visible = false; } } }
   },
 });
+
+// ---------- v6.1: the human warlords' war mechs. Every one walks, aims its torso and fires real guns and missiles from its own barrels ----------
+// gait: [steps per second, stride, knee fold (+ knee points forward, - bird leg), bob, sway]; guns / pods: [joint, x, y, z] muzzle points in that joint's space
+const MECH = {
+  1: { gait: [5.2, .36, -.62, .022, .03], tall: 1.5, guns: [['armL', -.06, -.125, .54], ['armR', .06, -.125, .54]], pods: [['turret', -.222, .43, .1], ['turret', .222, .43, .1]], flag: ['turret', -.1, .3, -.3] },
+  2: { gait: [3.7, .3, .55, .034, .06], tall: 1.5, guns: [['armL', -.03, -.22, .66], ['armR', .03, -.215, .6]], pods: [['turret', -.235, .46, .2], ['turret', .235, .46, .2]], flag: ['turret', .0, .36, -.26] },
+  3: { gait: [6.4, .42, -.7, .03, .025], tall: 1.6, guns: [['armR', .06, .15, .88], ['turret', 0, -.005, .56]], pods: [['armL', -.07, .2, .2]], flag: ['turret', .07, .18, -.25] },
+  4: { gait: [5, .2, .2, .03, .02], tall: 1.55, guns: [['armL', -.06, -.1, .54], ['armR', .06, -.1, .54]], pods: [['turret', -.2, .29, .02], ['turret', .2, .29, .02]], flag: ['turret', 0, .2, -.26] } };
+function mechRig(g, P, fac, byName) {
+  const D = MECH[fac]; P.mech = D; P.tall = D.tall; const mk = ([j, x, y, z]) => { const o = new THREE.Object3D(); o.position.set(x, y, z); (byName[j] || g).add(o); o.userData.arm = j; return o; };
+  P.mzG = D.guns.map(mk); P.mzP = D.pods.map(mk); P.arms = { armL: byName.armL, armR: byName.armR }; for (const k of ['armL', 'armR']) if (byName[k]) byName[k].userData.p0 = byName[k].position.clone(); if (P.turret) P.turret.userData.p0 = P.turret.position.clone(); if (P.body) P.body.userData.p0 = P.body.position.clone();
+}
+const _mE = new THREE.Euler(), _mQ = new THREE.Quaternion(), _mV = new THREE.Vector3();
+const rot3 = (o, x, y, z) => o.quaternion.copy(o.userData.q0).multiply(_mQ.setFromEuler(_mE.set(x, y, z)));
+Object.assign(Game.prototype, {
+  mechWalk(s, H, P, h, dt, time) {
+    const [sp, st, kf, bob, sway] = P.mech.gait, mv = !(s.park || s.siege || s.stop), W = s.mW = (s.mW || 0) + ((mv ? 1 : 0) - (s.mW || 0)) * Math.min(1, dt * 6); if (mv) s.wph = (s.wph || 0) + dt * sp; const ph = s.wph || 0, T = time + (s.id || 0) * 1.7;
+    if (P.kind === 4) for (const [hip, kn, i] of P.legs) { const o = ph + i * 2.094, up = Math.max(0, -Math.cos(o)) * W; rot3(hip, 0, Math.sin(o) * st * W, up * .22); rot3(kn, 0, 0, -up * kf); }   // three legs step in turn
+    else for (const [hip, kn, sx] of P.legs) { const o = ph + (sx > 0 ? 0 : Math.PI), up = Math.max(0, -Math.cos(o)) * W; rot3(hip, Math.sin(o) * st * W - Math.sign(kf) * up * Math.abs(kf) * .42, 0, 0); rot3(kn, up * kf - Math.sin(o) * st * .3 * W, 0, 0); }
+    // recoil and torso aim: turns towards the target while firing, otherwise scans the horizon
+    s.rcl = s.rcl || {}; for (const k in s.rcl) s.rcl[k] = Math.max(0, s.rcl[k] - dt * 5); const R = (s.rcl.armL || 0) + (s.rcl.armR || 0) + (s.rcl.turret || 0);
+    const hot = s.fireT > 0 && s.aimY !== undefined && (s.tgt || s.siege), w = (hot ? s.aimY - H.rotation.y : Math.sin(T * .6) * (mv ? .12 : .34)), d = Math.atan2(Math.sin(w), Math.cos(w)); s.tyw = (s.tyw || 0) + (d - (s.tyw || 0)) * Math.min(1, dt * (hot ? 8 : 2));
+    const by = Math.abs(Math.cos(ph)) * bob * W + Math.sin(T * 1.7) * .006, ro = Math.sin(ph) * sway * W;
+    if (P.body) { P.body.position.y = P.body.userData.p0.y + by; rot3(P.body, 0, 0, ro * .6); }
+    if (P.turret) { P.turret.position.y = P.turret.userData.p0.y + by; rot3(P.turret, .05 * W - R * .05, s.tyw, ro); }
+    for (const k in P.arms) { const a = P.arms[k]; if (!a) continue; const r = s.rcl[k] || 0; a.position.copy(a.userData.p0); a.position.z -= r * .07; const l = k === 'armL' ? 1 : -1; rot3(a, -r * .1 + Math.sin(ph) * .05 * W * l * (P.kind === 3 ? 0 : 1) + Math.sin(T * 1.7 + l) * .012, 0, 0); }
+    const step = Math.floor(ph / Math.PI + .5); if (mv && step !== s.wstep) { s.wstep = step; const sd = step % 2 ? 1 : -1, k = P.kind === 2 ? 1.5 : 1, fx = s.x + Math.cos(s.yaw) * sd * .19 * k, fz = s.z - Math.sin(s.yaw) * sd * .19 * k; this.fx.dust(fx, h, fz); if (P.kind === 2) { this.fx.dust(fx, h, fz); this.fx.ring(fx, h + .03, fz, 0xc9a26b, .05, .55, .4, .5); } }
+    if (P.kind === 2 && Math.random() < dt * (mv ? 7 : 3)) { const a = s.yaw + s.tyw, sx = Math.random() < .5 ? -.12 : .12; this.fx.smoke.emit(s.x + Math.cos(a) * sx - Math.sin(a) * .26, h + 1.28, s.z - Math.sin(a) * sx - Math.cos(a) * .26, { vx: 0, vy: .5, vz: 0, life: 1, s0: .05, s1: .2, r: .22, g: .2, b: .2, a: .5, drag: .6 }); }
+  },
+  mechFrom(s, o) { o.getWorldPosition(_mV); if (o.userData.arm) (s.rcl = s.rcl || {})[o.userData.arm] = 1; return _mV.clone(); },
+  // visual salvo; the damage itself is dealt by heroFire exactly as before
+  mechMissiles(s, to, n, col, spread = .3) {
+    const P = s.hero.userData; for (let i = 0; i < n; i++) this.later.push({ t: i * .085, fn: () => { if (!s.hero || s.n <= 0) return; const a = this.mechFrom(s, P.mzP[i % P.mzP.length]), b = to.clone(); b.x += (Math.random() - .5) * spread; b.z += (Math.random() - .5) * spread; this.fx.muz(a, b, 0xffd9a0, .14); this.fx.rocket(a, b, col, 4.4, .11, 0, .4); if (i % 2 === 0) AUD.sfxPlay('missile', .3); } });
+  },
+  mechVolley(s, to, rf, k = 1, base = false) {
+    const P = s.hero.userData, F = this.fx, G = P.mzG, col = GUNC[rf], n = s.volN = (s.volN || 0) + 1, jit = q => new THREE.Vector3(to.x + (Math.random() - .5) * q, to.y + Math.random() * q * .5, to.z + (Math.random() - .5) * q), at = (t, fn) => this.later.push({ t, fn: () => { if (s.hero && s.n > 0) fn(); } });
+    if (rf === 1) { for (let i = 0; i < 6; i++) at(i * .065, () => { const a = this.mechFrom(s, G[i % 2]), b = jit(.2); F.muz(a, b, col, .14 * k); F.round(a, b, i % 3 ? col : 0xffffff, .085 * k, 13); }); AUD.sfxPlay('rifle', .5); AUD.sfxPlay('cannon', .22); }
+    else if (rf === 2) { for (let i = 0; i < 8; i++) at(i * .045, () => { const a = this.mechFrom(s, G[0]), b = jit(.28); F.muz(a, b, col, .15 * k); F.round(a, b, col, .08 * k, 12); }); AUD.sfxPlay('rifle', .55);
+      if (n % 2 === 0) at(.18, () => { const a = this.mechFrom(s, G[1]), b = jit(.1); F.muz(a, b, 0xffb060, .28 * k); F.round(a, b, 0xffa040, .2 * k, 8); this.later.push({ t: a.distanceTo(b) / 8, fn: () => { F.hitBurst(b, col, .56 * k); F.flame && F.flame(b.x, b.y, b.z, true); } }); AUD.sfxPlay('cannon', .55); }); }
+    else if (rf === 3) { if (n % 2) at(0, () => { const a = this.mechFrom(s, G[0]), b = jit(.05); F.muz(a, b, col, .23 * k); F.beamTo(a, b, 0xffe08a, .034 * k, .24); F.beamTo(a, b, 0xffffff, .012, .18); F.hitBurst(b, col, .39 * k); AUD.sfxPlay('laser', .4); }); else { for (let i = 0; i < 6; i++) at(i * .055, () => { const a = this.mechFrom(s, G[1]), b = jit(.22); F.muz(a, b, col, .10); F.round(a, b, col, .065, 12); }); AUD.sfxPlay('rifle', .5); } }
+    else { for (let i = 0; i < 2; i++) at(i * .12, () => { const a = this.mechFrom(s, G[i]), b = jit(.1); F.muz(a, b, col, .19 * k); F.beamTo(a, b, col, .034 * k, .26); F.beamTo(a, b, 0xf4ecff, .01, .2); F.hitBurst(b, col, .29 * k); }); AUD.sfxPlay('zap', .35); }
+    if (n % 3 === 0) this.mechMissiles(s, to, rf === 2 ? 6 : 4, rf === 4 ? 0xb68cff : rf === 3 ? 0xffc93a : rf === 2 ? 0xff6a2a : 0x7fd4ff, base ? .5 : .3);
+  },
+});
+{ const old = Game.prototype.heroVolley; Game.prototype.heroVolley = function (s, from, to, col, rf, k, base) { return s.hero && s.hero.userData.mech ? this.mechVolley(s, to, rf, k, base) : old.call(this, s, from, to, col, rf, k, base); };
+  // Precision Strike: the hero itself launches the salvo, straight up, before it rains down on the target
+  const hs = Game.prototype.heroStrike; Game.prototype.heroStrike = function (b) { const r = hs.call(this, b), H = this.heroOf(1); if (r && H && H.hero && H.hero.userData.mech) for (let i = 0; i < 8; i++) this.later.push({ t: i * .055, fn: () => { if (!H.hero) return; const a = this.mechFrom(H, H.hero.userData.mzP[i % 2]), q = new THREE.Vector3(a.x + (b.x - a.x) * .25 + (Math.random() - .5) * .3, a.y + 4.5, a.z + (b.z - a.z) * .25 + (Math.random() - .5) * .3); this.fx.muz(a, q, 0xffd9a0, .18); this.fx.rocket(a, q, 0x7fd4ff, 8, .12, 0, .02); if (i % 2 === 0) AUD.sfxPlay('missile', .35); } }); return r; }; }
 
 // ---------- Renderer, camera framing, labels, touch/mouse command input ----------
 class View {
