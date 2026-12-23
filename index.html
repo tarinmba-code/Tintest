@@ -179,6 +179,42 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 @keyframes glow{50%{box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 18px 4px #ffcf4a}}
 #hint{position:absolute;left:50%;bottom:calc(var(--sab) + 92px);translate:-50% 0;background:rgba(29,34,25,.85);color:#fff;padding:7px 14px;border-radius:10px;font-size:14px;text-align:center;max-width:88vw}
 #hand{position:absolute;width:56px;height:56px;left:0;top:0;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));z-index:5}
+
+/* ---- v5.6 command deck: square tiles in one dark tray. Picture = unit, symbol = power. State is shown by shape and text as well as colour ---- */
+#hud{--tl:56px;--me:#2f6fd0;--deck:90px}
+#bottombar{gap:8px;padding:6px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 8px) max(10px,env(safe-area-inset-left));justify-content:space-between}
+#abil{display:contents}
+.deck{display:flex;gap:4px;padding:5px;border-radius:14px;background:linear-gradient(#151c23e6,#0a0e12f0);box-shadow:inset 0 0 0 1px #ffffff2b,0 6px 18px #0007;pointer-events:auto;min-width:0}
+.deck.her{flex:none;margin-left:auto;box-shadow:inset 0 0 0 1px #ffffff2b,inset 0 2px 0 var(--me),0 6px 18px #0007}.deck.sup{margin-right:auto;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}.deck.sup::-webkit-scrollbar{display:none}.deck.her:last-child{margin-right:auto}.deck.sup:first-child{margin-left:auto}
+.deck.moreR{mask-image:linear-gradient(90deg,#000 calc(100% - 26px),#0003)}.deck.moreL{mask-image:linear-gradient(270deg,#000 calc(100% - 26px),#0003)}.deck.moreL.moreR{mask-image:linear-gradient(90deg,#0003,#000 26px,#000 calc(100% - 26px),#0003)}
+.deck .sep{flex:none;width:1px;margin:8px 3px;background:#ffffff3a}
+#abil .ab{flex:none;width:var(--tl);height:calc(var(--tl) + 15px);margin:0;padding:0;border:0;border-radius:10px;overflow:hidden!important;display:block;color:#fff;background:linear-gradient(165deg,#34414d,#1a222a);box-shadow:inset 0 0 0 1.5px #ffffff42;animation:none;outline-offset:2px;transition:translate .12s,box-shadow .12s}
+#abil .ab.unit{background:radial-gradient(90% 70% at 50% 42%,color-mix(in srgb,var(--me) 46%,#8fa0ae),#1b242c 92%)}
+#abil .ab img.i{position:absolute;left:1px;right:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 16px);object-fit:contain;border-radius:0;z-index:1;filter:drop-shadow(0 2px 2px #000a)}
+#abil .ab .pic{position:absolute;inset:0 0 15px;width:auto;height:auto;border-radius:0;z-index:1}#abil .ab .pic svg{width:62%;height:auto;filter:drop-shadow(0 2px 1px #0008)}
+#abil .ab.k-hs1,#abil .ab.k-hs2,#abil .ab.k-ult{background:linear-gradient(165deg,color-mix(in srgb,var(--me) 78%,#fff),color-mix(in srgb,var(--me) 62%,#000))}
+#abil .ab.k-air{background:linear-gradient(165deg,#c9562f,#6d1f12)}#abil .ab.k-drop{background:linear-gradient(165deg,#3d86c6,#153f6d)}#abil .ab.k-lance{background:linear-gradient(165deg,#8566d8,#3b2080)}#abil .ab.sp{background:linear-gradient(165deg,color-mix(in srgb,var(--fc) 80%,#fff),color-mix(in srgb,var(--fc) 55%,#000))}
+#abil .ab .t{position:absolute;left:0;right:0;bottom:0;translate:none;height:15px;padding:0 1px;border:0;border-radius:0;background:#080c10d9;font:700 9.5px/15px "Chakra Petch",sans-serif;letter-spacing:0;text-align:center;overflow:hidden;z-index:4}
+#abil .ab .n{top:3px;right:3px;min-width:0;height:auto;padding:2px 4px;border:0;border-radius:6px;background:#080c10e0;color:#ffd23f;font:700 12px/1 "Chakra Petch",sans-serif;z-index:3}
+#abil .ab .lv{position:absolute;left:3px;top:3px;z-index:4;padding:2px 4px;border-radius:6px;background:#080c10e0;font:700 10px/1 "Chakra Petch",sans-serif;font-style:normal}#abil .ab .lv:empty{display:none}
+#abil .ab.live::before{left:4px;right:4px;top:auto;bottom:17px;height:5px;border:0;border-radius:3px;background:linear-gradient(90deg,#58e06a calc(var(--hp,1)*100%),#000b 0);box-shadow:0 0 0 1px #000a;z-index:4}
+#abil .ab .cd{inset:0 0 15px;border-radius:0;background:linear-gradient(#05080bd0 var(--p,0%),transparent 0);z-index:2}
+#abil .ab .sec{inset:0 0 15px;font-size:22px;text-shadow:0 0 5px #000,0 2px 2px #000;z-index:3}
+#abil .ab.wait img.i,#abil .ab.wait .pic{filter:saturate(.35) brightness(.75)}
+#abil .ab.ready{box-shadow:inset 0 0 0 1.5px #ffffffb0}
+#abil .ab.armed{translate:0 -4px;box-shadow:inset 0 0 0 3px #ffd23f,0 0 14px #ffd23f99;outline:0}#abil .ab.armed .t{background:#ffd23f;color:#241a00}
+#abil .ab.lock{opacity:1;color:#b8c2ca}#abil .ab.lock .pic{opacity:.28}#abil .ab.lock .cd{background:#0b10149c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M6 10V8a6 6 0 0 1 12 0v2h1v11H5V10zm2.5 0h7V8a3.5 3.5 0 0 0-7 0z'/%3E%3C/svg%3E") center/22px no-repeat}
+#abil .ab.k-auto{opacity:1;background:linear-gradient(165deg,#3b454e,#1c232a)}#abil .ab.k-auto .pic{opacity:.55}#abil .ab.k-auto.on{background:linear-gradient(165deg,#45b257,#17602a);box-shadow:inset 0 0 0 1.5px #b9ffb9}#abil .ab.k-auto.on .pic{opacity:1}#abil .ab.k-auto.on .t{background:#0d3a18e6}
+#abil .ab:active{translate:0 2px}#abil .ab:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
+#bottombar .pill{flex:none;min-width:0;width:var(--tl);height:calc(var(--tl) + 5px);margin-bottom:5px;padding:0;border:0;border-radius:12px;background:linear-gradient(#151c23e6,#0a0e12f0);box-shadow:inset 0 0 0 1px #ffffff59,0 6px 18px #0007;font:400 15px/1.1 "Black Ops One",sans-serif}#bottombar .pill small{font:700 10px/1 "Chakra Petch",sans-serif;opacity:.85;margin-top:3px}
+#btnZoom.zoomb{bottom:calc(var(--deck) + 8px);width:var(--tl);height:calc(var(--tl) + 2px);border:0;border-radius:12px;background:linear-gradient(#151c23e6,#0a0e12f0);box-shadow:inset 0 0 0 1px #ffffff59,0 6px 18px #0007}
+#hint{bottom:calc(var(--deck) + 12px);width:max-content;max-width:calc(100vw - 136px)}#upg{bottom:calc(var(--deck) + 4px);max-height:calc(100dvh - var(--deck) - 80px)}
+@media (min-width:1240px){#hud{--tl:62px}#abil .ab .t{font-size:10.5px}.deck{gap:5px}}
+@media (max-width:700px) and (orientation:portrait){#hud{--tl:min(50px,calc((100vw - 146px)/5))}#bottombar{flex-wrap:wrap;gap:6px 6px;padding-left:8px;padding-right:8px}.deck{gap:3px;padding:4px}.deck.sup{order:-1;margin:0 auto;max-width:100%}.deck.sup .ab{--tl:54px}.deck.her{margin:0 auto}#bottombar .pill{width:46px;font-size:12.5px;margin-bottom:3px}.deck.sup+.x{}#abil .ab .t{font-size:9px}}
+@media (max-width:700px) and (orientation:portrait){#bottombar::before{content:"";order:-1;flex-basis:100%;height:0}#btnRatio{order:0}#bottombar .deck.her{order:1}#btnSpeed{order:2;margin-left:auto}#btnRatio{margin-right:auto}}
+@media (max-height:480px){#hud{--tl:48px}.deck.sup .ab{--tl:52px}}
+/* pictures of dark, realistic models need a dark mat */
+.intel img.cdx,.arm .it img,.heroes img.big{background:radial-gradient(circle at 50% 38%,#8495a3,#2b3740 85%)}.arm .it img{width:56px;height:56px;object-fit:contain}
 </style>
 <div id="hud" class="hide">
   <div id="topbar">
@@ -395,7 +431,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "5.5", "date": "23 Dec 2026 08:45", "notes": "Loading screen fix v5.5 \u00b7 the realistic battle picture now shows for everyone on the loading and title screens; phones no longer keep old pictures or models after an update", "a": "2aa7a3e5"};
+const BUILD = {"v": "5.6", "date": "23 Dec 2026 09:16", "notes": "Command deck and real unit pictures v5.6 \u00b7 the battle bar is a new command deck: hero and skills on the left, Titan, powers and special units on the right; every icon is now a photo of the real unit in your own army colours, in the bar, the Armory and the field manual; armies always field their own tanks and aircraft in Conquest", "a": "2aa7a3e5"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -665,7 +701,10 @@ const HERO_INFO = {
   5: ['Gorvax', 'The Brood kaiju: armoured violet hide, glowing crystal spines and razor claws. Devours whole squads to heal itself and calls swarms out of its hives.'] };
 // short faction name for small labels: 'The Brood' -> 'Brood', 'Crimson Brotherhood' -> 'Crimson'
 const facShort = F => F.name.replace(/^The /, '').split(' ')[0];
-const codexImg = (k, cls = '') => `<img class="cdx ${cls}" src="assets/codex/${k}.webp?v=${BUILD.v}" alt="" loading="lazy">`;
+// pictures are photographs of the real in-game models, in the colours and designs of the army being shown (r = race)
+const codexSrc = (k, r = RACE[1] || 1) => STYLE === 'real' ? `assets/codex/r/${/^h_/.test(k) ? 'hero' + k.slice(1) : k === 'worm' ? 'worm_5' : `${k}_${r}`}.webp?v=${BUILD.v}` : `assets/codex/${{ cmd: 'u_inf', legion: 'u_inf', spear: 'u_tank', carrier: 'u_air' }[k] || k}.webp?v=${BUILD.v}`;
+const codexImg = (k, cls = '', r) => `<img class="cdx ${cls}" src="${codexSrc(k, r)}" alt="" loading="lazy">`;
+const RESPIC = { cmd: 'cmd', siege: 'u_tank', wing: 'u_air', legion: 'legion', spear: 'spear', carrier: 'carrier' };
 const INTEL = {
   citadel: ['citadel', 'Sea Citadel', BT.citadel.desc],
   naval: ['naval', 'Naval Yard', BT.naval.desc],
@@ -1747,9 +1786,9 @@ class UnitKit {
     for (const A of [this.A[`0|${kind}|${name}`], this.A[`${this.fac}|${kind}|${name}`]]) if (A) for (const { m, cls } of A) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, color2); }
   }
   showAll() { for (const k in this.U) for (const p in this.U[k]) for (const { m } of this.U[k][p].meshes) m.visible = true; for (const k in this.A) for (const { m } of this.A[k]) m.visible = true; }
-  setFac(kind, fac) { this.fac = fac; this.fsv = FSCALE[kind] ? FSCALE[kind][fac] || FSCALE[kind][1] : this.one1; }
+  setFac(kind, fac) { fac = RACE[fac] || fac; this.fac = fac; this.fsv = FSCALE[kind] ? FSCALE[kind][fac] || FSCALE[kind][1] : this.one1; }
   // each army fields its own design: Crimson brutes/maulers/twin-rotors, Amber raiders/buggies/tilt-rotors, Spectre exos/hover lances/drones
-  fk(kind, fac) { const k = kind + fac; return this.U[k] ? k : kind; }
+  fk(kind, fac) { const k = kind + (RACE[fac] || fac); return this.U[k] ? k : kind; }
   // Clash-style poses: 'run' (bouncy squash & stretch), 'charge' (sprint, arm thrown forward), 'cheer' (jumping, arms up)
   soldier(x, y, z, ry, ph, fac, rocket, pose = 'run', t = 0) {
     if (this.off(x, y, z)) return; if (RACE[fac] === 5) return this.skitter(x, y, z, ry, ph, fac, pose, t);
@@ -1776,7 +1815,7 @@ class UnitKit {
   }
   // realistic infantry: hip + knee joints, weapon carried at the ready, slight body roll; no squash or hopping
   trooper(x, y, z, ry, ph, fac, rocket, pose, t) {
-    const K = (this.tier === 0 ? 'infF' : this.tier === 1 ? 'infL' : 'inf') + fac; this.fac = fac; this.fsv = this.one1; const S = this.S * .92, st = pose === 'cheer', c = pose === 'charge';
+    const K = (this.tier === 0 ? 'infF' : this.tier === 1 ? 'infL' : 'inf') + (RACE[fac] || fac); this.fac = RACE[fac] || fac; this.fsv = this.one1; const S = this.S * .92, st = pose === 'cheer', c = pose === 'charge';
     this.col.setHex(FAC[fac].hex); this.col2.copy(this.col).multiplyScalar(.6);
     const a = st ? 0 : Math.sin(ph) * (c ? .78 : .58), bob = st ? 0 : Math.abs(Math.cos(ph)) * .008, lean = st ? -.02 + Math.sin(t * 1.6 + ph) * .02 : c ? .24 : .13, H = .165 * S;
     const M = this.M, mk = (px, py, pz, rx, rz = 0) => { this.e.set(rx, 0, rz, 'YXZ'); this.q.setFromEuler(this.e); this.v.set(px, py, pz); return this.L.compose(this.v, this.q, this.one); };
@@ -1791,7 +1830,7 @@ class UnitKit {
     for (const { m, cls } of U.meshes) { const i = m.count++; if (i >= m.instanceMatrix.count) { m.count--; continue; } m.setMatrixAt(i, this.R); if (cls === 'tint') m.setColorAt(i, this.col); else if (cls === 'tint2') m.setColorAt(i, this.col2); } }
   tankAt(x, y, z, ry, try_, fac, pitch = 0) {
     if (this.off(x, y, z)) return; if (RACE[fac] === 5) return this.ravagerAt(x, y, z, ry, fac, pitch);
-    const K = this.fk(REAL && this.lo ? 'tankL' : 'tank', fac); this.setFac(K, fac); const hov = fac === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
+    const K = this.fk(REAL && this.lo ? 'tankL' : 'tank', fac); this.setFac(K, fac); const hov = RACE[fac] === 4; if (hov) y += .045 + Math.sin(performance.now() * .004 + x * 3) * .012;
     this.col.setHex(FAC[fac].hex).lerp(MAT.tank.color, REAL ? .06 : .25).multiplyScalar(.92); this.col2.setHex(FAC[fac].hex).multiplyScalar(.55);
     this.base(x, y, z, ry, pitch + Math.sin(performance.now() * .009 + x * 7) * (REAL ? .008 : .03)); if (!hov) this.part(K, 'gear'); this.part(K, 'hull', null, 0, this.col, this.col2); this.part(K, 'turret', 'y', try_ - ry, this.col, this.col2);
   }
@@ -2548,7 +2587,7 @@ class Game {
     // heroes are built before the battle (model clone + outline + shader compile) so a hero drop never stalls a frame
     this.later = [];
     this.heroPool = {}; if (!demo) { for (const f of this.facs) { this.poolHero(f, true); this.poolHero(f, true); } if (this.wantTitan) { const h = buildHero(RACE[1], 'titan'); h.userData.fac = 'titan'; this.root.add(h); this.heroPool.titan1 = [h]; } if (this.kit) this.kit.showAll(); this.V.renderer.compile(this.V.scene, this.V.cam); { let i = 0; for (const f in this.heroPool) for (const h of this.heroPool[f]) h.position.set((i++ - 4) * .9, 2, 0); this.V.renderer.render(this.V.scene, this.V.cam); } for (const f in this.heroPool) this.heroPool[f].forEach(h => { h.visible = false; h.position.set(0, -60, 0); });
-      this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = `assets/codex/h_${RACE[f]}.webp?v=${BUILD.v}`; im.decode && im.decode().catch(() => { }); return im; }); }
+      this.heroImgs = this.facs.map(f => { const im = new Image(); im.src = codexSrc('h_' + RACE[f]); im.decode && im.decode().catch(() => { }); return im; }); }
     this.bases = this.map.bases.map((b, i) => this.makeBase(b, i));
     for (const b of this.bases) if (b.type === 'hq' && b.owner > 1) b.home = b.owner;
     // a warlord capital: their HQ is a fully upgraded fortress, and the bases around it are fortified too
@@ -4546,7 +4585,7 @@ class View {
     this.map = map; const c = this.cam, tilt = 56 * Math.PI / 180;
     const dir = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt));
     const corners = [[-map.W / 2, 0, -map.H / 2], [map.W / 2, 0, -map.H / 2], [-map.W / 2, 0, map.H / 2], [map.W / 2, 0, map.H / 2]].map(a => new THREE.Vector3(...a));
-    const topPad = 70 / innerHeight * 2, botPad = 96 / innerHeight * 2;
+    const topPad = 70 / innerHeight * 2, botPad = (this.portrait() && innerWidth < 700 ? 138 : 96) / innerHeight * 2;
     let lo = 4, hi = 80;
     for (let it = 0; it < 30; it++) {
       const d = (lo + hi) / 2; c.position.copy(dir).multiplyScalar(d); c.position.z += .6; c.lookAt(0, 0, .6); c.updateMatrixWorld();
@@ -4670,6 +4709,7 @@ class View {
 
 // ability pictograms: big, high-contrast, readable at thumb size
 const ABPIC = {
+  auto: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13" stroke="#fff" stroke-width="4" fill="none"/><path d="M24 4v11M24 33v11M4 24h11M33 24h11" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="4.5" fill="#ffd23f"/></svg>',
   air: '<svg viewBox="0 0 48 48"><path d="M24 4l4 14 16 8v4l-16-4-2 10 5 4v3l-7-2-7 2v-3l5-4-2-10-16 4v-4l16-8z" fill="#fff"/><circle cx="12" cy="40" r="4" fill="#ffd23f"/><circle cx="36" cy="40" r="4" fill="#ffd23f"/></svg>',
   drop: '<svg viewBox="0 0 48 48"><path d="M6 20a18 14 0 0 1 36 0z" fill="#fff"/><path d="M6 20l15 14M42 20L27 34M24 20v14" stroke="#fff" stroke-width="2"/><rect x="19" y="32" width="10" height="12" rx="3" fill="#ffd23f"/></svg>',
   sp2: '<svg viewBox="0 0 48 48"><path d="M24 4c3 9 13 13 13 25a13 13 0 0 1-26 0c0-7 4-10 6-15 1 5 3 7 5 8 0-7 0-12 2-18z" fill="#ffd23f"/><path d="M24 22c2 5 7 7 7 13a7 7 0 0 1-14 0c0-4 3-6 4-9 1 2 2 3 3 3z" fill="#fff"/></svg>',
@@ -4757,6 +4797,7 @@ class UI {
       if (this.upB && this.G.buy(this.upB, t.dataset.k, t.dataset.a)) this.renderUpg(); else AUD.sfxPlay('alarm'); });
     G.on.num = (b, n, mine) => this.fly(b, '-' + n, 'num' + (mine ? ' bad' : ''), 950, (Math.random() - .5) * 30);
     G.on.banner = f => this.banner(f);
+    if (window.ResizeObserver) new ResizeObserver(([e]) => { const h = Math.round(e.target.getBoundingClientRect().height); if (h > 20) $('#hud').style.setProperty('--deck', h + 'px'); }).observe($('#bottombar'));
     G.on.abil = () => { this.buildAbil(); this.updAbil(); };
     G.on.end = (w, s, st) => this.result(w, s, st);
     G.on.demoEnd = () => { if (!this.V.active) this.G.load(0, true); };
@@ -4828,14 +4869,21 @@ class UI {
   }
   buildAbil() {
     const g = this.G, K = HSK[RACE[1]], defs = [['hero', 'Hero', 'Deploy or move your hero'], ['hs1', K.s1[0], K.s1[1]], ['hs2', K.s2[0], K.s2[1]], ['ult', HULT[RACE[1]][3], HULT[RACE[1]][0] + ': ' + HULT[RACE[1]][1]], ['titan', 'Titan', 'Build or command your Titan walker'], ['air', 'Bomb', 'Airstrike on an enemy base'], ['drop', 'Drop', 'Paradrop 15 troops onto any base'], isBrood(1) ? ['lance', 'Wyrm', 'Burrow wyrm erupts under a base and swallows its garrison'] : ['lance', 'Laser', 'Orbital laser wipes a base'], ...[2, 3, 4].map(f => ['sp' + f, HQSP[f].short, HQSP[f].desc])];
-    $('#abil').innerHTML = defs.filter(([k]) => g.ab[k] && g.ab[k].on).map(([k, t, d]) => `<button class="ab k-${k}${k.startsWith('sp') ? ' sp' : ''}" ${k.startsWith('sp') ? `style="--fc:${FAC[+k.slice(2)].css}"` : ''} data-k="${k}" aria-label="${t}: ${d}">${k === 'hero' ? codexImg('h_' + RACE[1], 'i') : k === 'titan' ? codexImg('titan', 'i') : `<span class="pic">${k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]}</span>`}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`).join('');
-    if (g.ab.hs1?.on || g.titanOf?.(1)) { const h = $('#abil').querySelector('.k-hero, .k-titan'); if (h) h.insertAdjacentHTML('afterend', `<button class="ab k-auto" data-k="auto" aria-label="Hero auto attack on or off"><span class="pic"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="12" stroke="#fff" stroke-width="4" fill="none"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="4" fill="#ff5a4a"/></svg></span><div class="cd"></div><b class="sec"></b><div class="t">Auto</div></button>`); }
-    const RES = Object.keys(RESERVE).map(k => [k, { inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[RESERVE[k].unit]]).filter(([k]) => g.res[k] > 0);
-    $('#abil').innerHTML += RES.map(([k, img]) => `<button class="ab res ready k-res" data-k="${k}" aria-label="${RESERVE[k].name}">${codexImg(img, 'i')}<span class="n">×${g.res[k]}</span><div class="t">${RESERVE[k].name.split(' ')[0]}</div></button>`).join('');
+    // command deck: your hero and its skills on the left, then the Titan, support powers and reserves. Pictures = units, symbols = powers.
+    const bar = $('#abil'), had = document.activeElement?.closest?.('#abil .ab')?.dataset.k, sx = bar.querySelector('.deck.sup')?.scrollLeft || 0; $('#hud').style.setProperty('--me', FAC[1].css);
+    const tile = (k, cls, pic, t, d, st = '') => `<button class="ab k-${k} ${cls}" ${st ? `style="${st}"` : ''} data-k="${k}" aria-label="${d ? `${t}: ${d}` : t}">${pic}<div class="cd"></div><b class="sec"></b><div class="t">${t}</div></button>`;
+    const glyph = s => `<span class="pic">${s}</span>`, on = defs.filter(([k]) => g.ab[k] && g.ab[k].on), one = ([k, t, d]) => tile(k, (k.startsWith('sp') ? 'sp' : '') + (k === 'hero' || k === 'titan' ? ' unit' : ''), k === 'hero' ? codexImg('h_' + RACE[1], 'i') + '<em class="lv"></em>' : k === 'titan' ? codexImg('titan', 'i') : glyph(k === 'lance' && isBrood(1) ? ABPIC.worm : ABPIC[k]), t, d, k.startsWith('sp') ? `--fc:${FAC[+k.slice(2)].css}` : '');
+    const HK = ['hero', 'hs1', 'hs2', 'ult'], A = on.filter(([k]) => HK.includes(k)).map(one), T = on.filter(([k]) => k === 'titan').map(one), S = on.filter(([k]) => !HK.includes(k) && k !== 'titan' && (!k.startsWith('sp') || g.spHeld(k))).map(one), X = on.filter(([k]) => k.startsWith('sp') && !g.spHeld(k)).map(one);
+    if (g.ab.hs1?.on || g.titanOf?.(1)) (A.length ? A : T).splice(1, 0, tile('auto', '', glyph(ABPIC.auto), 'Auto', 'your hero attacks on its own, on or off'));
+    const Q = Object.keys(RESERVE).filter(k => g.res[k] > 0).map(k => `<button class="ab res unit k-res" data-k="${k}" aria-pressed="false" aria-label="${RESERVE[k].name}, ${g.res[k]} left: ${RESERVE[k].desc}">${codexImg(RESPIC[k], 'i')}<span class="n">×${g.res[k]}</span><div class="t">${{ cmd: 'Commando', siege: 'Siege', wing: 'Gunship', legion: 'Legion', spear: 'Spear', carrier: 'Carrier' }[k]}</div></button>`);
+    const sup = [T, S, Q, X].filter(x => x.length).map(x => x.join('')).join('<i class="sep"></i>');
+    bar.innerHTML = ((A.length ? `<div class="deck her" role="toolbar" aria-label="Hero">${A.join('')}</div>` : '') + (sup ? `<div class="deck sup" role="toolbar" aria-label="Support and reserves">${sup}</div>` : '')).replaceAll('loading="lazy"', '');
+    for (const t of bar.querySelectorAll('.t')) { const q = t.scrollWidth / t.clientWidth; if (q > 1.18) t.textContent = t.textContent.split(' ').pop(); else if (q > 1) t.style.fontSize = Math.max(8, parseFloat(getComputedStyle(t).fontSize) / q - .1) + 'px'; }   // long skill names shrink to fit
+    { const d = bar.querySelector('.deck.sup'); if (d) { d.scrollLeft = sx; const ov = () => { d.classList.toggle('moreR', d.scrollLeft + d.clientWidth < d.scrollWidth - 4); d.classList.toggle('moreL', d.scrollLeft > 4); }; d.addEventListener('scroll', ov, { passive: true }); requestAnimationFrame(ov); } if (had) bar.querySelector(`[data-k="${had}"]`)?.focus({ preventScroll: true }); }
     $('#abil').querySelectorAll('.ab').forEach(b => b.addEventListener('click', () => {
       AUD.init(); const k = b.dataset.k, a = g.ab[k];
       if (k === 'auto') { g.setHeroAuto(!g.heroAuto); AUD.sfxPlay('select'); this.hint(g.heroAuto ? 'AUTO ON: your hero hunts the nearest enemy and falls back to repair. Tap Move to give an order any time.' : 'AUTO OFF: your hero holds position and waits for your orders.', 3000); this.updAbil(); return; }
-      if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); return; }
+      if (RESERVE[k]) { if (this.V.armed === k) { this.V.armed = null; } else { this.V.armed = k; AUD.sfxPlay('select'); this.hint(`Tap a target base: ${RESERVE[k].name} deploy from your nearest base`, 2500); } this.V.onArm(); return; }
       if (this.V.armed === k) { this.V.armed = null; this.updAbil(); return; }
       if (k === 'hs1') { if (!g.heroRally()) { AUD.sfxPlay('click'); this.msg(`${HSK[RACE[1]].s1[0]} is still recharging`, ''); } this.updAbil(); return; }
       const D = defs.find(d => d[0] === k); if (D && a.cd <= 0) this.hint(`${D[1].toUpperCase()}: ${D[2]}. Now tap a target base.`, 2600);
@@ -4843,19 +4891,18 @@ class UI {
       if (a.cd > 0 || (k === 'lance' && !g.ups?.[1])) { AUD.sfxPlay('click'); this.msg(k === 'lance' && !g.ups?.[1] ? (isBrood(1) ? 'Capture a Sat Uplink to wake the Burrow Wyrm' : 'Capture a Sat Uplink to charge the Lance') : 'Still recharging', ''); return; }
       this.V.armed = k; AUD.sfxPlay('select'); this.hint(k.startsWith('sp') ? `${HQSP[+k.slice(2)].name}: tap an enemy base` : k === 'drop' ? 'Tap any base to drop paratroopers' : k === 'hero' ? (g.heroOf(1) ? 'Tap any base: your hero drives there to guard it or assault it' : 'Tap a target: your hero rolls out from the nearest base') : k === 'ult' ? `${HULT[RACE[1]][0]}: tap an enemy base` : k === 'hs2' ? `${HSK[RACE[1]].s2[0]}: tap an enemy base` : k === 'titan' ? (g.titanOf(1) ? 'Tap any base: the Titan marches there' : 'Tap a base: the Titan walks out of your Foundry toward it') : 'Tap an enemy base to strike', 2500); this.updAbil();
     }));
-    $('#abil').classList.toggle('many', $('#abil').children.length > 4);
-    this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => x.classList.toggle('armed', this.V.armed === x.dataset.k)); };
+    this.V.onArm = () => { this.updAbil(); $('#abil').querySelectorAll('.ab.res').forEach(x => { const on = this.V.armed === x.dataset.k; x.classList.toggle('armed', on); x.setAttribute('aria-pressed', on); }); }; this.V.onArm();
   }
   updAbil() {
     const g = this.G;
     $('#abil').querySelectorAll('.ab:not(.res)').forEach(b => {
-      if (b.dataset.k === 'auto') { const on = !!g.heroAuto, t = b.querySelector('.t'), w = on ? 'Auto on' : 'Auto off'; b.classList.toggle('on', on); if (t.textContent !== w) t.textContent = w; return; }
+      if (b.dataset.k === 'auto') { const on = !!g.heroAuto, t = b.querySelector('.t'), w = on ? 'Auto on' : 'Auto off'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (t.textContent !== w) t.textContent = w; return; }
       const k = b.dataset.k, a = g.ab[k], lockd = (k === 'lance' && !g.ups?.[1]) || (k.startsWith('sp') && !g.spHeld(k));
       b.querySelector('.cd').style.setProperty('--p', `${(lockd ? 1 : a.cd / a.max) * 100}%`);
       b.classList.toggle('ready', a.cd <= 0 && !lockd && this.V.armed !== k); b.classList.toggle('armed', this.V.armed === k); b.classList.toggle('lock', lockd);
-      b.querySelector('.sec').textContent = lockd ? '🔒' : a.cd > 0 ? Math.ceil(a.cd) : '';
-      if (k === 'titan') { const H = g.titanOf(1), t = b.querySelector('.t'), w = H ? 'Titan · Move' : 'Titan'; b.classList.toggle('live', !!H); if (t.textContent !== w) t.textContent = w; if (H) b.style.setProperty('--hp', Math.max(0, H.n / H.hpMax).toFixed(2)); }
-      if (k === 'hero') { const H = g.heroOf(1), t = b.querySelector('.t'), w = H ? `Move · Lv${H.lv}` : 'Hero'; b.classList.toggle('live', !!H); if (t.textContent !== w) t.textContent = w; if (H) b.style.setProperty('--hp', Math.max(0, H.n / H.hpMax).toFixed(2)); }
+      { const s = b.querySelector('.sec'), v = lockd ? '' : a.cd > 0 ? '' + Math.ceil(a.cd) : ''; if (s.textContent !== v) s.textContent = v; b.classList.toggle('wait', a.cd > 0 && !lockd); b.setAttribute('aria-pressed', this.V.armed === k); }
+      if (k === 'titan') { const H = g.titanOf(1), t = b.querySelector('.t'), w = H ? 'Titan' : 'Build'; b.classList.toggle('live', !!H); if (t.textContent !== w) t.textContent = w; if (H) b.style.setProperty('--hp', Math.max(0, H.n / H.hpMax).toFixed(2)); }
+      if (k === 'hero') { const H = g.heroOf(1), t = b.querySelector('.t'), w = H ? 'Move' : 'Deploy'; { const l = b.querySelector('.lv'), v = H ? 'Lv ' + H.lv : ''; if (l && l.textContent !== v) l.textContent = v; } b.classList.toggle('live', !!H); if (t.textContent !== w) t.textContent = w; if (H) b.style.setProperty('--hp', Math.max(0, H.n / H.hpMax).toFixed(2)); }
     });
   }
   fly(b, text, cls, ms, dx = 0) {
@@ -4865,7 +4912,7 @@ class UI {
   banner(f) {
     const old = $('#heroBanner'); old?.remove();
     const d = document.createElement('div'); d.id = 'heroBanner'; d.className = f === 1 ? 'mine' : 'foe'; d.style.setProperty('--c', FAC[f].css);
-    d.innerHTML = `<img class="cdx" src="assets/codex/h_${RACE[f]}.webp?v=${BUILD.v}" alt=""><div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
+    d.innerHTML = `<img class="cdx" src="${codexSrc('h_' + RACE[f])}" alt=""><div><small>${f === 1 ? 'Hero deployed' : 'Enemy hero incoming'}</small><b>${HERO[f]}!</b></div>`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
   }
   hint(t, ms) { clearTimeout(this.hT); const h = $('#hint'); if (!t) { h.classList.add('hide'); return; } h.textContent = t; h.classList.remove('hide'); if (ms) this.hT = setTimeout(() => h.classList.add('hide'), ms); }
@@ -4969,7 +5016,7 @@ class UI {
         <div><i>4</i><span>Rings show <b>tower range</b>. Troops crossing a ring take fire, so route around or take the tower first.</span></div>
         <div><i>5</i><span>Use <b>50%</b> to keep a reserve at home, <b>2×</b> to speed up the war, and support powers to break a stalemate.</span></div>
         <div><i>6</i><span>Wipe every enemy base and squad to win. Finish under par time for 3 stars.</span></div></div>`,
-      heroes: `<div class="heroes">${[1, 2, 3, 4, 5].map(f => `<div style="--c:${FACDEF[f].css}">${codexImg('h_' + f, 'big')}<b>${HERO_INFO[f][0]}</b><span class="kv">${FACDEF[f].name}</span><span>${HERO_INFO[f][1]}</span></div>`).join('')}</div><p class="kv">Rendered in Blender (Cycles). Same models you command on the battlefield.</p>`,
+      heroes: `<div class="heroes">${[1, 2, 3, 4, 5].map(f => `<div style="--c:${FACDEF[f].css}">${codexImg('h_' + f, 'big')}<b>${HERO_INFO[f][0]}</b><span class="kv">${FACDEF[f].name}</span><span>${HERO_INFO[f][1]}</span></div>`).join('')}</div><p class="kv">Photographed in the game: these are the same models you command on the battlefield.</p>`,
       bases: Object.entries(BT).map(([k, b]) => `<div class="intel"><div>${codexImg(k)}<div><b>${b.name}</b><span>${b.desc}</span><span class="kv">+${b.prod}/s · cap ${b.cap} · armour ×${b.def}${b.range ? ` · range ${b.range}` : ''}</span></div></div></div>`).join(''),
       units: `<div class="intel">${[['u_inf', 'Infantry', 'Rifle and rocket troops. 1 troop each. The backbone of every army.'], ['u_tank', 'Battle tank', INTEL.tank[2] + ' Carries 4 troops.'], ['u_air', 'Gunship', INTEL.gunship[2] + ' Carries 5 troops.'],
         ['air', 'Airstrike', INTEL.airstrike[2]], ['drop', 'Paradrop', INTEL.paradrop[2]], ['lance', 'Orbital Lance', INTEL.lance[2]]].map(([i, t, d]) => `<div>${i.startsWith('u_') ? codexImg(i) : ico(i)}<div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>`,
@@ -4995,7 +5042,7 @@ class UI {
         <button class="buy" data-p="${k}" ${!c || c > P.funds ? 'disabled' : ''}>${maxed ? 'MAX' : c ? '$' + c : `🔒 Rank ${it.rank + Math.ceil((lv - 2) / 2) + 1}`}</button></div>`;
     };
     const units = () => { const cap = resCap(P), el = P.perk.elite || 0; return `<div class="sec">One use each · up to ${cap} of each · deploy from the battle bar</div>` + Object.entries(RESERVE).map(([k, d]) => {
-      const n = P.res[k] || 0, img = codexImg({ inf: 'u_inf', tank: 'u_tank', air: 'u_air' }[d.unit]);
+      const n = P.res[k] || 0, img = codexImg(RESPIC[k]);
       if (r < d.rank) return `<div class="it lock">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}</span></div><div class="need">🔒 Rank ${d.rank + 1}<small>${rankName(d.rank)}</small></div></div>`;
       return `<div class="it">${img}<div class="tx"><b>${d.name}</b><span>${d.desc}${el ? ` · <strong>+${6 * el}% elite</strong>` : ''}</span></div><div class="cnt">×${n}</div><button class="buy" data-r="${k}" ${n >= cap || d.cost > P.funds ? 'disabled' : ''}>${n >= cap ? 'FULL' : '$' + d.cost}</button></div>`; }).join(''); };
     const tabs = [...Object.entries(ARM).map(([k, b]) => [k, b.name]), ['units', 'Specials']];
@@ -5374,7 +5421,7 @@ Object.assign(UI.prototype, {
     try { await loadReal(); } catch (e) { if (REAL) { store.set('style', 'toon'); location.reload(); await new Promise(() => {}); } } V.setSky();
     V.kit = new UnitKit(V.scene); V.kit.view = V; G = new Game(V); V.game = G; U = new UI(V, G);
   } catch (e) { $('#loadMsg').textContent = 'Could not start: ' + e.message; throw e; }
-  window.__ID = { V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero, store, cqChapter, cqNew, HERO, isBrood, race: () => RACE, kits: () => Object.keys(FKIT).length };
+  window.__ID = { UnitKit, applyRace, buildWyrm, RESERVE, V, G, U, AUD, STAGES, MAT, ASSET, FAC, THREE, buildBase, cqAdj, buildHero, store, cqChapter, cqNew, HERO, isBrood, race: () => RACE, kits: () => Object.keys(FKIT).length };
   U.title();
   { const L = $('#loading'); L.classList.add('out'); setTimeout(() => L.remove(), 600); }
   let last = performance.now(), time = 0, hudT = 0, fs = last;
