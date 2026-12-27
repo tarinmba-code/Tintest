@@ -459,7 +459,7 @@ body.slowmo #cv{filter:saturate(1.25) contrast(1.08)}body.slowmo::after{content:
 <div id="updBar" class="hide"><span id="updTx">New version available</span><button id="updGo">Reload</button><button id="updX" aria-label="Later">×</button></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const BUILD = {"v": "6.2", "date": "27 Dec 2026 22:09", "notes": "Capitals and hybrids v6.2 \u00b7 every enemy capital on the conquest map is now ruled from a giant HQ, about two and a half times the size of a normal one: it trains troops 50% faster, aims four heavy gun batteries, fires missile salvos and is much harder to take (Aegis Command, Iron Bastille, Grand Kasbah, Obsidian Throne and the living Hive Throne). Capture it and it fights for you. Sea bases can now build two new hybrid units: an amphibious craft that races over water and drives up the beach, and a sea-air craft that skims the waves, with ten all-new designs, two for each army and two living breeds for the Brood", "a": "72f3ac40"};
+const BUILD = {"v": "6.3", "date": "27 Dec 2026 23:21", "notes": "Command bases v6.3 \u00b7 every faction now starts from a real stronghold: command HQs are 30% larger than other bases, train and hold 30% more troops, and begin the battle behind a wall with two heavy gun batteries in their own army design (the Brood grows two scythe-armed Lashers); enemy capitals grew with them and still train 50% faster than an HQ; fixed battles that would not end because an enemy hero or Titan was left alone with no base", "a": "72f3ac40"};
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -544,8 +544,8 @@ const BIOMES = {
 
 // ---------- Base types ----------
 const BT = {
-  hq:       { name: 'Command HQ',    prod: 1.45, cap: 150, def: 1.5, unit: 'inf',  range: 1.25, rof: 1.1, dmg: 1, air: true, value: 3.2, r: .62,
-              desc: 'Your nerve centre. Fast reinforcements, huge capacity and an anti-air machine-gun nest.' },
+  hq:       { name: 'Command HQ',    prod: 1.885, cap: 195, def: 1.3, unit: 'inf',  range: 2.35, rof: 1.4, dmg: 1, air: true, value: 3.2, r: .806,
+              desc: 'Your nerve centre, 30% larger than any other base. Trains and holds 30% more troops, and starts the battle with a wall and two heavy gun batteries that also hit aircraft.' },
   barracks: { name: 'Barracks',      prod: 1.0,  cap: 70,  def: 1.0, unit: 'inf',  value: 1.6, r: .5,
               desc: 'Trains rifle and rocket infantry at a steady pace.' },
   tower:    { name: 'Guard Tower',   prod: .3,   cap: 40,  def: 1.6, unit: 'inf',  range: 2.0, rof: 1.5, dmg: 1, air: false, value: 1.5, r: .45,
@@ -2126,7 +2126,7 @@ function genMap(st, portrait) {
   const R = rng(st.seed * 7919 + 3);
   const SZ = st.size || 1, PW = 11.4 * SZ, PH = 19 * SZ, hw = PW / 2 - .85, hh = PH / 2 - 1.05;
   const B = []; const add = (x, z, type, owner) => B.push({ x, z, type, owner, count: 0 });
-  add((R() - .5) * 1.2, hh - .05, 'hq', 1);
+  add((R() - .5) * 1.2, hh - .25, 'hq', 1);
   const E = st.enemies;
   const ep = E.length === 1 ? [[(R() - .5) * 1.5, -hh + .15]] : E.length === 2 ? [[-hw + .45, -hh + .3], [hw - .45, -hh + .3]] : [[-hw + .35, -hh * .42], [(R() - .5) * 1.5, -hh + .05], [hw - .35, -hh * .42]];
   E.forEach((f, i) => add(ep[i][0], ep[i][1], 'hq', f));
@@ -2136,7 +2136,7 @@ function genMap(st, portrait) {
   while (B.length < st.n) {
     if (++tries > 3000) { minD *= .94; tries = 0; }
     const x = (R() * 2 - 1) * hw, z = (R() * 2 - 1) * hh;
-    if (B.every(p => Math.hypot(p.x - x, p.z - z) >= (p.mega ? Math.max(4.1, minD) : minD))) add(x, z, null, 0);
+    if (B.every(p => Math.hypot(p.x - x, p.z - z) >= (p.mega ? Math.max(4.1, minD) : p.type === 'hq' ? Math.max(minD, Math.min(2.6, minD * 1.25)) : minD))) add(x, z, null, 0);
   }
   const P = B[0], dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const neutrals = B.filter(b => !b.type);
@@ -2226,7 +2226,7 @@ class Terrain {
     const B = map.bases, L = map.links;
     const field = (x, z) => {
       let v = -1, dn = 99, dl = 99;
-      for (const b of B) { if (b.sea) continue; const d = Math.max(0, Math.hypot(x - b.x, z - b.z) - (b.mega ? 1.75 : 0)); if (d < dn) dn = d; v = Math.max(v, 1 - d / 2.2); }
+      for (const b of B) { if (b.sea) continue; const d = Math.max(0, Math.hypot(x - b.x, z - b.z) - (b.mega ? 1.75 : b.type === 'hq' ? .28 : 0)); if (d < dn) dn = d; v = Math.max(v, 1 - d / 2.2); }
       for (const [i, j, w] of L) { const sd = segDist(x, z, B[i].x, B[i].z, B[j].x, B[j].z); if (sd < dl) dl = sd; v = Math.max(v, .7 - sd / w); }
       for (const [ix, iz, r] of map.islets) v = Math.max(v, .5 - Math.hypot(x - ix, z - iz) / r);
       v += (noise(x * .28 + 5, z * .28) - .5) * 1.0 + (noise(x * 1.1, z * 1.1) - .5) * .26;
@@ -2836,16 +2836,16 @@ class Game {
       b.cd -= dt; let best = null, bd = D.range;
       for (const s of S) { if (s.n <= 0 || s.owner === b.owner || (s.U.air && !D.air)) continue; const d = Math.hypot(s.x - b.x, s.z - b.z); if (d < bd) { bd = d; best = s; } }
       if (!best) continue;
-      const want = Math.atan2(best.x - b.x, best.z - b.z); let dy = want - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.yaw += dy * Math.min(1, dt * 10); if (b.mega) this.megaAim(b, best, dt);
+      const want = Math.atan2(best.x - b.x, best.z - b.z); let dy = want - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.yaw += dy * Math.min(1, dt * 10); if (b.type === 'hq') this.megaAim(b, best, dt);
       if (b.cd > 0) continue;
       b.cd = 1 / D.rof; best.n -= D.dmg * best.U.armor; this.heat += .02;
       const mz = b.M.A.muzzle, from = new THREE.Vector3(b.x + (b.type === 'obelisk' ? 0 : Math.sin(b.yaw) * .45), b.y + mz.y * BS, b.z + (b.type === 'obelisk' ? 0 : Math.cos(b.yaw) * .45));
-      if (b.type === 'hq' && !(b.mega && this.megaFrom(b, best, from))) { from.set(b.x + mz.x * BS, b.y + mz.y * BS, b.z + mz.z * BS); }
+      if (b.type === 'hq' && !this.megaFrom(b, best, from)) { from.set(b.x + mz.x * BS, b.y + mz.y * BS, b.z + mz.z * BS); }
       const ty = best.U.air ? 1.1 : Math.max(0, T.heightAt(best.x, best.z)) + .12, to = new THREE.Vector3(best.x, ty, best.z);
-      if (REAL && b.M.org && b.type !== 'obelisk') this.orgStrike(b.M.org, from.x, from.y, from.z, best, b.type === 'hq' ? 1 : 1.25);
+      if (REAL && b.hqG && b.hqG.org && !best.U.air) { const o = b.hqG.near(best); this.orgStrike(o.org, o.g.position.x, b.y + .3, o.g.position.z, best, 1.1); } else if (REAL && b.M.org && b.type !== 'obelisk') this.orgStrike(b.M.org, from.x, from.y, from.z, best, b.type === 'hq' ? 1 : 1.25);
       else if (REAL && b.M.org) { from.set(b.x, b.y + mz.y * BS, b.z + .26 * BS); this.orgHit(b.M.org, best.x - b.x, best.z - b.z); this.fx.sGlow(from.x, from.y, from.z, 0xff5fa8, .7, .4); for (let i = 0; i < 2; i++) this.fx.beamTo(from, to, i ? 0xffd9ec : 0xff3f98, i ? .012 : .05, .3); this.fx.ring(to.x, to.y, to.z, 0xff4f9c, .4, .05, .35); this.fx.sGlow(to.x, to.y, to.z, 0xff3f98, .55, .4); this.fx.sparks(to.x, to.y, to.z, 0xff9cc8, 6); AUD.sfxPlay('zap', .6); }
       else if (b.type === 'obelisk') { this.fx.beamTo(from, to, FAC[b.owner].hex, .07, .32); this.fx.beamTo(from, to, 0xffffff, .025, .22); this.fx.ring(to.x, to.y, to.z, FAC[b.owner].hex, .05, .35, .3); this.fx.sparks(to.x, to.y, to.z, FAC[b.owner].hex, 8); this.fx.muzzle(from, FAC[b.owner].hex, .4); AUD.sfxPlay('laser', .8); }
-      else if (REAL || RACE[b.owner]) this.baseGun(RACE[b.owner], from, to, b.type === 'tower' || b.mega);
+      else if (REAL || RACE[b.owner]) this.baseGun(RACE[b.owner], from, to, b.type === 'tower' || b.type === 'hq');
       else if (b.type === 'tower') { this.fx.bolt(from, to, 0xffc860, 13, .06); this.fx.muzzle(from, 0xffd27a, .3); this.fx.explosion(to.x, to.y - .1, to.z, .35); AUD.sfxPlay('cannon', .6); }
       else { this.fx.bolt(from, to, 0xfff2b0, 18, .03); this.fx.muzzle(from, 0xffe9a0, .1); this.fx.sparks(to.x, to.y, to.z, 0xffe0a0, 2); AUD.sfxPlay('rifle', .45); }
       if (best.n <= 0 && best.U.air) this.fx.explosion(best.x, 1.05, best.z, .8);
@@ -4375,7 +4375,7 @@ if (REAL) {
 // ---- living attacks ----
 const _bd2 = Game.prototype.bioDefs, _paint3 = Game.prototype.paint, _anim3 = Game.prototype.animAddons, _clear3 = Game.prototype.clear, _defs3 = Game.prototype.defences;
 // what each base and upgrade is called while the Brood holds it
-const BNAME = { hq: ['Hive Heart', 'The beating heart of the hive. Fast spawning, huge capacity, and a hooked tongue that snatches anything near, even aircraft.'], barracks: ['Birthing Cradle', 'Egg sacs that hatch swarmers at a steady pace.'], tower: ['Reaper Maw', 'Scythe-armed tentacles strike underground and burst up beneath troops in reach. Cannot hit aircraft.'], factory: ['Ravager Womb', 'Births armoured Ravagers. Each carries 4 troops, shrugs off half of all tower damage and hits bases 25% harder.'],
+const BNAME = { hq: ['Hive Heart', 'The beating heart of the hive, 30% larger than any other growth. Spawns and holds 30% more brood, and wakes with a ring of ribs, two scythe-armed Lashers and a hooked tongue that snatches aircraft.'], barracks: ['Birthing Cradle', 'Egg sacs that hatch swarmers at a steady pace.'], tower: ['Reaper Maw', 'Scythe-armed tentacles strike underground and burst up beneath troops in reach. Cannot hit aircraft.'], factory: ['Ravager Womb', 'Births armoured Ravagers. Each carries 4 troops, shrugs off half of all tower damage and hits bases 25% harder.'],
   refinery: ['Ichor Stomach', 'Digests the crust: +15% production at every base you own, per stomach.'], airfield: ['Wyrm Roost', 'Nest of flying Wyrms. Fast, and they fly over everything.'], obelisk: ['Mind Eye', 'A psychic stare that bursts three troops at a time, ground or air.'], uplink: ['Whisper Fan', 'Hears the deep. Hold one to wake the Burrow Wyrm.'], foundry: ['Titan Cocoon', 'Regrows a fallen Titan as something worse.'],
   citadel: ['Leviathan', 'An ancient sea beast. Spawns at double the rate of a Hive Heart and holds twice the brood.'], naval: ['Spitting Leviathan', 'Lobs globs of bile at distant enemy bases; its brood swims at full speed.'], subpen: ['Lurking Leviathan', 'Sends hunting eels at distant enemy bases; its brood swims fast.'] };
 const BTB = {}; for (const k in BNAME) if (BT[k]) BTB[k] = Object.assign(Object.create(BT[k]), { name: BNAME[k][0], desc: BNAME[k][1] });
@@ -4413,7 +4413,7 @@ Object.assign(Game.prototype, {
   },
   organTick(dt) {
     const near = this.V.zoom >= 1.8 || window.__hiLOD, run = (o, hurt) => { if (!o || !o.u) return; if (o.m) o.m.geometry = o.m.userData.geo[near ? 1 : 0]; const q = o.sk; if (q) { q.t += dt; const t = q.t; o.u.uSk.value = t < .12 ? -.55 * smoothstep(0, .12, t) : t < .22 ? lerp(-.55, 1, smoothstep(.12, .22, t)) : 1 - smoothstep(.3, .8, t); if (t > .8) { o.sk = null; o.u.uSk.value = 0; } } o.u.uHurt.value = hurt; };
-    for (const b of this.bases) { if (!isBrood(b.owner)) continue; const h = clamp((b.hitT || 0) * 3, 0, 1); run(b.M.org, h); const A = b.add; if (A) for (const k of ['tur', 'art', 'dome2', 'tes', 'snp', 'rdr', 'pmp', 'hsp', 'bar', 'wal']) if (A[k]) run(A[k].org, h * .5);
+    for (const b of this.bases) { if (!isBrood(b.owner)) continue; const h = clamp((b.hitT || 0) * 3, 0, 1); run(b.M.org, h); const A = b.add; if (A) for (const k of ['tur', 'art', 'dome2', 'tes', 'snp', 'rdr', 'pmp', 'hsp', 'bar', 'wal', 'hq0', 'hq1']) if (A[k]) run(A[k].org, h * .5);
     }
     const P = this.orgFx; if (!P) return; let dirty = false; const d = P.d;
     for (let i = 0; i < P.sp.length; i++) { const q = P.sp[i]; if (q.t < 0) continue; dirty = true; if (q.d > 0) { q.d -= dt; continue; } q.t += dt; const e = q.t < .09 ? smoothstep(0, .09, q.t) : q.t < .4 ? 1 : 1 - smoothstep(.4, .75, q.t); d.position.set(q.x, q.y - (1 - e) * .32 * q.s, q.z); d.rotation.set(0, q.ry, 0); d.scale.setScalar(e > .001 ? q.s : 0); if (q.t > .75) { q.t = -1; d.scale.setScalar(0); } d.updateMatrix(); P.im.setMatrixAt(i, d.matrix); }
@@ -4707,7 +4707,7 @@ Object.assign(ECON.train, { amph: 95, skim: 120 }); ARSK.amph = ARSK.tank; ARSK.
 const HYDESC = r => r === 5 ? ['swim twice as fast, crawl ashore and crack bases · 4 brood each', 'fly over everything, hard to hit over water · 5 brood each'] : ['race over water, drive up the beach, +35% vs bases · 4 troops each', 'fly over everything, hard to hit over water · 5 troops each'];
 // ================= the capital =================
 const MEGAK = 1.1, MEGAN = [null, 'Aegis Command', 'Iron Bastille', 'Grand Kasbah', 'Obsidian Throne', 'Hive Throne'];
-BT.mega = { name: 'War Capital', prod: 2.18, cap: 220, def: 2.25, unit: 'inf', range: 3.9, rof: 2.4, dmg: 1.7, air: true, value: 6, r: 1.65, desc: 'The giant command centre of an enemy capital: two and a half times the size of a normal HQ, trains troops 50% faster and defends itself with four heavy gun batteries and missile salvos. Take it and it is yours for the rest of the battle.' };
+BT.mega = { name: 'War Capital', prod: 2.83, cap: 290, def: 2.25, unit: 'inf', range: 3.9, rof: 2.4, dmg: 1.7, air: true, value: 6, r: 1.65, desc: 'The giant command centre of an enemy capital: two and a half times the size of a normal HQ, trains troops 50% faster than even a Command HQ and defends itself with four heavy gun batteries and missile salvos. Take it and it is yours for the rest of the battle.' };
 const MEGAD = MEGAN.map((n, r) => n && Object.assign(Object.create(BT.mega), { name: n }, r === 5 ? { desc: 'The brood-mother herself. Hatches 50% faster than a Hive Heart, snatches intruders with her tongue and rains larvae on them.' } : {}));
 const bType = b => b.mega ? 'mega' : b.type, megaWant = {};
 // the giant creature and the Brood hybrids are only fetched when a battle needs them
@@ -4717,8 +4717,9 @@ function wantOrg(k, tx) {   // k: asset names without g_, tx: texture set
     c.colorSpace = THREE.SRGBColorSpace; for (const t of [c, n]) { t.flipY = false; t.anisotropy = 4; } RTEX.g[tx] = { c, n };
     k.forEach((q, i) => ['', '_lo'].forEach((s, j) => { ASSET[`g_${q}${s}`] = g[i * 2 + j].scene; })); kitDone.add(tx); }).catch(() => { megaWant[tx] = 0; });
 }
-const _bb = buildBase;
+const HQK = 1.3, _bb = buildBase;
 buildBase = function (type, owner) {
+  if (type === 'hq') { const M = _bb(type, owner), g = new THREE.Group(), A = M.A; M.g.scale.multiplyScalar(HQK); g.add(M.g); M.g = g; for (const v of [A.muzzle, A.flare, ...A.stacks]) v && v.multiplyScalar(HQK); return M; }   // every command base towers over the rest
   if (type !== 'mega') return _bb(type, owner);
   const r = RACE[owner], key = facKey('mega', owner); let M, K = MEGAK, stand = false;
   if (REAL && r === 5 && ASSET.g_mega) M = buildOrg('mega', owner); else if (key && FKIT[key]) M = buildReal('mega', owner, key);
@@ -4728,25 +4729,38 @@ buildBase = function (type, owner) {
   if (stand) { M.subs = []; for (const [x, z] of [[1.25, 1.2], [-1.25, 1.2], [1.25, -1.2], [-1.25, -1.2]]) { const T = _bb('tower', owner); T.g.position.set(x, 0, z); T.g.scale.multiplyScalar(1.15); g.add(T.g); M.subs.push(T); const l0 = M.lod; if (T.lod) { M.lod = n => { l0 && l0(n); T.lod(n); }; } const f0 = M.free; if (T.free) M.free = () => { f0 && f0(); T.free(); }; if (T.A.head) A.guns.push(T.A.head); } }
   return M;
 };
-const _mkB = Game.prototype.makeBase, _paintK = Game.prototype.paint, _padK = Game.prototype.padAt, _priceK = Game.prototype.price0, _whyK = Game.prototype.lockWhy, _spawnK = Game.prototype.spawnSquad, _updK = Game.prototype.update, _loadK = Game.prototype.load, _capK = Game.prototype.capture, _anK = Game.prototype.animAddons;
+const _mkB = Game.prototype.makeBase, _paintK = Game.prototype.paint, _padK = Game.prototype.padAt, _priceK = Game.prototype.price0, _whyK = Game.prototype.lockWhy, _spawnK = Game.prototype.spawnSquad, _updK = Game.prototype.update, _loadK = Game.prototype.load, _capK = Game.prototype.capture, _anK = Game.prototype.animAddons, _usedK = Game.prototype.usedSlots;
 const MEGANO = { walls: 1, bar: 1, shield: 1, mines: 1 };
 Object.assign(Game.prototype, {
   load(i, demo) {
-    this.hyb = null; const r = _loadK.apply(this, arguments); if (!REAL) return r;
+    this.hyb = null; this.lost = null; const r = _loadK.apply(this, arguments); for (const b of this.bases) if (b.type === 'hq' && !b.mega) { b.walls = Math.max(1, b.walls); this.addons(b); } if (!REAL) return r;
     const cap = this.bases.some(b => b.mega), sea = !demo && this.bases.some(b => b.def.sea), rs = this.facs.map(f => RACE[f]);
     if (cap) { wantKits([...new Set([RACE[1], RACE[this.st.capitalOf]])].filter(q => FKEY[q]).map(q => FKEY[q] + '_mega'), true); if (rs.includes(5)) wantOrg(['mega'], 'g_mega'); }
     if (sea) { wantKits(rs.filter(q => FKEY[q]).map(q => FKEY[q] + '_hyb'), true); if (rs.includes(5)) wantOrg(['amph', 'skim'], 'g_hyb'); }
     return r;
   },
   paint(b) { _paintK.call(this, b); if (b.mega) { b.def = MEGAD[RACE[b.owner]] || BT.mega; for (const T of b.M.subs || []) this.paintParts(T, b.owner); } },
-  padAt(b, k) { if (!b.mega) return _padK.call(this, b, k); const S = b.slot || (b.slot = {}); if (S[k] === undefined) { const u = new Set(Object.values(S)); let i = 0; while (u.has(i)) i++; S[k] = i; }
-    const a = [Math.PI / 2 + .42, Math.PI / 2 - .42, 0, Math.PI, -Math.PI / 2][S[k] % 5], r = b.def.r * BS * 1.17; return [b.x + Math.cos(a) * r, b.z + Math.sin(a) * r, a]; },
+  padAt(b, k) { if (b.type !== 'hq') return _padK.call(this, b, k); const S = b.slot || (b.slot = {}); if (S[k] === undefined) { const u = new Set(Object.values(S)); let i = 0; while (u.has(i)) i++; S[k] = i; }
+    const a = (b.mega ? [Math.PI / 2 + .42, Math.PI / 2 - .42, 0, Math.PI, -Math.PI / 2] : [Math.PI / 2, 0, Math.PI, -Math.PI * .3, -Math.PI * .7])[S[k] % 5], r = b.def.r * BS * (b.mega ? 1.17 : 1.02); return [b.x + Math.cos(a) * r, b.z + Math.sin(a) * r, a]; },
   price0(b, kind, arg) { if (b.mega && MEGANO[kind]) return 0; if (kind === 'train' && UNIT[arg].hyb && !b.def.sea) return 0; return _priceK.call(this, b, kind, arg); },
   lockWhy(b, kind) { return b.mega && MEGANO[kind] ? 'built into the capital' : _whyK.call(this, b, kind); },
   capture(b, owner) { const m = b.mega && b.owner > 1 && owner === 1, was = b.def.name; _capK.call(this, b, owner); if (b.mega) { for (const k in MEGANO) b[k] = k === 'walls' ? 0 : false; } if (m && !this.demo) { this.emit('msg', `${was} has fallen: 50% faster troops and its guns are ours`, 'good'); this.fx.shake(.4); } },
+  usedSlots(b) { return _usedK.call(this, b) - (b.type === 'hq' && !b.mega && b.walls ? 1 : 0); },   // an HQ's wall comes with the building
+  // two built-in batteries at the front corners of every command base, in the army's own design (the Brood grows Lashers)
+  hqGuards(b) {
+    const o = b.owner, key = dkKey(o), ready = !!(key && FKIT[key]), bio = REAL && isBrood(o) && !!ASSET.g_d_lash, Q = b.hqG, A = b.add || (b.add = {}); if (Q && Q.o === o && (Q.done || !ready)) return;
+    if (Q) { this.root.remove(...Q.L.map(q => q.g)); Q.L.forEach(q => { q.free && q.free(); }); A.hq0 = A.hq1 = null; b.hqG = null; } if (!o) return;
+    const L = [-1, 1].map((sx, i) => { const r = b.def.r * BS * 1.13; let q;
+      if (bio) { q = orgPart('lash', o, { n: 6, reach: .62 }); q.g.scale.setScalar(BS * .92); A['hq' + i] = q; }
+      else if (ready) { const N = n => FKIT[key].nodes.find(x => x.n === n), g = new THREE.Group(), h = new THREE.Group(), m = dkMat(key, FAC[o].hex), put = (n, p) => { const k = N(n); if (!k) return; const e = new THREE.Mesh(k.hi, m); e.castShadow = e.receiveShadow = true; e.geometry.userData.shared = true; p.add(e); }; put('gunb', g); h.position.y = .07; g.add(h); put('gun3', h); g.scale.setScalar(BS * .92); q = { g, head: h }; }
+      else { const T = _bb('tower', o); T.g.scale.multiplyScalar(BS * .5); this.paintParts(T, o); q = { g: T.g, head: T.A.head, free: T.free, lod: T.lod }; T.lod && T.lod(true); }
+      q.g.position.set(b.x + sx * r * .74, b.y, b.z + r * .68); this.root.add(q.g); return q; });
+    b.hqG = { o, L, org: bio, done: bio || ready || !key, heads: bio ? null : L.map(q => q.head).filter(Boolean), near: s => L[0].g.position.x + L[1].g.position.x > 2 * s.x ? L[0] : L[1] };
+  },
+  animAddons(dt, time) { for (const b of this.bases) if (b.type === 'hq' && !b.mega) this.hqGuards(b); _anK.call(this, dt, time); },
   // the four batteries turn together; the one closest to the target fires
-  megaAim(b, s, dt) { const G = b.M.A.guns; if (!G || !G.length) return; let best = null, bd = 1e9; for (const g of G) { g.getWorldPosition(_a); const want = Math.atan2(s.x - _a.x, s.z - _a.z); let dy = want - g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); g.rotation.y += dy * Math.min(1, dt * 6); const d = Math.hypot(_a.x - s.x, _a.z - s.z); if (d < bd) { bd = d; best = g; } } b.mgun = best; },
-  megaFrom(b, s, out) { const g = b.mgun; if (!g) return false; g.getWorldPosition(out); const d = Math.hypot(s.x - out.x, s.z - out.z) || 1; out.x += (s.x - out.x) / d * .5; out.z += (s.z - out.z) / d * .5; out.y += .3; return true; },
+  megaAim(b, s, dt) { const G = b.mega ? b.M.A.guns : b.hqG && b.hqG.heads; if (!G || !G.length) return; let best = null, bd = 1e9; for (const g of G) { g.getWorldPosition(_a); const want = Math.atan2(s.x - _a.x, s.z - _a.z); let dy = want - g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); g.rotation.y += dy * Math.min(1, dt * 6); const d = Math.hypot(_a.x - s.x, _a.z - s.z); if (d < bd) { bd = d; best = g; } } b.mgun = best; },
+  megaFrom(b, s, out) { const g = b.mgun; if (!g || !g.parent) return false; g.getWorldPosition(out); const d = Math.hypot(s.x - out.x, s.z - out.z) || 1; out.x += (s.x - out.x) / d * .5; out.z += (s.z - out.z) / d * .5; out.y += .3; return true; },
   // every few seconds a salvo of missiles (or live larvae) falls on the biggest ground force in reach, otherwise on the nearest hostile base
   megaSalvo(b, dt, S) {
     b.svT = (b.svT ?? 6) - dt; if (b.svT > 0 || b.stun > 0 || !b.owner) return; let q = null, t = null, bd = 6.6; const bio = isBrood(b.owner), T = this.terrain;
@@ -4769,6 +4783,9 @@ Object.assign(Game.prototype, {
     for (const s of S) { if (s.U.hyb && s.Ul) { const w = T.heightAt(s.x, s.z) < 0; if (w !== !!s.wet) { s.wet = w; if (Math.abs(s.x) < 99 && (!this.fogOn || s.owner === 1 || s.vis)) for (let i = 0; i < 5; i++) this.fx.add.emit(s.x + (Math.random() - .5) * .3, .04, s.z + (Math.random() - .5) * .3, { vy: .8 + Math.random() * .6, vx: (Math.random() - .5) * .7, vz: (Math.random() - .5) * .7, grav: -3, life: .5, s0: .05, s1: .12, r: .75, g: .9, b: 1, a: .6 }); } s.U = w ? s.Uw : s.Ul; s.wk += ((w ? 1 : 0) - s.wk) * Math.min(1, dt * 3.5); }
       if (s.n > 0 && !s.U.air) for (const b of G) { if (s.to === b || s.from === b && !s.hero) continue; const dx = s.x - b.x, dz = s.z - b.z, d = Math.hypot(dx, dz) || 1, R = b.def.r * BS * 1.02; if (d < R) { const side = dx * s.uz - dz * s.ux > 0 ? 1 : -1; s.x = b.x + dx / d * R + s.uz * side * dt * .5; s.z = b.z + dz / d * R - s.ux * side * dt * .5; } } }   // march around the capital, not through it
     if (!this.over) for (const b of G) this.megaSalvo(b, dt, S);
+    // a hero or Titan whose army has lost every base cannot hold up the victory for ever: it gives up after a few seconds
+    if (!this.over && !this.demo) for (const f of this.st.enemies) { const L = this.lost || (this.lost = {}); if (this.time < 5 || this.bases.some(b => b.owner === f)) { L[f] = 0; continue; } const H = S.filter(s => s.owner === f); if (!H.length || H.some(s => !s.hero)) continue;
+      L[f] = (L[f] || 0) + dt; if (L[f] > (H.some(s => s.siege) ? 25 : 9)) { for (const s of H) { s.n = 0; s.lastHit = 1; } L[f] = 0; this.emit('msg', `${FAC[f].name}: the last commander has surrendered`, 'good'); } }
   },
   // ================= hybrids on the battlefield =================
   hybSet(r) {   // instanced parts of one army's two craft, built once per battle
@@ -4943,7 +4960,7 @@ class View {
   labels(game) {
     const v = new THREE.Vector3(), w = innerWidth, h = innerHeight;
     for (const b of game.bases) {
-      v.set(b.x, b.y + (b.mega ? 3.35 : b.type === 'obelisk' ? 2.05 : b.type === 'uplink' ? 1.75 : 1.3), b.z).project(this.cam);
+      v.set(b.x, b.y + (b.mega ? 3.35 : b.type === 'hq' ? 1.7 : b.type === 'obelisk' ? 2.05 : b.type === 'uplink' ? 1.75 : 1.3), b.z).project(this.cam);
       const x = (v.x * .5 + .5) * w, y = (-v.y * .5 + .5) * h; b.sx = x; b.sy = y + 22;
       b.lbl.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
       const fogd = (game.fogOn && !b.vis && b.owner > 1) || (b.cloakT > 0 && b.owner > 1 && !game.demo);
